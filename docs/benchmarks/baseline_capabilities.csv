@@ -1,0 +1,13 @@
+locale,tts_voice,accuracy,fluency,completeness,pronunciation,asr_confidence,snr_db,word_count,syllables_key,graphemes_labeled_total,syllables_labeled_total,phonemes_labeled_total
+en-US,AvaNeural,95,99,100,96.8,.994,34.8,5,yes,16/16,16/16,40/40
+ko-KR,SunHiNeural,84,99,100,90.2,.980,44.7,3,yes,0/5,0/5,0/28
+zh-CN,XiaoxiaoNeural,95,99,100,96.8,.972,45.4,5,yes,7/7,0/7,8/8
+ja-JP,NanamiNeural,88,99,100,92.6,.924,46.8,6,yes,0/11,0/11,0/21
+fr-FR,DeniseNeural,93,98,100,95.4,.924,42.2,6,yes,7/9,0/9,0/27
+de-DE,KatjaNeural,94,99,100,96.2,.975,41.0,5,yes,10/10,0/10,0/26
+es-ES,ElviraNeural,96,98,100,97.2,.968,37.7,5,yes,11/11,0/11,0/23
+ru-RU,SvetlanaNeural,100,99,100,99.4,.988,39.0,4,no,N/A,N/A,0/29
+fa-IR,DilaraNeural,74,98,83,80.6,.929,35.4,6,no,N/A,N/A,0/23
+ar-SA,ZariyahNeural,100,97,100,98.2,.964,41.9,3,yes,0/3,0/3,0/17
+ps-AF,LatifaNeural,100,100,100,100.0,.592,38.5,7,no,N/A,N/A,0/31
+hi-IN,SwaraNeural,97,95,100,96.4,.961,43.8,5,yes,0/9,0/9,0/24
