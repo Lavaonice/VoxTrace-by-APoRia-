@@ -1,0 +1,1638 @@
+[
+  {
+    "name": "English",
+    "code": "en-US",
+    "voice": "en-US-AvaNeural",
+    "ref": "Artificial intelligence is transforming education.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 95.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.8
+        },
+        "duration_ms": 3410.0,
+        "confidence": 0.9941,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 53.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 60.0,
+          "PronScore": 63.6
+        },
+        "duration_ms": 3350.0,
+        "confidence": 0.984,
+        "error_counts": {
+          "None": 3,
+          "Mispronunciation": 2
+        },
+        "flagged_words": [
+          {
+            "word": "intelligence",
+            "error_type": "Mispronunciation",
+            "accuracy": 4.0
+          },
+          {
+            "word": "education",
+            "error_type": "Mispronunciation",
+            "accuracy": 6.0
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 75.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 80.0,
+          "PronScore": 80.8
+        },
+        "duration_ms": 2550.0,
+        "confidence": 0.9902,
+        "error_counts": {
+          "None": 4,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "transforming",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 86.0,
+          "FluencyScore": 91.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 89.8
+        },
+        "duration_ms": 3810.0,
+        "confidence": 0.9868,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 76.0,
+          "FluencyScore": 58.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 70.0
+        },
+        "duration_ms": 12470.0,
+        "confidence": 0.9937,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 95.0,
+            "min": 95.0,
+            "max": 95.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 99.0,
+            "min": 99.0,
+            "max": 99.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 96.8,
+            "min": 96.8,
+            "max": 96.8,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Korean",
+    "code": "ko-KR",
+    "voice": "ko-KR-SunHiNeural",
+    "ref": "안녕하세요, 만나서 반갑습니다.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 84.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 90.2
+        },
+        "duration_ms": 2670.0,
+        "confidence": 0.98,
+        "error_counts": {
+          "None": 3
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 42.0,
+          "FluencyScore": 96.0,
+          "CompletenessScore": 33.0,
+          "PronScore": 47.4
+        },
+        "duration_ms": 2650.0,
+        "confidence": 0.9583,
+        "error_counts": {
+          "None": 1,
+          "Mispronunciation": 2
+        },
+        "flagged_words": [
+          {
+            "word": "만나서",
+            "error_type": "Mispronunciation",
+            "accuracy": 25.0
+          },
+          {
+            "word": "반갑습니다",
+            "error_type": "Mispronunciation",
+            "accuracy": 35.0
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 50.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 67.0,
+          "PronScore": 63.2
+        },
+        "duration_ms": 2190.0,
+        "confidence": 0.9825,
+        "error_counts": {
+          "None": 2,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "만나서",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 74.0,
+          "FluencyScore": 88.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 82.0
+        },
+        "duration_ms": 2890.0,
+        "confidence": 0.9766,
+        "error_counts": {
+          "None": 3
+        },
+        "flagged_words": []
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 77.0,
+          "FluencyScore": 71.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 78.0
+        },
+        "duration_ms": 6670.0,
+        "confidence": 0.981,
+        "error_counts": {
+          "None": 3
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 84.0,
+            "min": 84.0,
+            "max": 84.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 99.0,
+            "min": 99.0,
+            "max": 99.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 90.2,
+            "min": 90.2,
+            "max": 90.2,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Chinese (Simplified)",
+    "code": "zh-CN",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "ref": "你好，很高兴认识你。",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 95.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.8
+        },
+        "duration_ms": 1950.0,
+        "confidence": 0.9719,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 57.0,
+          "FluencyScore": 82.0,
+          "CompletenessScore": 60.0,
+          "PronScore": 62.6
+        },
+        "duration_ms": 2070.0,
+        "confidence": 0.6449,
+        "error_counts": {
+          "None": 3,
+          "Mispronunciation": 1,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "高兴",
+            "error_type": "Mispronunciation",
+            "accuracy": 15.0
+          },
+          {
+            "word": "认识",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 74.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 80.0,
+          "PronScore": 80.2
+        },
+        "duration_ms": 1660.0,
+        "confidence": 0.9322,
+        "error_counts": {
+          "None": 4,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "高兴",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 93.0,
+          "FluencyScore": 83.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 88.4
+        },
+        "duration_ms": 2400.0,
+        "confidence": 0.877,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 86.0,
+          "FluencyScore": 53.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 69.0
+        },
+        "duration_ms": 8480.0,
+        "confidence": 0.832,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 95.0,
+            "min": 95.0,
+            "max": 95.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 99.0,
+            "min": 99.0,
+            "max": 99.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 96.8,
+            "min": 96.8,
+            "max": 96.8,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Japanese",
+    "code": "ja-JP",
+    "voice": "ja-JP-NanamiNeural",
+    "ref": "こんにちは、はじめまして。",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 86.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 91.4
+        },
+        "duration_ms": 2040.0,
+        "confidence": 0.9244,
+        "error_counts": {
+          "None": 6
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 66.0,
+          "FluencyScore": 74.0,
+          "CompletenessScore": 67.0,
+          "PronScore": 67.8
+        },
+        "duration_ms": 1440.0,
+        "confidence": 0.8138,
+        "error_counts": {
+          "None": 4,
+          "Insertion": 1,
+          "Omission": 1,
+          "Mispronunciation": 1
+        },
+        "flagged_words": [
+          {
+            "word": "て",
+            "error_type": "Insertion",
+            "accuracy": 11.0
+          },
+          {
+            "word": "はじめ",
+            "error_type": "Omission",
+            "accuracy": null
+          },
+          {
+            "word": "て",
+            "error_type": "Mispronunciation",
+            "accuracy": 40.0
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 75.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 83.0,
+          "PronScore": 81.4
+        },
+        "duration_ms": 1680.0,
+        "confidence": 0.9134,
+        "error_counts": {
+          "None": 5,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "はじめ",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 77.0,
+          "FluencyScore": 45.0,
+          "CompletenessScore": 83.0,
+          "PronScore": 59.0
+        },
+        "duration_ms": 2470.0,
+        "confidence": 0.8954,
+        "error_counts": {
+          "Insertion": 3,
+          "Mispronunciation": 1,
+          "None": 5
+        },
+        "flagged_words": [
+          {
+            "word": "こんに",
+            "error_type": "Insertion",
+            "accuracy": 91.0
+          },
+          {
+            "word": "ち",
+            "error_type": "Insertion",
+            "accuracy": 91.0
+          },
+          {
+            "word": "は",
+            "error_type": "Insertion",
+            "accuracy": 91.0
+          },
+          {
+            "word": "こんに",
+            "error_type": "Mispronunciation",
+            "accuracy": 57.0
+          }
+        ]
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 83.0,
+          "FluencyScore": 65.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 75.6
+        },
+        "duration_ms": 5760.0,
+        "confidence": 0.8867,
+        "error_counts": {
+          "None": 6
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 86.0,
+            "min": 86.0,
+            "max": 86.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 99.0,
+            "min": 99.0,
+            "max": 99.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 91.4,
+            "min": 91.4,
+            "max": 91.4,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "French",
+    "code": "fr-FR",
+    "voice": "fr-FR-DeniseNeural",
+    "ref": "Bonjour, ravi de faire votre connaissance.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 94.0,
+          "FluencyScore": 98.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.0
+        },
+        "duration_ms": 2700.0,
+        "confidence": 0.9221,
+        "error_counts": {
+          "None": 6
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 59.0,
+          "FluencyScore": 73.0,
+          "CompletenessScore": 67.0,
+          "PronScore": 63.4
+        },
+        "duration_ms": 2660.0,
+        "confidence": 0.9005,
+        "error_counts": {
+          "None": 4,
+          "Omission": 2,
+          "Insertion": 1
+        },
+        "flagged_words": [
+          {
+            "word": "ravi",
+            "error_type": "Omission",
+            "accuracy": null
+          },
+          {
+            "word": "Bonjour",
+            "error_type": "Insertion",
+            "accuracy": 42.0
+          },
+          {
+            "word": "faire",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 75.0,
+          "FluencyScore": 98.0,
+          "CompletenessScore": 83.0,
+          "PronScore": 81.2
+        },
+        "duration_ms": 2470.0,
+        "confidence": 0.9267,
+        "error_counts": {
+          "None": 5,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "faire",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 88.0,
+          "FluencyScore": 92.0,
+          "CompletenessScore": 83.0,
+          "PronScore": 85.8
+        },
+        "duration_ms": 2880.0,
+        "confidence": 0.8782,
+        "error_counts": {
+          "None": 5,
+          "Mispronunciation": 1
+        },
+        "flagged_words": [
+          {
+            "word": "ravi",
+            "error_type": "Mispronunciation",
+            "accuracy": 55.0
+          }
+        ]
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 83.0,
+          "FluencyScore": 47.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 64.8
+        },
+        "duration_ms": 11500.0,
+        "confidence": 0.917,
+        "error_counts": {
+          "None": 6
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 94.0,
+            "min": 94.0,
+            "max": 94.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 98.0,
+            "min": 98.0,
+            "max": 98.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 96.0,
+            "min": 96.0,
+            "max": 96.0,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "German",
+    "code": "de-DE",
+    "voice": "de-DE-KatjaNeural",
+    "ref": "Hallo, freut mich, Sie kennenzulernen.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 94.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.2
+        },
+        "duration_ms": 2830.0,
+        "confidence": 0.9749,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 44.0,
+          "FluencyScore": 54.0,
+          "CompletenessScore": 40.0,
+          "PronScore": 43.6
+        },
+        "duration_ms": 2680.0,
+        "confidence": 0.5237,
+        "error_counts": {
+          "None": 2,
+          "Mispronunciation": 3
+        },
+        "flagged_words": [
+          {
+            "word": "freut",
+            "error_type": "Mispronunciation",
+            "accuracy": 1.0
+          },
+          {
+            "word": "Sie",
+            "error_type": "Mispronunciation",
+            "accuracy": 31.0
+          },
+          {
+            "word": "kennenzulernen",
+            "error_type": "Mispronunciation",
+            "accuracy": 1.0
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 75.0,
+          "FluencyScore": 98.0,
+          "CompletenessScore": 80.0,
+          "PronScore": 80.6
+        },
+        "duration_ms": 2490.0,
+        "confidence": 0.9735,
+        "error_counts": {
+          "None": 4,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "freut",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 86.0,
+          "FluencyScore": 75.0,
+          "CompletenessScore": 80.0,
+          "PronScore": 78.2
+        },
+        "duration_ms": 3250.0,
+        "confidence": 0.7359,
+        "error_counts": {
+          "None": 4,
+          "Mispronunciation": 1
+        },
+        "flagged_words": [
+          {
+            "word": "freut",
+            "error_type": "Mispronunciation",
+            "accuracy": 55.0
+          }
+        ]
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 90.0,
+          "FluencyScore": 56.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 71.6
+        },
+        "duration_ms": 9050.0,
+        "confidence": 0.9829,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 94.0,
+            "min": 94.0,
+            "max": 94.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 99.0,
+            "min": 99.0,
+            "max": 99.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 96.2,
+            "min": 96.2,
+            "max": 96.2,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Spanish",
+    "code": "es-ES",
+    "voice": "es-ES-ElviraNeural",
+    "ref": "Hola, mucho gusto en conocerte.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 96.0,
+          "FluencyScore": 98.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 97.2
+        },
+        "duration_ms": 2030.0,
+        "confidence": 0.9679,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 68.0,
+          "FluencyScore": 85.0,
+          "CompletenessScore": 60.0,
+          "PronScore": 66.6
+        },
+        "duration_ms": 1810.0,
+        "confidence": 0.8818,
+        "error_counts": {
+          "None": 3,
+          "Mispronunciation": 2
+        },
+        "flagged_words": [
+          {
+            "word": "mucho",
+            "error_type": "Mispronunciation",
+            "accuracy": 5.0
+          },
+          {
+            "word": "conocerte",
+            "error_type": "Mispronunciation",
+            "accuracy": 39.0
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 76.0,
+          "FluencyScore": 98.0,
+          "CompletenessScore": 80.0,
+          "PronScore": 81.2
+        },
+        "duration_ms": 1790.0,
+        "confidence": 0.9576,
+        "error_counts": {
+          "None": 4,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "gusto",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 91.0,
+          "FluencyScore": 80.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 86.2
+        },
+        "duration_ms": 2450.0,
+        "confidence": 0.9507,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 96.0,
+          "FluencyScore": 48.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 68.0
+        },
+        "duration_ms": 9450.0,
+        "confidence": 0.9599,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 96.0,
+            "min": 96.0,
+            "max": 96.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 98.0,
+            "min": 98.0,
+            "max": 98.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 97.2,
+            "min": 97.2,
+            "max": 97.2,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Russian",
+    "code": "ru-RU",
+    "voice": "ru-RU-SvetlanaNeural",
+    "ref": "Привет, очень приятно познакомиться.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 100.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 99.4
+        },
+        "duration_ms": 2290.0,
+        "confidence": 0.9879,
+        "error_counts": {
+          "None": 4
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 57.0,
+          "FluencyScore": 27.0,
+          "CompletenessScore": 25.0,
+          "PronScore": 31.8
+        },
+        "duration_ms": 2210.0,
+        "confidence": 0.4935,
+        "error_counts": {
+          "None": 1,
+          "Mispronunciation": 3
+        },
+        "flagged_words": [
+          {
+            "word": "очень",
+            "error_type": "Mispronunciation",
+            "accuracy": 28.0
+          },
+          {
+            "word": "приятно",
+            "error_type": "Mispronunciation",
+            "accuracy": 58.0
+          },
+          {
+            "word": "познакомиться",
+            "error_type": "Mispronunciation",
+            "accuracy": 41.0
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 75.0,
+          "FluencyScore": 97.0,
+          "CompletenessScore": 75.0,
+          "PronScore": 79.4
+        },
+        "duration_ms": 1910.0,
+        "confidence": 0.9842,
+        "error_counts": {
+          "None": 3,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "приятно",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 95.0,
+          "FluencyScore": 90.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 93.0
+        },
+        "duration_ms": 2430.0,
+        "confidence": 0.9083,
+        "error_counts": {
+          "None": 4
+        },
+        "flagged_words": []
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 100.0,
+          "FluencyScore": 54.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 72.4
+        },
+        "duration_ms": 8830.0,
+        "confidence": 0.9809,
+        "error_counts": {
+          "None": 4
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 99.0,
+            "min": 99.0,
+            "max": 99.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 99.4,
+            "min": 99.4,
+            "max": 99.4,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Persian",
+    "code": "fa-IR",
+    "voice": "fa-IR-DilaraNeural",
+    "ref": "سلام، از آشنایی با شما خوشوقتم.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 73.0,
+          "FluencyScore": 98.0,
+          "CompletenessScore": 83.0,
+          "PronScore": 80.0
+        },
+        "duration_ms": 1730.0,
+        "confidence": 0.9277,
+        "error_counts": {
+          "Omission": 1,
+          "None": 5
+        },
+        "flagged_words": [
+          {
+            "word": "سلام،",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 49.0,
+          "FluencyScore": 48.0,
+          "CompletenessScore": 50.0,
+          "PronScore": 48.6
+        },
+        "duration_ms": 1730.0,
+        "confidence": 0.7123,
+        "error_counts": {
+          "Omission": 1,
+          "Mispronunciation": 2,
+          "None": 3
+        },
+        "flagged_words": [
+          {
+            "word": "سلام،",
+            "error_type": "Omission",
+            "accuracy": null
+          },
+          {
+            "word": "از",
+            "error_type": "Mispronunciation",
+            "accuracy": 2.0
+          },
+          {
+            "word": "خوشوقتم",
+            "error_type": "Mispronunciation",
+            "accuracy": 58.0
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 55.0,
+          "FluencyScore": 84.0,
+          "CompletenessScore": 50.0,
+          "PronScore": 57.8
+        },
+        "duration_ms": 1240.0,
+        "confidence": 0.8842,
+        "error_counts": {
+          "Omission": 2,
+          "Mispronunciation": 1,
+          "None": 3
+        },
+        "flagged_words": [
+          {
+            "word": "سلام،",
+            "error_type": "Omission",
+            "accuracy": null
+          },
+          {
+            "word": "از",
+            "error_type": "Mispronunciation",
+            "accuracy": 51.0
+          },
+          {
+            "word": "آشنایی",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 77.0,
+          "FluencyScore": 94.0,
+          "CompletenessScore": 83.0,
+          "PronScore": 81.6
+        },
+        "duration_ms": 1860.0,
+        "confidence": 0.8872,
+        "error_counts": {
+          "Insertion": 1,
+          "Omission": 1,
+          "None": 5
+        },
+        "flagged_words": [
+          {
+            "word": "از",
+            "error_type": "Insertion",
+            "accuracy": 0.0
+          },
+          {
+            "word": "سلام،",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 90.0,
+          "FluencyScore": 40.0,
+          "CompletenessScore": 83.0,
+          "PronScore": 58.6
+        },
+        "duration_ms": 11240.0,
+        "confidence": 0.9528,
+        "error_counts": {
+          "Insertion": 1,
+          "Mispronunciation": 1,
+          "None": 5
+        },
+        "flagged_words": [
+          {
+            "word": "با",
+            "error_type": "Insertion",
+            "accuracy": 0.0
+          },
+          {
+            "word": "سلام،",
+            "error_type": "Mispronunciation",
+            "accuracy": 46.0
+          }
+        ]
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 73.0,
+            "min": 73.0,
+            "max": 73.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 98.0,
+            "min": 98.0,
+            "max": 98.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 83.0,
+            "min": 83.0,
+            "max": 83.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 80.0,
+            "min": 80.0,
+            "max": 80.0,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Arabic (Saudi Arabia)",
+    "code": "ar-SA",
+    "voice": "ar-SA-ZariyahNeural",
+    "ref": "مرحباً، تشرفت بمعرفتك.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 100.0,
+          "FluencyScore": 97.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 98.2
+        },
+        "duration_ms": 2670.0,
+        "confidence": 0.9641,
+        "error_counts": {
+          "None": 3
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 90.0,
+          "FluencyScore": 96.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 93.2
+        },
+        "duration_ms": 2660.0,
+        "confidence": 0.8729,
+        "error_counts": {
+          "None": 3
+        },
+        "flagged_words": []
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 67.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 67.0,
+          "PronScore": 73.4
+        },
+        "duration_ms": 2120.0,
+        "confidence": 0.9646,
+        "error_counts": {
+          "None": 2,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "تشرفت",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 100.0,
+          "FluencyScore": 80.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 88.0
+        },
+        "duration_ms": 3350.0,
+        "confidence": 0.9087,
+        "error_counts": {
+          "None": 3,
+          "Insertion": 1
+        },
+        "flagged_words": [
+          {
+            "word": "مرحباً",
+            "error_type": "Insertion",
+            "accuracy": 49.0
+          }
+        ]
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 100.0,
+          "FluencyScore": 69.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 81.4
+        },
+        "duration_ms": 6720.0,
+        "confidence": 0.9579,
+        "error_counts": {
+          "None": 3
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 97.0,
+            "min": 97.0,
+            "max": 97.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 98.2,
+            "min": 98.2,
+            "max": 98.2,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Pashto",
+    "code": "ps-AF",
+    "voice": "ps-AF-LatifaNeural",
+    "ref": "سلام، ستاسو سره په لیدو خوښ شوم.",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 100.0,
+          "FluencyScore": 100.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 100.0
+        },
+        "duration_ms": 1870.0,
+        "confidence": 0.5921,
+        "error_counts": {
+          "None": 7
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 71.0,
+          "FluencyScore": 82.0,
+          "CompletenessScore": 71.0,
+          "PronScore": 73.2
+        },
+        "duration_ms": 2030.0,
+        "confidence": 0.5921,
+        "error_counts": {
+          "None": 5,
+          "Insertion": 1,
+          "Omission": 2
+        },
+        "flagged_words": [
+          {
+            "word": "ستاسو",
+            "error_type": "Insertion",
+            "accuracy": 100.0
+          },
+          {
+            "word": "لیدو",
+            "error_type": "Omission",
+            "accuracy": null
+          },
+          {
+            "word": "خوښ",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 85.0,
+          "FluencyScore": 100.0,
+          "CompletenessScore": 86.0,
+          "PronScore": 88.2
+        },
+        "duration_ms": 1620.0,
+        "confidence": 0.5921,
+        "error_counts": {
+          "None": 6,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "لیدو",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 100.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 99.4
+        },
+        "duration_ms": 2210.0,
+        "confidence": 0.5921,
+        "error_counts": {
+          "None": 7
+        },
+        "flagged_words": []
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 100.0,
+          "FluencyScore": 42.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 65.2
+        },
+        "duration_ms": 12360.0,
+        "confidence": 0.5921,
+        "error_counts": {
+          "None": 7
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  },
+  {
+    "name": "Hindi",
+    "code": "hi-IN",
+    "voice": "hi-IN-SwaraNeural",
+    "ref": "नमस्ते, आपसे मिलकर खुशी हुई।",
+    "scenarios": {
+      "baseline": {
+        "scores": {
+          "AccuracyScore": 97.0,
+          "FluencyScore": 95.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.4
+        },
+        "duration_ms": 2720.0,
+        "confidence": 0.9609,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "mispron": {
+        "scores": {
+          "AccuracyScore": 64.0,
+          "FluencyScore": 65.0,
+          "CompletenessScore": 60.0,
+          "PronScore": 61.8
+        },
+        "duration_ms": 2770.0,
+        "confidence": 0.8789,
+        "error_counts": {
+          "None": 3,
+          "Mispronunciation": 2
+        },
+        "flagged_words": [
+          {
+            "word": "मिलकर",
+            "error_type": "Mispronunciation",
+            "accuracy": 24.0
+          },
+          {
+            "word": "खुशी",
+            "error_type": "Mispronunciation",
+            "accuracy": 16.0
+          }
+        ]
+      },
+      "omit": {
+        "scores": {
+          "AccuracyScore": 79.0,
+          "FluencyScore": 93.0,
+          "CompletenessScore": 80.0,
+          "PronScore": 82.0
+        },
+        "duration_ms": 2290.0,
+        "confidence": 0.9566,
+        "error_counts": {
+          "None": 4,
+          "Omission": 1
+        },
+        "flagged_words": [
+          {
+            "word": "मिलकर",
+            "error_type": "Omission",
+            "accuracy": null
+          }
+        ]
+      },
+      "insert": {
+        "scores": {
+          "AccuracyScore": 94.0,
+          "FluencyScore": 87.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 91.0
+        },
+        "duration_ms": 3050.0,
+        "confidence": 0.9478,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "slow": {
+        "scores": {
+          "AccuracyScore": 98.0,
+          "FluencyScore": 46.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 67.2
+        },
+        "duration_ms": 11370.0,
+        "confidence": 0.9154,
+        "error_counts": {
+          "None": 5
+        },
+        "flagged_words": []
+      },
+      "consistency_5x": {
+        "runs": 5,
+        "stats": {
+          "AccuracyScore": {
+            "mean": 97.0,
+            "min": 97.0,
+            "max": 97.0,
+            "stdev": 0.0
+          },
+          "FluencyScore": {
+            "mean": 95.0,
+            "min": 95.0,
+            "max": 95.0,
+            "stdev": 0.0
+          },
+          "CompletenessScore": {
+            "mean": 100.0,
+            "min": 100.0,
+            "max": 100.0,
+            "stdev": 0.0
+          },
+          "PronScore": {
+            "mean": 96.4,
+            "min": 96.4,
+            "max": 96.4,
+            "stdev": 0.0
+          }
+        },
+        "errors": []
+      }
+    }
+  }
+]

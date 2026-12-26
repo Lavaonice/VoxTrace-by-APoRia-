@@ -1,0 +1,826 @@
+[
+  {
+    "name": "Chinese (Simplified)",
+    "code": "zh-CN",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "reference": "你好，很高兴认识你。",
+    "meaning": "Hello, nice to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "你好，很高兴认识你。",
+    "confidence": 0.97192943,
+    "snr": 45.387955,
+    "duration_ms": 1950.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 95.0,
+      "FluencyScore": 99.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 96.8
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 5,
+    "word_scores": [
+      {
+        "word": "你好",
+        "accuracy": 73.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "很",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "高兴",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "认识",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "你",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 7,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 8,
+    "phoneme_labeled": 8,
+    "phoneme_samples": [
+      "ni 3",
+      "hao 3",
+      "hen 3",
+      "gao 1",
+      "xing 4",
+      "ren 4",
+      "shi 5",
+      "ni 3"
+    ],
+    "has_syllables_key": true,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "Japanese",
+    "code": "ja-JP",
+    "voice": "ja-JP-NanamiNeural",
+    "reference": "こんにちは、はじめまして。",
+    "meaning": "Hello, nice to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "こんにちは。はじめまして。",
+    "confidence": 0.9242571,
+    "snr": 46.838055,
+    "duration_ms": 2040.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 88.0,
+      "FluencyScore": 99.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 92.6
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 6,
+    "word_scores": [
+      {
+        "word": "こんに",
+        "accuracy": 91.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "ち",
+        "accuracy": 97.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "は",
+        "accuracy": 88.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "はじめ",
+        "accuracy": 76.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "まし",
+        "accuracy": 79.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "て",
+        "accuracy": 94.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 11,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 21,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": true,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "French",
+    "code": "fr-FR",
+    "voice": "fr-FR-DeniseNeural",
+    "reference": "Bonjour, ravi de faire votre connaissance.",
+    "meaning": "Hello, pleased to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "Bonjour, ravi de faire votre connaissance.",
+    "confidence": 0.9240432,
+    "snr": 42.165745,
+    "duration_ms": 2700.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 93.0,
+      "FluencyScore": 98.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 95.4
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 6,
+    "word_scores": [
+      {
+        "word": "Bonjour",
+        "accuracy": 91.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "ravi",
+        "accuracy": 88.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "de",
+        "accuracy": 97.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "faire",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "votre",
+        "accuracy": 97.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "connaissance",
+        "accuracy": 85.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 9,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 27,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": true,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "German",
+    "code": "de-DE",
+    "voice": "de-DE-KatjaNeural",
+    "reference": "Hallo, freut mich, Sie kennenzulernen.",
+    "meaning": "Hello, nice to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "Hallo, freut mich, Sie kennenzulernen.",
+    "confidence": 0.97494906,
+    "snr": 40.992477,
+    "duration_ms": 2830.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 94.0,
+      "FluencyScore": 99.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 96.2
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 5,
+    "word_scores": [
+      {
+        "word": "Hallo",
+        "accuracy": 97.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "freut",
+        "accuracy": 97.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "mich",
+        "accuracy": 88.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "Sie",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "kennenzulernen",
+        "accuracy": 88.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 10,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 26,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": true,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "Spanish",
+    "code": "es-ES",
+    "voice": "es-ES-ElviraNeural",
+    "reference": "Hola, mucho gusto en conocerte.",
+    "meaning": "Hello, nice to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "Hola, mucho gusto en conocerte.",
+    "confidence": 0.967953,
+    "snr": 37.653866,
+    "duration_ms": 2030.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 96.0,
+      "FluencyScore": 98.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 97.2
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 5,
+    "word_scores": [
+      {
+        "word": "Hola",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "mucho",
+        "accuracy": 96.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "gusto",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "en",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "conocerte",
+        "accuracy": 86.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 11,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 23,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": true,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "Russian",
+    "code": "ru-RU",
+    "voice": "ru-RU-SvetlanaNeural",
+    "reference": "Привет, очень приятно познакомиться.",
+    "meaning": "Hello, very nice to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "Привет, очень приятно познакомиться.",
+    "confidence": 0.987946,
+    "snr": 39.01804,
+    "duration_ms": 2290.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 100.0,
+      "FluencyScore": 99.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 99.4
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 4,
+    "word_scores": [
+      {
+        "word": "Привет",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "очень",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "приятно",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "познакомиться",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 0,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 29,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": false,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "Persian",
+    "code": "fa-IR",
+    "voice": "fa-IR-DilaraNeural",
+    "reference": "سلام، از آشنایی با شما خوشوقتم.",
+    "meaning": "Hello, nice to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "از آشنایی با شما خوشوقتم.",
+    "confidence": 0.9292713,
+    "snr": 35.43024,
+    "duration_ms": 1730.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 74.0,
+      "FluencyScore": 98.0,
+      "CompletenessScore": 83.0,
+      "PronScore": 80.6
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 6,
+    "word_scores": [
+      {
+        "word": "سلام،",
+        "accuracy": null,
+        "error_type": "Omission",
+        "has_offset": false,
+        "has_duration": false
+      },
+      {
+        "word": "از",
+        "accuracy": 64.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "آشنایی",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "با",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "شما",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "خوشوقتم",
+        "accuracy": 77.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None",
+      "Omission"
+    ],
+    "syllable_total": 0,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 23,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": false,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "Arabic (Saudi Arabia)",
+    "code": "ar-SA",
+    "voice": "ar-SA-ZariyahNeural",
+    "reference": "مرحباً، تشرفت بمعرفتك.",
+    "meaning": "Hello, honored to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "مرحباً، تشرفت بمعرفتك.",
+    "confidence": 0.96438956,
+    "snr": 41.93161,
+    "duration_ms": 2670.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 100.0,
+      "FluencyScore": 97.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 98.2
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 3,
+    "word_scores": [
+      {
+        "word": "مرحباً",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "تشرفت",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "بمعرفتك",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 3,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 17,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": true,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "Pashto",
+    "code": "ps-AF",
+    "voice": "ps-AF-LatifaNeural",
+    "reference": "سلام، ستاسو سره په لیدو خوښ شوم.",
+    "meaning": "Hello, happy to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "سلام، ستاسو سره په لیدو خوښ شوم.",
+    "confidence": 0.59211266,
+    "snr": 38.474174,
+    "duration_ms": 1870.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 100.0,
+      "FluencyScore": 100.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 100.0
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 7,
+    "word_scores": [
+      {
+        "word": "سلام،",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "ستاسو",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "سره",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "په",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "لیدو",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "خوښ",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "شوم.",
+        "accuracy": 98.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 0,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 31,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": false,
+    "has_phonemes_key": true
+  },
+  {
+    "name": "Hindi",
+    "code": "hi-IN",
+    "voice": "hi-IN-SwaraNeural",
+    "reference": "नमस्ते, आपसे मिलकर खुशी हुई।",
+    "meaning": "Hello, nice to meet you.",
+    "tts_ok": true,
+    "pa_status": "ok",
+    "error": null,
+    "recognition_status": "Success",
+    "display_text": "नमस्ते, आपसे मिलकर खुशी हुई।",
+    "confidence": 0.960936,
+    "snr": 43.751602,
+    "duration_ms": 2720.0,
+    "pa_present": true,
+    "scores": {
+      "AccuracyScore": 97.0,
+      "FluencyScore": 95.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 96.4
+    },
+    "nbest_keys": [
+      "Confidence",
+      "Lexical",
+      "ITN",
+      "MaskedITN",
+      "Display",
+      "PronunciationAssessment",
+      "Words"
+    ],
+    "word_count": 5,
+    "word_scores": [
+      {
+        "word": "नमस्ते",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "आपसे",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "मिलकर",
+        "accuracy": 97.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "खुशी",
+        "accuracy": 100.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      },
+      {
+        "word": "हुई।",
+        "accuracy": 90.0,
+        "error_type": "None",
+        "has_offset": true,
+        "has_duration": true
+      }
+    ],
+    "error_types": [
+      "None"
+    ],
+    "syllable_total": 9,
+    "syllable_labeled": 0,
+    "syllable_samples": [],
+    "phoneme_total": 24,
+    "phoneme_labeled": 0,
+    "phoneme_samples": [],
+    "has_syllables_key": true,
+    "has_phonemes_key": true
+  }
+]

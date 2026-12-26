@@ -1,0 +1,24 @@
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / frontend
+node_modules/
+dist/
+
+# Local raw test JSON outputs (compact summaries live in docs/benchmarks/)
+tests/sample_output_*.json
+tests/multilang_outputs/
+tests/scenario_outputs/
+tests/scenario_outputs_12lang/
+
+# OS / editor
+.DS_Store
+Thumbs.db

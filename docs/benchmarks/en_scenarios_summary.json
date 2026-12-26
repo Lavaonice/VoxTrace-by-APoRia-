@@ -1,0 +1,497 @@
+{
+  "baseline": {
+    "scenario": "baseline",
+    "display_text": "Artificial intelligence is transforming education.",
+    "duration_ms": 3410.0,
+    "confidence": 0.9941,
+    "scores": {
+      "AccuracyScore": 95.0,
+      "FluencyScore": 99.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 96.8
+    },
+    "words": [
+      {
+        "word": "artificial",
+        "accuracy": 94.0,
+        "error_type": "None"
+      },
+      {
+        "word": "intelligence",
+        "accuracy": 97.0,
+        "error_type": "None"
+      },
+      {
+        "word": "is",
+        "accuracy": 97.0,
+        "error_type": "None"
+      },
+      {
+        "word": "transforming",
+        "accuracy": 97.0,
+        "error_type": "None"
+      },
+      {
+        "word": "education",
+        "accuracy": 88.0,
+        "error_type": "None"
+      }
+    ]
+  },
+  "mispronunciation_ssml": {
+    "scenario": "mispronunciation_ssml",
+    "display_text": "Artificial intelligence is transforming education.",
+    "duration_ms": 4410.0,
+    "confidence": 0.9866,
+    "scores": {
+      "AccuracyScore": 76.0,
+      "FluencyScore": 89.0,
+      "CompletenessScore": 80.0,
+      "PronScore": 79.4
+    },
+    "words": [
+      {
+        "word": "artificial",
+        "accuracy": 94.0,
+        "error_type": "None"
+      },
+      {
+        "word": "intelligence",
+        "accuracy": 91.0,
+        "error_type": "None"
+      },
+      {
+        "word": "is",
+        "accuracy": 97.0,
+        "error_type": "None"
+      },
+      {
+        "word": "transforming",
+        "accuracy": 94.0,
+        "error_type": "None"
+      },
+      {
+        "word": "education",
+        "accuracy": 6.0,
+        "error_type": "Mispronunciation"
+      }
+    ]
+  },
+  "mispronunciation_words": {
+    "scenario": "mispronunciation_words",
+    "display_text": "Artificial intelligence is transforming education.",
+    "duration_ms": 3350.0,
+    "confidence": 0.984,
+    "scores": {
+      "AccuracyScore": 53.0,
+      "FluencyScore": 99.0,
+      "CompletenessScore": 60.0,
+      "PronScore": 63.6
+    },
+    "words": [
+      {
+        "word": "artificial",
+        "accuracy": 94.0,
+        "error_type": "None"
+      },
+      {
+        "word": "intelligence",
+        "accuracy": 4.0,
+        "error_type": "Mispronunciation"
+      },
+      {
+        "word": "is",
+        "accuracy": 97.0,
+        "error_type": "None"
+      },
+      {
+        "word": "transforming",
+        "accuracy": 64.0,
+        "error_type": "None"
+      },
+      {
+        "word": "education",
+        "accuracy": 6.0,
+        "error_type": "Mispronunciation"
+      }
+    ]
+  },
+  "omission": {
+    "scenario": "omission",
+    "display_text": "Artificial intelligence is education.",
+    "duration_ms": 2550.0,
+    "confidence": 0.9902,
+    "scores": {
+      "AccuracyScore": 75.0,
+      "FluencyScore": 99.0,
+      "CompletenessScore": 80.0,
+      "PronScore": 80.8
+    },
+    "words": [
+      {
+        "word": "artificial",
+        "accuracy": 94.0,
+        "error_type": "None"
+      },
+      {
+        "word": "intelligence",
+        "accuracy": 97.0,
+        "error_type": "None"
+      },
+      {
+        "word": "is",
+        "accuracy": 94.0,
+        "error_type": "None"
+      },
+      {
+        "word": "transforming",
+        "accuracy": null,
+        "error_type": "Omission"
+      },
+      {
+        "word": "education",
+        "accuracy": 88.0,
+        "error_type": "None"
+      }
+    ]
+  },
+  "insertion": {
+    "scenario": "insertion",
+    "display_text": "Artificial intelligence is transforming education.",
+    "duration_ms": 3810.0,
+    "confidence": 0.9868,
+    "scores": {
+      "AccuracyScore": 86.0,
+      "FluencyScore": 91.0,
+      "CompletenessScore": 100.0,
+      "PronScore": 89.8
+    },
+    "words": [
+      {
+        "word": "artificial",
+        "accuracy": 94.0,
+        "error_type": "None"
+      },
+      {
+        "word": "intelligence",
+        "accuracy": 97.0,
+        "error_type": "None"
+      },
+      {
+        "word": "is",
+        "accuracy": 60.0,
+        "error_type": "None"
+      },
+      {
+        "word": "transforming",
+        "accuracy": 91.0,
+        "error_type": "None"
+      },
+      {
+        "word": "education",
+        "accuracy": 88.0,
+        "error_type": "None"
+      }
+    ]
+  },
+  "slow_pauses": {
+    "scenario": "slow_pauses",
+    "display_text": "Artificial intelligence is transforming education.",
+    "duration_ms": 12970.0,
+    "confidence": 0.9931,
+    "scores": {
+      "AccuracyScore": 75.0,
+      "FluencyScore": 56.0,
+      "CompletenessScore": 80.0,
+      "PronScore": 64.6
+    },
+    "words": [
+      {
+        "word": "artificial",
+        "accuracy": 82.0,
+        "error_type": "None"
+      },
+      {
+        "word": "intelligence",
+        "accuracy": 82.0,
+        "error_type": "None"
+      },
+      {
+        "word": "is",
+        "accuracy": 66.0,
+        "error_type": "None"
+      },
+      {
+        "word": "transforming",
+        "accuracy": 91.0,
+        "error_type": "None"
+      },
+      {
+        "word": "education",
+        "accuracy": 53.0,
+        "error_type": "Mispronunciation"
+      }
+    ]
+  },
+  "consistency_5x": {
+    "runs": [
+      {
+        "scenario": "repeat_1",
+        "display_text": "Artificial intelligence is transforming education.",
+        "duration_ms": 3410.0,
+        "confidence": 0.9941,
+        "scores": {
+          "AccuracyScore": 95.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.8
+        },
+        "words": [
+          {
+            "word": "artificial",
+            "accuracy": 94.0,
+            "error_type": "None"
+          },
+          {
+            "word": "intelligence",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "is",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "transforming",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "education",
+            "accuracy": 88.0,
+            "error_type": "None"
+          }
+        ]
+      },
+      {
+        "scenario": "repeat_2",
+        "display_text": "Artificial intelligence is transforming education.",
+        "duration_ms": 3410.0,
+        "confidence": 0.9941,
+        "scores": {
+          "AccuracyScore": 95.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.8
+        },
+        "words": [
+          {
+            "word": "artificial",
+            "accuracy": 94.0,
+            "error_type": "None"
+          },
+          {
+            "word": "intelligence",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "is",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "transforming",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "education",
+            "accuracy": 88.0,
+            "error_type": "None"
+          }
+        ]
+      },
+      {
+        "scenario": "repeat_3",
+        "display_text": "Artificial intelligence is transforming education.",
+        "duration_ms": 3410.0,
+        "confidence": 0.9941,
+        "scores": {
+          "AccuracyScore": 95.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.8
+        },
+        "words": [
+          {
+            "word": "artificial",
+            "accuracy": 94.0,
+            "error_type": "None"
+          },
+          {
+            "word": "intelligence",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "is",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "transforming",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "education",
+            "accuracy": 88.0,
+            "error_type": "None"
+          }
+        ]
+      },
+      {
+        "scenario": "repeat_4",
+        "display_text": "Artificial intelligence is transforming education.",
+        "duration_ms": 3410.0,
+        "confidence": 0.9941,
+        "scores": {
+          "AccuracyScore": 95.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.8
+        },
+        "words": [
+          {
+            "word": "artificial",
+            "accuracy": 94.0,
+            "error_type": "None"
+          },
+          {
+            "word": "intelligence",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "is",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "transforming",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "education",
+            "accuracy": 88.0,
+            "error_type": "None"
+          }
+        ]
+      },
+      {
+        "scenario": "repeat_5",
+        "display_text": "Artificial intelligence is transforming education.",
+        "duration_ms": 3410.0,
+        "confidence": 0.9941,
+        "scores": {
+          "AccuracyScore": 95.0,
+          "FluencyScore": 99.0,
+          "CompletenessScore": 100.0,
+          "PronScore": 96.8
+        },
+        "words": [
+          {
+            "word": "artificial",
+            "accuracy": 94.0,
+            "error_type": "None"
+          },
+          {
+            "word": "intelligence",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "is",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "transforming",
+            "accuracy": 97.0,
+            "error_type": "None"
+          },
+          {
+            "word": "education",
+            "accuracy": 88.0,
+            "error_type": "None"
+          }
+        ]
+      }
+    ],
+    "stats": {
+      "AccuracyScore": {
+        "values": [
+          95.0,
+          95.0,
+          95.0,
+          95.0,
+          95.0
+        ],
+        "mean": 95.0,
+        "min": 95.0,
+        "max": 95.0,
+        "stdev": 0.0
+      },
+      "FluencyScore": {
+        "values": [
+          99.0,
+          99.0,
+          99.0,
+          99.0,
+          99.0
+        ],
+        "mean": 99.0,
+        "min": 99.0,
+        "max": 99.0,
+        "stdev": 0.0
+      },
+      "CompletenessScore": {
+        "values": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "mean": 100.0,
+        "min": 100.0,
+        "max": 100.0,
+        "stdev": 0.0
+      },
+      "PronScore": {
+        "values": [
+          96.8,
+          96.8,
+          96.8,
+          96.8,
+          96.8
+        ],
+        "mean": 96.8,
+        "min": 96.8,
+        "max": 96.8,
+        "stdev": 0.0
+      }
+    }
+  },
+  "switch_ai_models": {
+    "status": "not_implemented",
+    "reason": "No learner memory store or multi-model provider layer exists yet in backend/."
+  },
+  "delete_memory": {
+    "status": "not_implemented",
+    "reason": "No learner memory store exists yet in backend/."
+  }
+}
