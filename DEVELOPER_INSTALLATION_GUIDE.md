@@ -115,11 +115,22 @@ aporia-voxtrace/
 ├── DEVELOPER_INSTALLATION_GUIDE.md   # This setup guide
 ├── CONTRIBUTORS.md
 ├── AI_DISCLOSURE.md
-├── docs/
+├── docs/                             # v0.3 engineering & research documentation
+│   ├── README.md                     # Documentation index (start here)
+│   ├── PROJECT_VISION.md
 │   ├── ARCHITECTURE.md
+│   ├── AGENT_DESIGN.md
 │   ├── MEMORY_DESIGN.md
-│   ├── EVALUATION.md                 # Verified 12-language benchmark results
-│   └── benchmarks/                   # Compact benchmark summary JSONs
+│   ├── API_AND_DATA_CONTRACTS.md
+│   ├── SPEECH_ASSESSMENT.md
+│   ├── EVALUATION.md
+│   ├── DEPLOYMENT.md
+│   ├── SECURITY_AND_PRIVACY.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   ├── RESEARCH_ROADMAP.md
+│   ├── SOURCES.md
+│   ├── CHANGELOG.md
+│   └── benchmarks/                   # Compact benchmark JSON summaries & CSV tables
 ├── frontend/
 ├── backend/
 │   ├── requirements.txt

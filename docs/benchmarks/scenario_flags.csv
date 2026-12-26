@@ -1,0 +1,13 @@
+locale,altered_pronunciation,omission,insertion,slow_pauses_fluency,repeat_pronunciation_sd
+en-US,PASS (2 Mispron),PASS (transforming),NO (96.8→89.8 pron),"99→58, -41",0.0
+ko-KR,PASS (2 Mispron),PASS (만나서),NO (90.2→82.0),"99→71, -28",0.0
+zh-CN,PASS (Mispron + Omit),PASS (高兴),NO (96.8→88.4),"99→53, -46",0.0
+ja-JP,PASS (Mispron + Omit + Ins),PASS (はじめ),PARTIAL (こんにちは),"99→65, -34",0.0
+fr-FR,PARTIAL (Omit + Ins; no Mispron),PASS (faire),NO (ravi Mispron),"98→47, -51",0.0
+de-DE,PASS (3 Mispron),PASS (freut),NO (freut Mispron),"99→56, -43",0.0
+es-ES,PASS (2 Mispron),PASS (gusto),NO (97.2→86.2),"98→48, -50",0.0
+ru-RU,PASS (3 Mispron),PASS (приятно),NO (99.4→93.0),"99→54, -45",0.0
+fa-IR,PASS (2 Mispron),PASS (آشنایی),PARTIAL (از),"98→40, -58",0.0
+ar-SA,WEAK (Acc 100→90; no flag),PASS (تشرفت),PARTIAL (مرحباً),"97→69, -28",0.0
+ps-AF,PARTIAL (Omit + Ins; no Mispron),PASS (لیدو),NO (100→99.4),"100→42, -58",0.0
+hi-IN,PASS (2 Mispron),PASS (मिलकर),NO (96.4→91.0),"95→46, -49",0.0
