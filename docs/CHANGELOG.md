@@ -1,25 +1,35 @@
-# Decision log — v0.3, 26 December 2026
+# Architecture Decision Log — v0.3
 
 [Index](README.md)
 
-This revision documents the user's clarified design following a third-party review by Claude and the subsequent discussion. It supersedes any conflicting earlier roadmap. Nothing here establishes implementation or test completion.
+**Date:** 26 December 2026
 
-| Earlier plan | v0.3 decision | Why |
-|---|---|---|
-| One memory/feedback/planning agent (or generic two-role tutor/curator) | Two memory-producing agents + separate read-only feedback LLM | Distinct evidence collection, conversation extraction and learner-facing communication |
-| Agent actively generates immediate feedback | FL receives full normalized current session evidence + compact latest historical report | Feedback speed matters; background memory consolidation can lag |
-| Agent 2 mainly planned exercises | UMA extracts meaningful learner replies and updates shared memory with existing context | Natural conversation extraction and true inter-agent memory sharing satisfy PS08 |
-| Qwen on Azure VM before deadline | OpenRouter first; 8 GiB Azure/Qwen candidate for AMA after MVP | Avoid provisioning and CPU tool-loop delays; preserve optional self-hosted workflow |
-| Large durable queue, six+ lifecycle states, import/export, broad UI | Small P0: simple persisted job status, candidate/invalidated plus explicit fact update/remove | Time budget; richer jobs, exports, states and 12 specialized UIs post-hackathon |
-| Entire raw history to a model vs small fixed context | Full normalized current session for FL; compact report and bounded retrieval of old evidence for agents | Preserve current feedback quality without loading years of data |
-| Future research presented alongside MVP | Keep research document, briefly identify it as future in demo | Do not imply unbuilt features or institutional approval |
-| Demo up to 2:50 | Target about 2 min; official site 2–3 min, reported PDF 2 min (not independently seen) | Conservative compliance |
-| TTS tests | Preserve all tables/CSVs as reported; add separate memory tests | Distinguish benchmark evidence from proposed functionality |
+This log records the key architectural decisions adopted in **v0.3** and supersedes earlier draft plans. These entries describe design decisions, not completed implementation.
 
-### Clarification of "agent"
+| Area | Earlier Draft | v0.3 Decision | Rationale |
+| --- | --- | --- | --- |
+| Role separation | Single combined memory/feedback/planning agent | Two memory agents (**AMA**, **UMA**) + one read-only **Feedback LLM (FL)** | Separates background evidence consolidation, reply extraction, and foreground learner feedback |
+| Feedback generation | Agent-driven loop per response | Single fast **FL** call with full normalized current session + compact committed historical report | Keeps user-facing feedback fast while background memory updates asynchronously |
+| Second agent scope | Exercise planner | **UMA** extracts preferences, goals, corrections, and disputes from natural-language learner replies | Directly addresses natural-language extraction and bidirectional inter-agent memory sharing (PS08) |
+| Model hosting | Local Qwen on Azure VM before submission | **OpenRouter** hosted models first; 8 GiB Azure VM + Qwen evaluated later for AMA only | Avoids VM provisioning overhead and CPU tool-loop latency during the hackathon sprint |
+| MVP scope | Durable multi-worker queue, 8-state hypothesis machine, full export/import, 12 custom UIs | Simple persisted task status, `candidate`/`invalidated` hypotheses, explicit fact update/expiry/delete | Matches remaining timeline while keeping core PS08 guarantees intact |
+| Context strategy | Raw history vs. fixed small window | Full normalized current session for **FL**; compact report + bounded evidence retrieval for agents | Preserves session fidelity without loading unbounded historical JSON |
+| Future research | Bundled alongside MVP scope | Isolated in [RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md) | Keeps unbuilt research clearly separated from hackathon deliverables |
+| Demo length | Up to 2:50 | Target ~2:00 (official site lists 2–3 min; verify submission portal rules) | Conservative compliance |
+| Evaluation artifacts | Unstructured test notes | Preserved synthetic Azure benchmark summaries & CSVs in `docs/benchmarks/` + planned memory test matrix | Keeps measured synthetic benchmarks distinct from planned PS08 tests |
 
-A role is not necessarily an agent because it invokes a model. FL is intentionally a single bounded generation step (read-only) unless future requirements justify more. AMA and UMA should make meaningful bounded choices about retention, retrieval, conflict and forgetting with permitted tools/proposals. Deterministic code must authenticate, compute statistics, validate mutations and commit. If implementation uses a single fixed classification call, describe that functionality honestly rather than claiming autonomous reasoning. Both agents may share an API provider or model, but have separate roles, permissions and traces; to demonstrate model portability run two actual configured model IDs on the same unchanged memory. Different models alone are not inter-agent sharing.
+## Definition of "Agent" in VoxTrace
 
-### Non-negotiable evidence integrity
+Calling an LLM does not make a component an agent:
+- **FL** is intentionally a single bounded, read-only generation call.
+- **AMA** and **UMA** make bounded choices over allowlisted read/proposal tools (retrieve, compare, upsert, dispute, clarify, or no-op).
+- Deterministic backend code handles authentication, statistics, schema/revision validation, and atomic commits.
+- Both agents may share a provider or model, but run with distinct roles, permissions, and traces. Model portability is verified by running two different configured model IDs against the same unchanged memory snapshot.
 
-Do not turn user self-reports into acoustically verified facts, generated prose into evidence, a raw score into a guaranteed phonetic diagnosis, or temporary goals into permanent preferences. Unnamed phoneme slots remain unnamed. All old test results still refer to synthetic inputs; no new runs were performed in this documentation revision.
+## Evidence Integrity Rules
+
+- User self-reports do not overwrite provider acoustic measurements.
+- Generated feedback text is never stored as authoritative evidence.
+- Aggregate scores are not treated as definitive phonetic diagnoses.
+- Temporary goals expire automatically and do not overwrite unrelated durable preferences.
+- Empty provider phoneme/syllable labels remain unnamed (`null`/empty), never fabricated.

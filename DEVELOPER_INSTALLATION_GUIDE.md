@@ -12,8 +12,8 @@ Welcome to **APoRia VoxTrace**. Follow these steps to set up the project locally
 ## 1. Clone the Repository
 
 ```bash
-git clone <your-repo-url>
-cd "APoRia VoxTrace"
+git clone https://github.com/Lavaonice/VoxTrace-by-APoRia-.git
+cd VoxTrace-by-APoRia-
 ```
 
 ## 2. Set Up a Virtual Environment (Recommended)
@@ -76,9 +76,9 @@ Azure SpeechConfig initialized for region: centralindia
 
 *(Note: this verifies `.env` loading and SDK config initialization; it does not call the live Azure endpoint.)*
 
-## 6. Run the Test Scripts
+## 6. Run the Live API Benchmark Scripts
 
-Use `-X utf8` on Windows so non-Latin scripts (Korean, Chinese, Arabic, Hindi, etc.) render cleanly.
+These scripts call the live Azure Speech API to check connectivity, inspect response schemas, and run synthetic benchmarks (they are exploratory benchmarks, not automated pass/fail unit tests). Use `-X utf8` on Windows so non-Latin scripts (Korean, Chinese, Arabic, Hindi, etc.) render cleanly.
 
 ```bash
 # Automated API check via Azure Neural TTS (no microphone required)
@@ -110,7 +110,7 @@ python -X utf8 tests/test_scenarios_12lang.py
 ## Repository Structure
 
 ```text
-aporia-voxtrace/
+VoxTrace-by-APoRia-/
 ├── README.md                         # Project overview and doc index
 ├── DEVELOPER_INSTALLATION_GUIDE.md   # This setup guide
 ├── CONTRIBUTORS.md
@@ -135,7 +135,7 @@ aporia-voxtrace/
 ├── backend/
 │   ├── requirements.txt
 │   └── speech_config.py
-├── tests/                            # Runnable test scripts (raw JSON outputs gitignored)
+├── tests/                            # Live API benchmark/experiment scripts (raw JSON outputs gitignored)
 │   ├── pronunciation_helper.py
 │   ├── test_pronunciation_en.py
 │   ├── test_pronunciation_ko.py
