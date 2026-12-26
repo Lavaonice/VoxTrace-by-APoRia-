@@ -1,6 +1,6 @@
-# APoRia VoxTrace
+# VoxTrace by APoRia
 
-Adaptive read-aloud pronunciation practice with persistent, model-independent learner memory.
+Agentic AI-powered adaptive speech assessment with persistent and portable learner memory.
 
 ## Quick Links
 

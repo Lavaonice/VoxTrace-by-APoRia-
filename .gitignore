@@ -2,12 +2,28 @@
 .env
 .env.*
 !.env.example
+.envrc
+.streamlit/secrets.toml
 
 # Python
 __pycache__/
-*.py[cod]
+*.py[codz]
+*$py.class
+*.so
+*.egg-info/
+build/
 .venv/
 venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.log
+db.sqlite3
+db.sqlite3-journal
 
 # Node / frontend
 node_modules/
