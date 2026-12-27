@@ -133,3 +133,84 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Precept-inspired vertical typographic selection states for onboarding */
+.answer-option {
+  transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.answer-option[aria-checked='false'] {
+  color: #727973;
+  opacity: 0.82;
+}
+.answer-option[aria-checked='false']:hover,
+.answer-option[aria-checked='false']:focus-visible {
+  color: #1d1c15;
+  opacity: 1;
+  transform: translateX(6px);
+}
+.answer-option[aria-checked='true'] {
+  color: #032517;
+  opacity: 1;
+  transform: translateX(0);
+}
+.answer-dot {
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+.answer-option[aria-checked='true'] .answer-dot {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* 3D Swing Transition Viewport */
+.swing-viewport {
+  perspective: 1400px;
+  perspective-origin: 50% 60%;
+}
+
+/* Minimal editorial hairline calibration progress */
+.calibration-track {
+  position: relative;
+  overflow: hidden;
+}
+.calibration-fill {
+  transform-origin: left;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.calibration-step {
+  transition: color 360ms ease, opacity 360ms ease;
+}
+.calibration-step[data-state='pending'] {
+  color: #727973;
+}
+.calibration-step[data-state='active'] {
+  color: #032517;
+}
+.calibration-step[data-state='done'] {
+  color: #1d1c15;
+}
+.calibration-dot {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.calibration-step[data-state='pending'] .calibration-dot {
+  background-color: transparent;
+  border-color: #c1c8c2;
+}
+.calibration-step[data-state='active'] .calibration-dot {
+  background-color: #c8ea2b;
+  border-color: #1b3b2b;
+  transform: scale(1.15);
+}
+.calibration-step[data-state='done'] .calibration-dot {
+  background-color: #1b3b2b;
+  border-color: #1b3b2b;
+}
