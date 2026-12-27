@@ -1,0 +1,1118 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOXTRACE — Reading Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-lime': '#C8EA2B',
+        'on-acid-lime': '#181E00',
+        'warm-amber': '#EAB308',
+        'forest-green': '#1B3B2B',
+        'on-forest-green': '#FFFFFF',
+        'paper-cream': '#F4EFE4',
+        'on-paper-cream': '#1D1C15',
+        'success': '#2D5A3F',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#032517',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B2B',
+        'light-on-primary-container': '#83A590',
+        'light-secondary': '#506354',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D0E5D2',
+        'light-on-secondary-container': '#546758',
+        'light-tertiary': '#1C2300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#2F3900',
+        'light-on-tertiary-container': '#8EA800',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF9EE',
+        'light-on-background': '#1D1C15',
+        'light-surface': '#FEF9EE',
+        'light-surface-dim': '#DEDACF',
+        'light-surface-bright': '#FEF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F3E8',
+        'light-surface-container': '#F2EDE2',
+        'light-surface-container-high': '#EDE8DD',
+        'light-surface-container-highest': '#E7E2D7',
+        'light-on-surface': '#1D1C15',
+        'light-surface-variant': '#DEE4DD',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#323029',
+        'light-inverse-on-surface': '#F5F0E5',
+        'light-inverse-primary': '#ABCFB8',
+        'dark-primary': '#ABCFB8',
+        'dark-on-primary': '#163627',
+        'dark-primary-container': '#1B3B2B',
+        'dark-on-primary-container': '#83A590',
+        'dark-secondary': '#B7CCB9',
+        'dark-on-secondary': '#233427',
+        'dark-secondary-container': '#3B4D3F',
+        'dark-on-secondary-container': '#A9BEAB',
+        'dark-tertiary': '#B3D404',
+        'dark-on-tertiary': '#2B3400',
+        'dark-tertiary-container': '#2F3900',
+        'dark-on-tertiary-container': '#8EA800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15130D',
+        'dark-on-background': '#E7E2D7',
+        'dark-surface': '#15130D',
+        'dark-surface-dim': '#15130D',
+        'dark-surface-bright': '#3B3932',
+        'dark-surface-container-lowest': '#0F0E08',
+        'dark-surface-container-low': '#1D1C15',
+        'dark-surface-container': '#212019',
+        'dark-surface-container-high': '#2C2A23',
+        'dark-surface-container-highest': '#36352D',
+        'dark-on-surface': '#E7E2D7',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#E7E2D7',
+        'dark-inverse-on-surface': '#323029',
+        'dark-inverse-primary': '#456553',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section-sm': '64px',
+        'section-md': '96px',
+        'section-lg': '128px',
+        'page-margin': '48px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"DM Sans"', 'sans-serif'],
+        'headline': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '76px', letterSpacing: '-1.8px', fontWeight: '300' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.4px', fontWeight: '300' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '300' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0.9px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'globe-focus': '650ms',
+        'section-reveal': '500ms',
+        'menu-overlay': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'globe-focus': '0ms',
+        'section-reveal': '0ms',
+        'menu-overlay': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'globe-focus': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'section-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'menu-overlay': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Inversa-inspired full-screen curtain reveal & reverse retraction */
+    #nav-overlay {
+      clip-path: inset(0 0 100% 0);
+      pointer-events: none;
+      transition: clip-path 720ms cubic-bezier(0.77, 0, 0.175, 1) 100ms;
+      will-change: clip-path;
+    }
+    #nav-overlay.is-open {
+      clip-path: inset(0 0 0% 0);
+      pointer-events: auto;
+      transition: clip-path 780ms cubic-bezier(0.77, 0, 0.175, 1) 0ms;
+    }
+    #nav-overlay .menu-header-bar {
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 280ms ease 0ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+    }
+    #nav-overlay.is-open .menu-header-bar {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 420ms ease 140ms, transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+    }
+    #nav-overlay .menu-stagger {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 260ms ease 0ms, transform 320ms cubic-bezier(0.4, 0, 1, 1) 0ms;
+      will-change: opacity, transform;
+    }
+    #nav-overlay.is-open .menu-stagger {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #nav-overlay.is-open .menu-stagger-1 { transition-delay: 200ms; }
+    #nav-overlay.is-open .menu-stagger-2 { transition-delay: 260ms; }
+    #nav-overlay.is-open .menu-stagger-3 { transition-delay: 320ms; }
+    #nav-overlay.is-open .menu-stagger-4 { transition-delay: 380ms; }
+    #nav-overlay.is-open .menu-stagger-5 { transition-delay: 420ms; }
+    #nav-overlay.is-open .menu-stagger-6 { transition-delay: 460ms; }
+
+    /* Hover-only contrast & indicator dot */
+    .menu-nav-link {
+      transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-nav-list:has(.menu-nav-link:hover) .menu-nav-link:not(:hover),
+    .menu-nav-list:has(.menu-nav-link:focus-visible) .menu-nav-link:not(:focus-visible) {
+      opacity: 0.42;
+    }
+    .menu-nav-link:hover,
+    .menu-nav-link:focus-visible {
+      opacity: 1;
+      transform: translateX(8px);
+      outline: none;
+    }
+    .menu-nav-link:hover .nav-link-index,
+    .menu-nav-link:hover .nav-link-label,
+    .menu-nav-link:focus-visible .nav-link-index,
+    .menu-nav-link:focus-visible .nav-link-label {
+      color: #C8EA2B;
+    }
+    .menu-nav-link .nav-active-dot {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 240ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-nav-link:hover .nav-active-dot,
+    .menu-nav-link:focus-visible .nav-active-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Word-level reading highlight transitions */
+    .passage-word {
+      display: inline;
+      border-radius: 4px;
+      padding: 1px 3px;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .passage-word[data-word-state="spoken"] {
+      color: #506354;
+    }
+    .passage-word[data-word-state="active"] {
+      background-color: #C8EA2B;
+      color: #181E00;
+    }
+
+    /* Subtle recording pulse dot */
+    @keyframes rec-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .rec-dot-pulse {
+      animation: rec-pulse 1.4s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-acid-lime selection:text-on-acid-lime">
+
+  <!-- Full-Screen Editorial Navigation Overlay (Inversa-inspired) -->
+  <div id="nav-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Site navigation" class="fixed inset-0 z-50 bg-forest-green text-on-forest-green flex flex-col justify-between px-page-margin-mobile md:px-page-margin py-gutter-lg">
+    <div class="menu-header-bar relative z-10 flex items-center justify-between border-b border-light-on-primary-container/30 pb-gutter-lg">
+      <a href="../landing-page/VoxTraceLanding.html" class="font-mono text-mono-md uppercase tracking-widest text-on-forest-green">
+        <span data-design-text-token="mono-md">VOXTRACE</span>
+      </a>
+      <button id="close-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-on-primary-container/40 text-on-forest-green transition-colors duration-state-change ease-state-change hover:bg-acid-lime hover:text-on-acid-lime hover:border-acid-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-lime">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <nav class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl py-gutter-xl items-end">
+      <ul class="menu-nav-list lg:col-span-7 flex flex-col gap-gutter-md">
+        <li class="menu-stagger menu-stagger-1">
+          <a href="../landing-page/VoxTraceLanding.html#hero" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">01</span>
+            <span data-design-text-token="display-lg" class="nav-link-label font-display text-display-lg-mobile md:text-display-lg text-on-forest-green transition-colors duration-200">Language Globe</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-2">
+          <a href="../landing-page/VoxTraceLanding.html#introduction" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">02</span>
+            <span data-design-text-token="display-lg" class="nav-link-label font-display text-display-lg-mobile md:text-display-lg text-on-forest-green transition-colors duration-200">Speech Intelligence</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-3">
+          <a href="../landing-page/VoxTraceLanding.html#features" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">03</span>
+            <span data-design-text-token="display-lg" class="nav-link-label font-display text-display-lg-mobile md:text-display-lg text-on-forest-green transition-colors duration-200">Capabilities</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-4">
+          <a href="../landing-page/VoxTraceLanding.html#how-it-works" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">04</span>
+            <span data-design-text-token="display-lg" class="nav-link-label font-display text-display-lg-mobile md:text-display-lg text-on-forest-green transition-colors duration-200">How It Works</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="menu-stagger menu-stagger-5 lg:col-span-5 flex flex-col gap-gutter-lg border-t lg:border-t-0 lg:border-l border-light-on-primary-container/30 pt-gutter-lg lg:pt-0 lg:pl-gutter-2xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">Active Session</span>
+          <p id="overlay-session-lang" data-design-text-token="headline-md" class="font-headline text-headline-md text-acid-lime">English · Intermediate</p>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container max-w-prose">
+          Return to your reading passage or sign in to save your acoustic assessment and learner memory across sessions.
+        </p>
+        <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+          <a href="../login/VoxTraceLogin.html" class="menu-cta-link inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-lime">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </a>
+          <a href="../registration/VoxTraceRegistration.html" class="menu-cta-link inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-on-primary-container/40 text-on-forest-green px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:border-acid-lime hover:text-acid-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-lime">
+            <span data-design-text-token="label-lg">Create account</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="menu-stagger menu-stagger-6 flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-on-primary-container/30 pt-gutter-lg">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">12 Languages · Acoustic Assessment · Persistent Memory</span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">VOXTRACE STUDIO</span>
+    </div>
+  </div>
+
+  <!-- Minimalist Reading & Speech Assessment Shell -->
+  <div class="min-h-[1024px] flex flex-col justify-between bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- TOP: VoxTrace wordmark and discreet session indicator -->
+    <header class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-lg flex items-center justify-between gap-gutter-md border-b border-light-outline-variant/60">
+      <a href="../landing-page/VoxTraceLanding.html" class="font-mono text-mono-md uppercase tracking-widest text-light-on-surface flex items-center gap-gutter-sm transition-opacity duration-state-change hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-forest-green" aria-hidden="true"></span>
+        <span data-design-text-token="mono-md">VOXTRACE</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-md md:gap-gutter-lg">
+        <span id="session-indicator" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant tabular-nums">
+          ENGLISH · INTERMEDIATE · PASSAGE 01
+        </span>
+
+        <button id="open-menu-btn" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" aria-expanded="false" aria-controls="nav-overlay" class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-mono text-mono-sm uppercase text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+          <span data-design-text-token="mono-sm">Menu</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CENTER: Editorial Reading Passage with Real-Time Word Highlighting -->
+    <main class="flex-1 flex flex-col items-center justify-center px-page-margin-mobile md:px-page-margin py-section-sm md:py-section-md">
+      <div class="w-full max-w-[780px] mx-auto flex flex-col gap-gutter-2xl">
+
+        <!-- Minimal Heading & Instruction -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-forest-green text-balance">
+            Read aloud.
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+            Read the passage naturally and clearly. VoxTrace will analyze your speech as you speak.
+          </p>
+        </div>
+
+        <!-- Editorial Reading Passage (uncluttered, comfortable line spacing) -->
+        <section aria-label="Reading passage" class="border-t border-b border-light-outline-variant py-gutter-2xl md:py-section-sm">
+          <p id="reading-passage" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-pretty">
+            <!-- Populated dynamically with word tokens -->
+          </p>
+        </section>
+
+        <!-- Microphone Permission / Error State (hidden by default) -->
+        <div id="mic-error" role="alert" hidden class="flex items-center justify-between gap-gutter-md border border-light-error bg-light-error-container/40 text-light-on-error-container px-gutter-lg py-gutter-md rounded-sm">
+          <span id="mic-error-text" data-design-text-token="body-md" class="font-body text-body-md"></span>
+          <button id="dismiss-error-btn" type="button" class="font-mono text-mono-sm uppercase underline underline-offset-4 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
+            Dismiss
+          </button>
+        </div>
+
+        <!-- BOTTOM: Recording Status, SpeechAce-inspired Controls & Subtle Session Progress -->
+        <section aria-label="Recording controls" class="flex flex-col gap-gutter-lg">
+
+          <!-- State 1: Idle -->
+          <div id="controls-idle" class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+            <div class="flex items-center gap-gutter-md">
+              <button id="start-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+                <span data-design-text-token="label-lg">Start Recording</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+                Ready to record
+              </span>
+            </div>
+          </div>
+
+          <!-- State 2: Active Recording -->
+          <div id="controls-recording" hidden class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+            <div class="flex flex-wrap items-center gap-gutter-lg">
+              <button id="stop-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-forest-green text-on-forest-green px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">stop</span>
+                <span data-design-text-token="label-lg">Stop Recording</span>
+              </button>
+
+              <div class="flex items-center gap-gutter-sm">
+                <span class="rec-dot-pulse inline-block w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green" aria-hidden="true"></span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md uppercase tracking-wider text-forest-green">
+                  RECORDING
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-md">
+              <span id="recording-timer" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">
+                00:00
+              </span>
+            </div>
+          </div>
+
+          <!-- State 3: Completed / Review & Submit -->
+          <div id="controls-review" hidden class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <button id="submit-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check</span>
+                <span data-design-text-token="label-lg">Submit Recording</span>
+              </button>
+
+              <button id="play-recording-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" hidden class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+                <span id="play-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
+                <span id="play-label" data-design-text-token="label-lg">Listen</span>
+              </button>
+
+              <button id="retry-recording-btn" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full border border-light-outline-variant bg-transparent text-light-on-surface-variant px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-lg">Record Again</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-gutter-md">
+              <span id="review-duration" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                RECORDED · 00:00
+              </span>
+            </div>
+          </div>
+
+          <!-- Submission Confirmation Banner -->
+          <p id="submission-status" role="status" aria-live="polite" hidden class="font-body text-body-md text-forest-green bg-light-surface-container-low border border-light-outline-variant px-gutter-lg py-gutter-md rounded-sm"></p>
+
+          <!-- Subtle Session Progress Indicator -->
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm">
+            <div class="w-full h-px bg-light-outline-variant overflow-hidden">
+              <div id="session-progress-bar" class="h-full bg-forest-green transition-transform duration-300 ease-out origin-left" style="transform: scaleX(0);"></div>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span id="word-progress-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                0 / 0 WORDS RECOGNIZED
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+                SESSION 01 OF 03
+              </span>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Minimal Footer Spacer -->
+    <footer class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-lg flex items-center justify-between border-t border-light-outline-variant/60">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">VOXTRACE · ACOUSTIC READING ASSESSMENT</span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">© 2026 VOXTRACE</span>
+    </footer>
+
+  </div>
+
+  <!-- Navigation Overlay, Dynamic Passage & Real-Time Speech Recording Script -->
+  <script>
+    (function () {
+      // --- Menu Overlay (Inversa-inspired curtain reveal) ---
+      const navOverlay = document.getElementById('nav-overlay');
+      const openMenuBtn = document.getElementById('open-menu-btn');
+      const closeMenuBtn = document.getElementById('close-menu-btn');
+      const overlayActionLinks = navOverlay ? navOverlay.querySelectorAll('a[href]') : [];
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      let isMenuOpen = false;
+      let closeTimer = null;
+      let openFrame = null;
+
+      function setBodyScrollLocked(locked) {
+        document.documentElement.style.overflow = locked ? 'hidden' : '';
+        document.body.style.overflow = locked ? 'hidden' : '';
+      }
+
+      function finalizeMenuClose() {
+        if (isMenuOpen || !navOverlay) return;
+        navOverlay.hidden = true;
+        if (closeTimer) {
+          clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+      }
+
+      function setMenuOpen(nextOpen, options = {}) {
+        if (!navOverlay || nextOpen === isMenuOpen) return;
+        isMenuOpen = nextOpen;
+
+        if (closeTimer) {
+          clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+        if (openFrame) {
+          cancelAnimationFrame(openFrame);
+          openFrame = null;
+        }
+
+        if (nextOpen) {
+          navOverlay.hidden = false;
+          navOverlay.setAttribute('aria-hidden', 'false');
+          if (openMenuBtn) openMenuBtn.setAttribute('aria-expanded', 'true');
+          setBodyScrollLocked(true);
+          void navOverlay.offsetHeight;
+          openFrame = requestAnimationFrame(() => {
+            openFrame = null;
+            if (!isMenuOpen) return;
+            navOverlay.classList.add('is-open');
+            if (closeMenuBtn) closeMenuBtn.focus({ preventScroll: true });
+          });
+        } else {
+          navOverlay.classList.remove('is-open');
+          navOverlay.setAttribute('aria-hidden', 'true');
+          if (openMenuBtn) openMenuBtn.setAttribute('aria-expanded', 'false');
+          setBodyScrollLocked(false);
+
+          if (options.restoreFocus !== false && openMenuBtn) {
+            openMenuBtn.focus({ preventScroll: true });
+          }
+
+          if (reducedMotionQuery.matches) {
+            finalizeMenuClose();
+          } else {
+            closeTimer = setTimeout(finalizeMenuClose, 860);
+          }
+        }
+      }
+
+      if (navOverlay) {
+        navOverlay.addEventListener('transitionend', (e) => {
+          if (e.target === navOverlay && e.propertyName === 'clip-path' && !isMenuOpen) {
+            finalizeMenuClose();
+          }
+        });
+      }
+
+      if (openMenuBtn) openMenuBtn.addEventListener('click', () => setMenuOpen(true));
+      if (closeMenuBtn) closeMenuBtn.addEventListener('click', () => setMenuOpen(false));
+      overlayActionLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          setMenuOpen(false, { restoreFocus: false });
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isMenuOpen) setMenuOpen(false);
+      });
+
+      // --- Dynamic Language Passage Selection ---
+      const PASSAGES = {
+        english: {
+          label: 'ENGLISH · INTERMEDIATE · PASSAGE 01',
+          overlayLabel: 'English · Intermediate',
+          bcp47: 'en-US',
+          text: 'The morning light moved steadily across the valley, warming the stone walls before the first travelers arrived at the station. Every conversation carries subtle rhythm, clear pauses, and deliberate emphasis that help listeners follow complex ideas without effort.'
+        },
+        spanish: {
+          label: 'SPANISH · INTERMEDIATE · PASSAGE 01',
+          overlayLabel: 'Spanish · Intermediate',
+          bcp47: 'es-ES',
+          text: 'La luz de la mañana avanzaba con calma por el valle, iluminando las calles tranquilas antes de que comenzara el día. Cada palabra pronunciada con claridad construye un puente natural entre las ideas y quienes escuchan con atención.'
+        },
+        french: {
+          label: 'FRENCH · INTERMEDIATE · PASSAGE 01',
+          overlayLabel: 'French · Intermediate',
+          bcp47: 'fr-FR',
+          text: 'La lumière du matin glissait doucement sur les toits de pierre avant que la ville ne s’éveille tout à fait. Chaque phrase prononcée avec justesse révèle un rythme naturel et une écoute attentive.'
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedLang = (params.get('lang') || 'english').toLowerCase();
+      const activePassage = PASSAGES[requestedLang] || PASSAGES.english;
+
+      const sessionIndicatorEl = document.getElementById('session-indicator');
+      const overlaySessionLangEl = document.getElementById('overlay-session-lang');
+      const passageEl = document.getElementById('reading-passage');
+
+      if (sessionIndicatorEl) sessionIndicatorEl.textContent = activePassage.label;
+      if (overlaySessionLangEl) overlaySessionLangEl.textContent = activePassage.overlayLabel;
+
+      // Tokenize passage into word spans for real-time highlighting
+      const rawTokens = activePassage.text.split(/\s+/).filter(Boolean);
+      const wordSpans = [];
+      const normalizedWords = [];
+
+      function normalizeToken(str) {
+        return str.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+      }
+
+      function foldDiacritics(str) {
+        return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function editDistance(a, b) {
+        if (a === b) return 0;
+        const m = a.length;
+        const n = b.length;
+        if (m === 0) return n;
+        if (n === 0) return m;
+        const prev = new Array(n + 1);
+        const curr = new Array(n + 1);
+        for (let j = 0; j <= n; j++) prev[j] = j;
+        for (let i = 1; i <= m; i++) {
+          curr[0] = i;
+          for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            curr[j] = Math.min(
+              prev[j] + 1,
+              curr[j - 1] + 1,
+              prev[j - 1] + cost
+            );
+          }
+          for (let j = 0; j <= n; j++) prev[j] = curr[j];
+        }
+        return prev[n];
+      }
+
+      function isTokenMatch(spoken, target, allowFuzzy) {
+        if (!spoken || !target) return false;
+        if (spoken === target) return true;
+        const spokenFolded = foldDiacritics(spoken);
+        const targetFolded = foldDiacritics(target);
+        if (spokenFolded === targetFolded) return true;
+        if (!allowFuzzy) return false;
+        const maxLen = Math.max(spokenFolded.length, targetFolded.length);
+        if (maxLen < 4) return false;
+        const maxDist = maxLen >= 7 ? 2 : 1;
+        return editDistance(spokenFolded, targetFolded) <= maxDist;
+      }
+
+      if (passageEl) {
+        passageEl.innerHTML = '';
+        rawTokens.forEach((token, idx) => {
+          const span = document.createElement('span');
+          span.className = 'passage-word';
+          span.textContent = token;
+          span.setAttribute('data-word-index', String(idx));
+          span.setAttribute('data-word-state', 'neutral');
+          passageEl.appendChild(span);
+          if (idx < rawTokens.length - 1) {
+            passageEl.appendChild(document.createTextNode(' '));
+          }
+          wordSpans.push(span);
+          normalizedWords.push(normalizeToken(token));
+        });
+      }
+
+      // --- Reading Highlight State ---
+      let committedIndex = 0;   // words confirmed by final speech results
+      let recognizedIndex = 0;  // highest word count reached (including interim results)
+      const progressBarEl = document.getElementById('session-progress-bar');
+      const wordProgressLabelEl = document.getElementById('word-progress-label');
+
+      function renderWordStates(activeCount) {
+        const currentWordIdx = isRecording && activeCount > 0 ? activeCount - 1 : -1;
+        wordSpans.forEach((span, idx) => {
+          if (idx === currentWordIdx) {
+            span.setAttribute('data-word-state', 'active');
+          } else if (idx < activeCount) {
+            span.setAttribute('data-word-state', 'spoken');
+          } else {
+            span.setAttribute('data-word-state', 'neutral');
+          }
+        });
+        const total = wordSpans.length || 1;
+        const clamped = Math.min(activeCount, total);
+        const ratio = clamped / total;
+        if (progressBarEl) progressBarEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        if (wordProgressLabelEl) {
+          wordProgressLabelEl.textContent = `${clamped} / ${total} WORDS RECOGNIZED`;
+        }
+      }
+
+      // --- Recording Controls & Audio/Speech Recognition ---
+      const controlsIdle = document.getElementById('controls-idle');
+      const controlsRecording = document.getElementById('controls-recording');
+      const controlsReview = document.getElementById('controls-review');
+      const startBtn = document.getElementById('start-recording-btn');
+      const stopBtn = document.getElementById('stop-recording-btn');
+      const submitBtn = document.getElementById('submit-recording-btn');
+      const retryBtn = document.getElementById('retry-recording-btn');
+      const playBtn = document.getElementById('play-recording-btn');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const timerEl = document.getElementById('recording-timer');
+      const reviewDurationEl = document.getElementById('review-duration');
+      const micErrorEl = document.getElementById('mic-error');
+      const micErrorTextEl = document.getElementById('mic-error-text');
+      const dismissErrorBtn = document.getElementById('dismiss-error-btn');
+      const submissionStatusEl = document.getElementById('submission-status');
+
+      let isRecording = false;
+      let mediaStream = null;
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let recordedAudioUrl = null;
+      let audioPlayer = null;
+      let recognition = null;
+      let shouldRecognitionRun = false;
+      let isRecognitionRunning = false;
+      let recognitionRestartTimer = null;
+      let rapidRestartCount = 0;
+      let lastRecognitionStartAt = 0;
+      let lastFinalResultIndex = 0;
+      let timerInterval = null;
+      let elapsedSeconds = 0;
+
+      function formatDuration(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function setControlState(state) {
+        if (controlsIdle) controlsIdle.hidden = state !== 'idle';
+        if (controlsRecording) controlsRecording.hidden = state !== 'recording';
+        if (controlsReview) controlsReview.hidden = state !== 'review';
+      }
+
+      function showMicError(message) {
+        if (!micErrorEl || !micErrorTextEl) return;
+        micErrorTextEl.textContent = message;
+        micErrorEl.hidden = false;
+      }
+
+      function clearMicError() {
+        if (micErrorEl) micErrorEl.hidden = true;
+      }
+
+      if (dismissErrorBtn) {
+        dismissErrorBtn.addEventListener('click', clearMicError);
+      }
+
+      function alignTranscriptFromCursor(transcript, startCursor) {
+        let cursor = startCursor;
+        const spokenTokens = transcript.split(/\s+/).map(normalizeToken).filter(Boolean);
+
+        for (let i = 0; i < spokenTokens.length; i++) {
+          if (cursor >= normalizedWords.length) break;
+          const spoken = spokenTokens[i];
+
+          // 1. Prefer exact match at current cursor
+          if (isTokenMatch(spoken, normalizedWords[cursor], false)) {
+            cursor += 1;
+            continue;
+          }
+
+          // 2. Allow fuzzy match at current cursor for minor recognition errors
+          if (isTokenMatch(spoken, normalizedWords[cursor], true)) {
+            cursor += 1;
+            continue;
+          }
+
+          // 3. Look ahead for exact match within a small window (handles skipped words)
+          let matchedIdx = -1;
+          const exactWindowEnd = Math.min(normalizedWords.length, cursor + 5);
+          for (let j = cursor + 1; j < exactWindowEnd; j++) {
+            if (isTokenMatch(spoken, normalizedWords[j], false)) {
+              matchedIdx = j;
+              break;
+            }
+          }
+
+          // 4. Fallback: narrow fuzzy lookahead for minor recognition errors
+          if (matchedIdx === -1) {
+            const fuzzyWindowEnd = Math.min(normalizedWords.length, cursor + 3);
+            for (let j = cursor + 1; j < fuzzyWindowEnd; j++) {
+              if (isTokenMatch(spoken, normalizedWords[j], true)) {
+                matchedIdx = j;
+                break;
+              }
+            }
+          }
+
+          if (matchedIdx !== -1) {
+            cursor = matchedIdx + 1;
+          }
+        }
+
+        return cursor;
+      }
+
+      function handleSpeechError(event) {
+        const code = event && event.error ? event.error : 'unknown';
+
+        // 'aborted' happens on intentional stop; 'no-speech' is normal during pauses
+        if (code === 'aborted' || code === 'no-speech') {
+          return;
+        }
+
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          shouldRecognitionRun = false;
+          showMicError('Live speech recognition was denied or blocked. Your audio is still being recorded.');
+          return;
+        }
+
+        if (code === 'audio-capture') {
+          shouldRecognitionRun = false;
+          showMicError('Speech recognition could not access the microphone. Your audio is still being recorded.');
+          return;
+        }
+
+        if (code === 'language-not-supported') {
+          shouldRecognitionRun = false;
+          showMicError('Live speech recognition is not supported for this language in your browser. Your audio is still being recorded.');
+          return;
+        }
+
+        if (code === 'network') {
+          showMicError('Live speech recognition was interrupted by a network error. Attempting to continue while recording.');
+          return;
+        }
+
+        showMicError('Live speech recognition encountered an interruption. Your audio is still being recorded.');
+      }
+
+      function startSpeechRecognitionInstance() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          shouldRecognitionRun = false;
+          showMicError('Live word highlighting is unavailable in this browser. Your audio is still being recorded.');
+          return;
+        }
+
+        if (!isRecording || !shouldRecognitionRun || isRecognitionRunning) return;
+
+        try {
+          const rec = new SpeechRec();
+          rec.lang = activePassage.bcp47;
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+
+          lastFinalResultIndex = 0;
+
+          rec.onstart = () => {
+            isRecognitionRunning = true;
+            lastRecognitionStartAt = Date.now();
+          };
+
+          rec.onresult = (event) => {
+            if (!isRecording) return;
+
+            let interimTranscript = '';
+            for (let i = Math.max(lastFinalResultIndex, event.resultIndex); i < event.results.length; i++) {
+              const result = event.results[i];
+              const transcript = result && result[0] && result[0].transcript ? result[0].transcript : '';
+              if (!transcript.trim()) continue;
+
+              if (result.isFinal) {
+                committedIndex = alignTranscriptFromCursor(transcript, committedIndex);
+                lastFinalResultIndex = i + 1;
+              } else {
+                interimTranscript += ' ' + transcript;
+              }
+            }
+
+            const interimCursor = interimTranscript.trim()
+              ? alignTranscriptFromCursor(interimTranscript, committedIndex)
+              : committedIndex;
+
+            const nextCursor = Math.max(recognizedIndex, committedIndex, interimCursor);
+            if (nextCursor !== recognizedIndex) {
+              recognizedIndex = nextCursor;
+              renderWordStates(recognizedIndex);
+            }
+          };
+
+          rec.onerror = (event) => {
+            handleSpeechError(event);
+          };
+
+          rec.onend = () => {
+            isRecognitionRunning = false;
+            if (recognition === rec) {
+              recognition = null;
+            }
+            if (!isRecording || !shouldRecognitionRun) return;
+
+            const runDuration = Date.now() - lastRecognitionStartAt;
+            rapidRestartCount = runDuration < 600 ? rapidRestartCount + 1 : 0;
+
+            if (rapidRestartCount >= 4) {
+              shouldRecognitionRun = false;
+              showMicError('Live speech recognition stopped unexpectedly and could not resume. Your audio is still being recorded.');
+              return;
+            }
+
+            const delay = rapidRestartCount > 0 ? 450 : 180;
+            recognitionRestartTimer = setTimeout(() => {
+              recognitionRestartTimer = null;
+              startSpeechRecognitionInstance();
+            }, delay);
+          };
+
+          recognition = rec;
+          rec.start();
+        } catch (_) {
+          isRecognitionRunning = false;
+          shouldRecognitionRun = false;
+          showMicError('Live speech recognition could not be started in this browser. Your audio is still being recorded.');
+        }
+      }
+
+      function stopMediaAndRecognition() {
+        shouldRecognitionRun = false;
+        if (recognitionRestartTimer) {
+          clearTimeout(recognitionRestartTimer);
+          recognitionRestartTimer = null;
+        }
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        if (recognition) {
+          const recToStop = recognition;
+          recognition = null;
+          isRecognitionRunning = false;
+          try { recToStop.stop(); } catch (_) {}
+        }
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          try { mediaRecorder.stop(); } catch (_) {}
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((track) => track.stop());
+          mediaStream = null;
+        }
+      }
+
+      async function startRecordingSession() {
+        clearMicError();
+        if (submissionStatusEl) submissionStatusEl.hidden = true;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showMicError('Microphone recording is not supported in this browser environment. Please use a modern browser with microphone access.');
+          return;
+        }
+
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+          const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+          showMicError(
+            denied
+              ? 'Microphone access was denied. Allow microphone permission in your browser settings and try again.'
+              : 'Unable to access a microphone. Check your audio input device and try again.'
+          );
+          return;
+        }
+
+        // Reset session state
+        if (recordedAudioUrl) {
+          URL.revokeObjectURL(recordedAudioUrl);
+          recordedAudioUrl = null;
+        }
+        if (audioPlayer) {
+          audioPlayer.pause();
+          audioPlayer = null;
+        }
+        audioChunks = [];
+        elapsedSeconds = 0;
+        committedIndex = 0;
+        recognizedIndex = 0;
+        rapidRestartCount = 0;
+        isRecording = true;
+
+        if (timerEl) timerEl.textContent = '00:00';
+        if (playBtn) playBtn.hidden = true;
+        setControlState('recording');
+        renderWordStates(0);
+
+        // Start MediaRecorder (independent of SpeechRecognition)
+        if (typeof MediaRecorder !== 'undefined') {
+          try {
+            mediaRecorder = new MediaRecorder(mediaStream);
+            mediaRecorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) audioChunks.push(e.data);
+            };
+            mediaRecorder.onstop = () => {
+              if (audioChunks.length > 0) {
+                const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                recordedAudioUrl = URL.createObjectURL(blob);
+                if (playBtn) playBtn.hidden = false;
+              }
+            };
+            mediaRecorder.start();
+          } catch (_) {
+            showMicError('Audio recording could not be initialized in this browser.');
+          }
+        } else {
+          showMicError('Audio recording is not supported in this browser.');
+        }
+
+        // Start SpeechRecognition as a separate process for real-time word highlighting
+        shouldRecognitionRun = true;
+        startSpeechRecognitionInstance();
+
+        timerInterval = setInterval(() => {
+          elapsedSeconds += 1;
+          if (timerEl) timerEl.textContent = formatDuration(elapsedSeconds);
+        }, 1000);
+      }
+
+      function stopRecordingSession() {
+        if (!isRecording) return;
+        isRecording = false;
+        stopMediaAndRecognition();
+        renderWordStates(recognizedIndex);
+        if (reviewDurationEl) {
+          reviewDurationEl.textContent = `RECORDED · ${formatDuration(elapsedSeconds)}`;
+        }
+        setControlState('review');
+      }
+
+      if (startBtn) startBtn.addEventListener('click', startRecordingSession);
+      if (stopBtn) stopBtn.addEventListener('click', stopRecordingSession);
+
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          clearMicError();
+          if (recordedAudioUrl) {
+            URL.revokeObjectURL(recordedAudioUrl);
+            recordedAudioUrl = null;
+          }
+          if (audioPlayer) {
+            audioPlayer.pause();
+            audioPlayer = null;
+          }
+          if (playIcon) playIcon.textContent = 'play_arrow';
+          if (playLabel) playLabel.textContent = 'Listen';
+          if (submissionStatusEl) submissionStatusEl.hidden = true;
+          committedIndex = 0;
+          recognizedIndex = 0;
+          elapsedSeconds = 0;
+          renderWordStates(0);
+          setControlState('idle');
+        });
+      }
+
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          if (!recordedAudioUrl) return;
+          if (!audioPlayer) {
+            audioPlayer = new Audio(recordedAudioUrl);
+            audioPlayer.onended = () => {
+              if (playIcon) playIcon.textContent = 'play_arrow';
+              if (playLabel) playLabel.textContent = 'Listen';
+            };
+          }
+          if (audioPlayer.paused) {
+            audioPlayer.play();
+            if (playIcon) playIcon.textContent = 'pause';
+            if (playLabel) playLabel.textContent = 'Pause';
+          } else {
+            audioPlayer.pause();
+            if (playIcon) playIcon.textContent = 'play_arrow';
+            if (playLabel) playLabel.textContent = 'Listen';
+          }
+        });
+      }
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+          if (submissionStatusEl) {
+            submissionStatusEl.textContent = 'Recording submitted — your audio has been captured for assessment.';
+            submissionStatusEl.hidden = false;
+          }
+        });
+      }
+
+      // Initialize progress readout on load
+      renderWordStates(0);
+    })();
+  </script>
+
+
+</body></html>
