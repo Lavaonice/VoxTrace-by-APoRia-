@@ -103,6 +103,7 @@ export function useSpeechReadingSession(passageText: string, bcp47: string) {
   const [recognizedIndex, setRecognizedIndex] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
+  const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
   const [submissionStatus, setSubmissionStatus] = useState<string | null>(null);
@@ -352,6 +353,7 @@ export function useSpeechReadingSession(passageText: string, bcp47: string) {
       URL.revokeObjectURL(recordedAudioUrlRef.current);
       recordedAudioUrlRef.current = null;
       setRecordedAudioUrl(null);
+      setRecordedBlob(null);
     }
     if (audioPlayerRef.current) {
       audioPlayerRef.current.pause();
@@ -381,6 +383,7 @@ export function useSpeechReadingSession(passageText: string, bcp47: string) {
             const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
             const url = URL.createObjectURL(blob);
             recordedAudioUrlRef.current = url;
+            setRecordedBlob(blob);
             setRecordedAudioUrl(url);
           }
         };
@@ -414,6 +417,7 @@ export function useSpeechReadingSession(passageText: string, bcp47: string) {
       URL.revokeObjectURL(recordedAudioUrlRef.current);
       recordedAudioUrlRef.current = null;
       setRecordedAudioUrl(null);
+      setRecordedBlob(null);
     }
     if (audioPlayerRef.current) {
       audioPlayerRef.current.pause();
@@ -470,9 +474,11 @@ export function useSpeechReadingSession(passageText: string, bcp47: string) {
     recognizedIndex,
     elapsedSeconds,
     recordedAudioUrl,
+    recordedBlob,
     isPlaying,
     micError,
     submissionStatus,
+    setSubmissionStatus,
     clearMicError: () => setMicError(null),
     startRecording,
     stopRecording,

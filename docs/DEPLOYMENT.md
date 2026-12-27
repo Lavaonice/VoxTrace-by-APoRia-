@@ -1,8 +1,39 @@
-# Hosted-first deployment and future Azure scaling — v0.3
+# Localhost-first configuration and deferred deployment — v0.4
 
 [Index](README.md) · [Architecture](ARCHITECTURE.md) · [Agent design](AGENT_DESIGN.md) · [Privacy](SECURITY_AND_PRIVACY.md)
 
-## 1. Decision after review
+> **v0.4 decision (27 December 2026):** **Postpone all cloud deployment, PostgreSQL migration, Redis, GPU/VM hosting, self-hosted models, and distributed workers.** The immediate goal is a complete, working, integrated **localhost** demonstration using **OpenAI direct** (UMA) + **OpenRouter** (AMA, FL, PG) + **Azure Speech** (`centralindia`) + **SQLite WAL**. After localhost is stable, evaluate deployment using **Hugging Face Spaces**, **Supabase Auth**, **Cloudflare Pages**, and **Cloudflare R2**.
+
+## 0. v0.4 Environment Variables
+
+```dotenv
+AZURE_SPEECH_KEY=
+AZURE_SPEECH_REGION=centralindia
+
+OPENAI_API_KEY=
+OPENROUTER_API_KEY=
+
+AMA_PROVIDER=openrouter
+AMA_MODEL=
+
+UMA_PROVIDER=openai
+UMA_MODEL=gpt-5.4-mini-2026-03-17
+
+FL_PROVIDER=openrouter
+FL_MODEL=
+
+PG_PROVIDER=openrouter
+PG_MODEL=
+```
+
+- `OPENAI_API_KEY` is used exclusively for **UMA** initially.
+- `OPENROUTER_API_KEY` serves **AMA**, **FL**, and **PG**.
+- Commit only `.env.example` with empty placeholders; never expose API keys to the frontend or repository.
+- OpenAI data-sharing incentive may be used **only** for synthetic demo/evaluation traffic if the API organization qualifies — do not enable research data sharing for real learner records without explicit consent.
+
+---
+
+## 1. Earlier v0.3 deployment notes (deferred reference)
 
 Do not make local Qwen or a new Azure VM a dependency for the 27 December submission. Azure Speech already reportedly works; integrate a small Python API, durable DB and hosted OpenRouter model adapters for all three roles. FL is the critical response path; AMA and UMA can be handled separately without requiring the user to wait for speech scores. Once validated, selectively host AMA on Azure later for privacy, cost or independence. The backend still needs a host (an existing authorized service or local demo is fine if honestly labeled). OpenRouter hosts model inference, not FastAPI or the database. The exact backend host is not confirmed; check availability/cost/time before choosing it. A functioning local demo with persistent database is preferable to a misleading claim of cloud deployment.
 
