@@ -133,6 +133,17 @@ class Settings:
     provider_allowlist: dict[str, list[str]] = field(
         default_factory=lambda: {k: list(v) for k, v in PROVIDER_MODEL_ALLOWLIST.items()}
     )
+    # Optional Supabase Auth (login/JWT verification only; learner memory stays in SQLite)
+    supabase_url: str | None = field(
+        default_factory=lambda: os.getenv("SUPABASE_URL", "").strip().rstrip("/") or None
+    )
+    supabase_anon_key: str | None = field(
+        default_factory=lambda: os.getenv("SUPABASE_ANON_KEY", "").strip() or None
+    )
+    allow_dev_user_header: bool = field(
+        default_factory=lambda: os.getenv("ALLOW_DEV_USER_HEADER", "true").lower() == "true"
+    )
+    # Comma-separated override: "tok1:alice,tok2:bob"
     demo_api_tokens: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

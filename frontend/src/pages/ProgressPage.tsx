@@ -9,6 +9,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
 import { ProgressTrendChart } from '../components/progress/ProgressTrendChart';
+import { useAuth } from '../context/AuthContext';
 import {
   getIllustrativeSampleProgressData,
   loadProgressData,
@@ -16,8 +17,6 @@ import {
   type ProgressMetric,
   type ProgressSessionItem,
 } from '../services/progressService';
-
-const DEFAULT_USER_ID = 'local-demo-user';
 
 function AnimatedStatValue({
   value,
@@ -69,6 +68,7 @@ function AnimatedStatValue({
 
 export function ProgressPage() {
   const navigate = useNavigate();
+  const { effectiveUserId, loading: authLoading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -78,8 +78,9 @@ export function ProgressPage() {
   const [selectedWeakIdx, setSelectedWeakIdx] = useState(0);
 
   useEffect(() => {
+    if (authLoading) return;
     let active = true;
-    loadProgressData(DEFAULT_USER_ID).then((loaded) => {
+    loadProgressData(effectiveUserId).then((loaded) => {
       if (!active) return;
       setData(loaded);
       setSelectedWeakIdx(0);
@@ -87,7 +88,7 @@ export function ProgressPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [effectiveUserId, authLoading]);
 
   const activeData = showSamplePreview ? getIllustrativeSampleProgressData() : data;
   const weakWords = activeData?.weakWords ?? [];

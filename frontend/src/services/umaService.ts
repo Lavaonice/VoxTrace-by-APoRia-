@@ -30,7 +30,7 @@ export async function loadUmaCoachContext(
 ): Promise<UmaCoachContext> {
   const practicePrefs = loadPracticePreferences();
   const onboarding = loadOnboardingPreferences();
-  const allResults = loadLocalAssessmentResults();
+  const allResults = loadLocalAssessmentResults(userId);
   const validHandoff =
     handoffResult?.assessment?.metrics && handoffResult?.session?.session_id
       ? handoffResult

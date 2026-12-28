@@ -1,5 +1,17 @@
 const API_BASE = '/api/v1';
 
+let activeAccessToken: string | null = null;
+let activeSupabaseUserId: string | null = null;
+
+export function setAuthContext(accessToken: string | null, supabaseUserId: string | null): void {
+  activeAccessToken = accessToken;
+  activeSupabaseUserId = supabaseUserId;
+}
+
+export function getActiveAuthUserId(fallback = 'local-demo-user'): string {
+  return activeSupabaseUserId ?? fallback;
+}
+
 export interface PassageInfo {
   passage_id: string;
   locale?: string;
@@ -189,7 +201,14 @@ async function apiFetch<T>(
   init: RequestInit = {}
 ): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set('X-User-Id', userId);
+  const useBearer =
+    Boolean(activeAccessToken) &&
+    (userId === 'local-demo-user' || userId === activeSupabaseUserId);
+  if (useBearer && activeAccessToken) {
+    headers.set('Authorization', `Bearer ${activeAccessToken}`);
+  } else {
+    headers.set('X-User-Id', userId);
+  }
   if (!(init.body instanceof FormData) && init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }

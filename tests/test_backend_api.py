@@ -714,6 +714,80 @@ class VoxTraceBackendTests(unittest.TestCase):
         self.assertEqual(single["action"], "dispute_hypothesis")
         self.assertEqual(single["hypothesis_id"], "hyp-1")
 
+    def test_supabase_auth_me_and_jwt_verification(self) -> None:
+        from unittest.mock import MagicMock, patch
+        import backend.api.auth as auth_mod
+
+        # Unconfigured Supabase mode allows dev header
+        me_dev = self.client.get("/api/v1/auth/me", headers=self.alice)
+        self.assertEqual(me_dev.status_code, 200)
+        self.assertEqual(me_dev.json()["owner_id"], "alice")
+        self.assertEqual(me_dev.json()["auth_provider"], "dev_header")
+
+        # Configure Supabase Auth in an isolated test app
+        supa_db = Path(self._tmp.name) / "supa_test.db"
+        supa_settings = Settings(
+            db_path=supa_db,
+            azure_speech_key="",
+            azure_speech_region="centralindia",
+            openai_api_key="",
+            openrouter_api_key="",
+            supabase_url="https://example.supabase.co",
+            supabase_anon_key="sb_publishable_test_key",
+            allow_dev_user_header=True,
+        )
+        supa_app = create_app(
+            settings=supa_settings,
+            speech_adapter=self.speech,
+            llm_adapter=FakeUnconfiguredLLM(),
+        )
+        supa_client = TestClient(supa_app)
+
+        # Missing both Bearer and X-User-Id -> 401
+        r_missing = supa_client.get("/api/v1/auth/me")
+        self.assertEqual(r_missing.status_code, 401)
+
+        # Invalid Bearer token -> 401
+        bad_resp = MagicMock(status_code=401)
+        with patch("backend.api.auth.httpx.get", return_value=bad_resp):
+            auth_mod._TOKEN_CACHE.clear()
+            r_bad = supa_client.get(
+                "/api/v1/auth/me",
+                headers={"Authorization": "Bearer invalid-token"},
+            )
+        self.assertEqual(r_bad.status_code, 401)
+
+        # Valid Bearer token -> 200 with Supabase UUID & full_name (and overrides X-User-Id)
+        ok_resp = MagicMock(status_code=200)
+        ok_resp.json.return_value = {
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "email": "pratyush@example.com",
+            "user_metadata": {"full_name": "Pratyush Yadav"},
+        }
+        with patch("backend.api.auth.httpx.get", return_value=ok_resp) as mock_get:
+            auth_mod._TOKEN_CACHE.clear()
+            r_ok = supa_client.get(
+                "/api/v1/auth/me",
+                headers={
+                    "Authorization": "Bearer valid-supabase-jwt",
+                    "X-User-Id": "spoofed-user",
+                },
+            )
+            # Second call should hit cache without another network call
+            r_cached = supa_client.get(
+                "/api/v1/auth/me",
+                headers={"Authorization": "Bearer valid-supabase-jwt"},
+            )
+            self.assertEqual(mock_get.call_count, 1)
+
+        self.assertEqual(r_ok.status_code, 200)
+        body = r_ok.json()
+        self.assertEqual(body["owner_id"], "550e8400-e29b-41d4-a716-446655440000")
+        self.assertEqual(body["email"], "pratyush@example.com")
+        self.assertEqual(body["display_name"], "Pratyush Yadav")
+        self.assertEqual(body["auth_provider"], "supabase")
+        self.assertEqual(r_cached.json()["owner_id"], "550e8400-e29b-41d4-a716-446655440000")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

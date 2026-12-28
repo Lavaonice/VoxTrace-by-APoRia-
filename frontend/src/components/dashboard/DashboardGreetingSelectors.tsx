@@ -26,7 +26,7 @@ export interface DashboardGreetingSelectorsProps {
 }
 
 export function DashboardGreetingSelectors({
-  userName = 'Anant',
+  userName = 'Learner',
   localeOptions,
   selectedLocale,
   selectedDifficulty,

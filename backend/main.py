@@ -69,6 +69,7 @@ def create_app(
             "version": "0.4.0-mvp",
             "azure_speech_configured": bool(cfg.azure_speech_key and cfg.azure_speech_region),
             "azure_region": cfg.azure_speech_region,
+            "supabase_auth_configured": bool(cfg.supabase_url and cfg.supabase_anon_key),
             "openai_configured": bool(cfg.openai_api_key),
             "openrouter_configured": bool(cfg.openrouter_api_key),
             "roles": {

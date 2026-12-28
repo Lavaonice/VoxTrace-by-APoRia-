@@ -13,11 +13,19 @@ import type { CoachMessage, UmaCoachContext } from '../types/aiCoach';
 const DEFAULT_USER_ID = 'local-demo-user';
 
 export function useUMAConversation(options: {
+  userId?: string;
+  authLoading?: boolean;
   onMemoryMutated?: () => Promise<unknown>;
   handoffResult?: AssessmentResultHandoff | null;
   fromResults?: boolean;
 }) {
-  const { onMemoryMutated, handoffResult = null, fromResults = false } = options;
+  const {
+    userId = DEFAULT_USER_ID,
+    authLoading = false,
+    onMemoryMutated,
+    handoffResult = null,
+    fromResults = false,
+  } = options;
   const [context, setContext] = useState<UmaCoachContext | null>(null);
   const [loadingContext, setLoadingContext] = useState(true);
   const [isSending, setIsSending] = useState(false);
@@ -29,18 +37,19 @@ export function useUMAConversation(options: {
   const [focusResultLanding, setFocusResultLanding] = useState(fromResults);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
-  const history = useConversationHistory(context?.locale || 'en-US');
+  const history = useConversationHistory(context?.locale || 'en-US', userId);
 
   const refreshContext = useCallback(async () => {
+    if (authLoading) return null;
     setLoadingContext(true);
     try {
-      const ctx = await loadUmaCoachContext(DEFAULT_USER_ID, handoffResult);
+      const ctx = await loadUmaCoachContext(userId, handoffResult);
       setContext(ctx);
       return ctx;
     } finally {
       setLoadingContext(false);
     }
-  }, [handoffResult]);
+  }, [userId, authLoading, handoffResult]);
 
   useEffect(() => {
     void refreshContext();

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 export interface SlideOutDrawerProps {
   isOpen: boolean;
@@ -49,6 +50,8 @@ export function SlideOutDrawer({
   onSectionClick,
 }: SlideOutDrawerProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, user, signOut } = useAuth();
   const [rendered, setRendered] = useState(isOpen);
   const [openClass, setOpenClass] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -257,6 +260,36 @@ export function SlideOutDrawer({
               )}
             </div>
           ) : null}
+
+          {!isLandingNav && (
+            <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-on-primary-container/30 pt-gutter-md">
+              <span className="font-mono text-mono-sm text-light-on-primary-container truncate">
+                {isAuthenticated ? user?.email || 'Signed in' : 'Demo mode · Local workspace'}
+              </span>
+              {isAuthenticated ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void signOut().then(() => {
+                      onClose(false);
+                      navigate('/sign-in');
+                    });
+                  }}
+                  className="inline-flex items-center justify-center rounded-full border border-light-on-primary-container/40 px-gutter-md py-gutter-xs font-mono text-mono-sm uppercase text-on-forest-green transition-colors duration-state-change hover:border-acid-lime hover:text-acid-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-lime"
+                >
+                  Sign out
+                </button>
+              ) : (
+                <Link
+                  to="/sign-in"
+                  onClick={() => onClose(false)}
+                  className="inline-flex items-center justify-center rounded-full border border-light-on-primary-container/40 px-gutter-md py-gutter-xs font-mono text-mono-sm uppercase text-on-forest-green transition-colors duration-state-change hover:border-acid-lime hover:text-acid-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-lime"
+                >
+                  Sign in
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </nav>
 

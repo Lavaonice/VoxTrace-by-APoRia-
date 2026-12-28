@@ -1,10 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { PageHeader } from '../components/layout/PageHeader';
 import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
+import { useAuth } from '../context/AuthContext';
 
 export function RegisterPage() {
+  const navigate = useNavigate();
+  const { signUp, isSupabaseConfigured } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -18,6 +21,8 @@ export function RegisterPage() {
   const [passwordError, setPasswordError] = useState('');
   const [confirmPasswordError, setConfirmPasswordError] = useState('');
   const [formStatus, setFormStatus] = useState('');
+  const [statusTone, setStatusTone] = useState<'info' | 'error' | 'success'>('info');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -32,9 +37,11 @@ export function RegisterPage() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setFormStatus('');
+    setStatusTone('info');
 
     const nameVal = fullName.trim();
     const emailVal = email.trim();
@@ -73,7 +80,33 @@ export function RegisterPage() {
       return;
     }
 
-    setFormStatus('Input validated. Backend registration is not yet connected.');
+    if (!isSupabaseConfigured) {
+      setStatusTone('error');
+      setFormStatus('Supabase Auth is not configured in frontend/.env.local.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const result = await signUp(emailVal, password, nameVal);
+      if (result.error) {
+        setStatusTone('error');
+        setFormStatus(result.error);
+        return;
+      }
+      if (result.needsEmailConfirmation) {
+        setStatusTone('success');
+        setFormStatus(
+          `Account created for ${emailVal}. Check your email to confirm your account, then sign in.`
+        );
+        return;
+      }
+      setStatusTone('success');
+      setFormStatus('Account created. Redirecting to onboarding...');
+      navigate('/onboarding', { replace: true });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -297,27 +330,34 @@ export function RegisterPage() {
 
               <div
                 id="form-status"
-                role="status"
+                role={statusTone === 'error' ? 'alert' : 'status'}
                 aria-live="polite"
                 hidden={!formStatus}
-                className="font-body text-body-md text-center text-forest-green bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm rounded-sm flex flex-col items-center gap-gutter-xs"
+                className={`font-body text-body-md text-center border px-gutter-md py-gutter-sm rounded-sm flex flex-col items-center gap-gutter-xs ${
+                  statusTone === 'error'
+                    ? 'text-light-error bg-light-error-container/30 border-light-error/40'
+                    : 'text-forest-green bg-light-surface-container-low border-light-outline-variant'
+                }`}
               >
                 <span>{formStatus}</span>
-                <Link
-                  to="/dashboard"
-                  className="font-mono text-mono-sm uppercase underline decoration-acid-lime decoration-2 underline-offset-4 hover:text-light-primary"
-                >
-                  Open Demo Dashboard →
-                </Link>
+                {statusTone === 'success' && (
+                  <Link
+                    to="/sign-in"
+                    className="font-mono text-mono-sm uppercase underline decoration-acid-lime decoration-2 underline-offset-4 hover:text-light-primary"
+                  >
+                    Go to Sign in →
+                  </Link>
+                )}
               </div>
 
-              <div className="flex justify-center pt-gutter-md">
+              <div className="flex flex-col items-center gap-gutter-sm pt-gutter-md">
                 <button
                   id="create-account-btn"
                   type="submit"
-                  className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-2xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-2xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface"
                 >
-                  <span>Create account</span>
+                  <span>{isSubmitting ? 'Creating account...' : 'Create account'}</span>
                 </button>
               </div>
             </form>

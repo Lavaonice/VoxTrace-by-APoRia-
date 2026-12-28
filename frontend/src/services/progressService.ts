@@ -108,12 +108,13 @@ function avgOrNull(values: Array<number | null | undefined>): number | null {
   return Math.round(valid.reduce((sum, v) => sum + v, 0) / valid.length);
 }
 
-export function loadLocalAssessmentResults(): AssessmentResultHandoff[] {
+export function loadLocalAssessmentResults(ownerId?: string): AssessmentResultHandoff[] {
   const collected: AssessmentResultHandoff[] = [];
   const seen = new Set<string>();
 
   const pushUnique = (item: AssessmentResultHandoff | null | undefined) => {
     if (!item?.assessment?.metrics || !item?.session?.session_id) return;
+    if (ownerId && item.session.owner_id !== ownerId) return;
     const key = item.assessment.assessment_id || item.session.session_id;
     if (seen.has(key)) return;
     seen.add(key);
@@ -152,7 +153,7 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
   const windowStartLabel = calendar[0].label;
   const windowEndLabel = calendar[calendar.length - 1].label;
 
-  const localResults = loadLocalAssessmentResults();
+  const localResults = loadLocalAssessmentResults(userId);
   const hypotheses: MemoryHypothesis[] = [];
   const backendAssessments: Array<{
     assessment_id: string;

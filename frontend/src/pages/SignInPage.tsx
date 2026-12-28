@@ -1,10 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { PageHeader } from '../components/layout/PageHeader';
 import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
+import { useAuth } from '../context/AuthContext';
 
 export function SignInPage() {
+  const navigate = useNavigate();
+  const { signIn, resetPassword, isSupabaseConfigured } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -12,6 +15,8 @@ export function SignInPage() {
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [formStatus, setFormStatus] = useState('');
+  const [statusTone, setStatusTone] = useState<'info' | 'error' | 'success'>('info');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
@@ -24,9 +29,11 @@ export function SignInPage() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setFormStatus('');
+    setStatusTone('info');
 
     const emailVal = email.trim();
     let hasError = false;
@@ -54,7 +61,49 @@ export function SignInPage() {
       return;
     }
 
-    setFormStatus('Input validated. Backend authentication is not yet connected.');
+    if (!isSupabaseConfigured) {
+      setStatusTone('error');
+      setFormStatus('Supabase Auth is not configured in frontend/.env.local.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const result = await signIn(emailVal, password);
+      if (result.error) {
+        setStatusTone('error');
+        setFormStatus(result.error);
+        return;
+      }
+      setStatusTone('success');
+      setFormStatus('Signed in. Redirecting to your workspace...');
+      navigate('/dashboard', { replace: true });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const emailVal = email.trim();
+    if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      setStatusTone('info');
+      setFormStatus('Enter your email address above, then click Forgot password.');
+      emailInputRef.current?.focus();
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const result = await resetPassword(emailVal);
+      if (result.error) {
+        setStatusTone('error');
+        setFormStatus(result.error);
+      } else {
+        setStatusTone('success');
+        setFormStatus(`Password reset link sent to ${emailVal}. Check your inbox.`);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -154,8 +203,7 @@ export function SignInPage() {
                     id="forgot-password-link"
                     onClick={(e) => {
                       e.preventDefault();
-                      setFormStatus('Enter your email address above to receive a password reset link.');
-                      emailInputRef.current?.focus();
+                      void handleForgotPassword();
                     }}
                     className="font-label text-label-lg text-light-on-surface-variant hover:text-forest-green underline decoration-light-outline-variant underline-offset-4 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm"
                   >
@@ -203,28 +251,41 @@ export function SignInPage() {
 
               <div
                 id="form-status"
-                role="status"
+                role={statusTone === 'error' ? 'alert' : 'status'}
                 aria-live="polite"
                 hidden={!formStatus}
-                className="font-body text-body-md text-center text-forest-green bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm rounded-sm flex flex-col items-center gap-gutter-xs"
+                className={`font-body text-body-md text-center border px-gutter-md py-gutter-sm rounded-sm flex flex-col items-center gap-gutter-xs ${
+                  statusTone === 'error'
+                    ? 'text-light-error bg-light-error-container/30 border-light-error/40'
+                    : 'text-forest-green bg-light-surface-container-low border-light-outline-variant'
+                }`}
               >
                 <span>{formStatus}</span>
-                <Link
-                  to="/dashboard"
-                  className="font-mono text-mono-sm uppercase underline decoration-acid-lime decoration-2 underline-offset-4 hover:text-light-primary"
-                >
-                  Open Demo Dashboard →
-                </Link>
+                {!isSupabaseConfigured && (
+                  <Link
+                    to="/dashboard"
+                    className="font-mono text-mono-sm uppercase underline decoration-acid-lime decoration-2 underline-offset-4 hover:text-light-primary"
+                  >
+                    Open Demo Dashboard →
+                  </Link>
+                )}
               </div>
 
-              <div className="flex justify-center pt-gutter-md">
+              <div className="flex flex-col items-center gap-gutter-sm pt-gutter-md">
                 <button
                   id="sign-in-btn"
                   type="submit"
-                  className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-2xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-2xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface"
                 >
-                  <span>Sign in</span>
+                  <span>{isSubmitting ? 'Signing in...' : 'Sign in'}</span>
                 </button>
+                <Link
+                  to="/dashboard"
+                  className="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-forest-green underline decoration-light-outline-variant underline-offset-4"
+                >
+                  Continue in demo mode →
+                </Link>
               </div>
             </form>
           </div>

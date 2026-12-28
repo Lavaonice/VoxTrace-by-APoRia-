@@ -7,14 +7,14 @@ import { CoachMessageItem } from '../components/ai-coach/CoachMessageItem';
 import { ConversationHistoryDrawer } from '../components/ai-coach/ConversationHistoryDrawer';
 import { LearningProfilePanel } from '../components/ai-coach/LearningProfilePanel';
 import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
+import { useAuth } from '../context/AuthContext';
 import { useLearningProfile } from '../hooks/useLearningProfile';
 import { useUMAConversation } from '../hooks/useUMAConversation';
 import type { AssessmentResultHandoff } from './ReadingAssessmentPage';
 
-const DEFAULT_USER_ID = 'local-demo-user';
-
 export function AiCoachPage() {
   const location = useLocation();
+  const { effectiveUserId, loading: authLoading } = useAuth();
   const routeState = location.state as
     | { assessmentResult?: AssessmentResultHandoff; fromResults?: boolean }
     | null;
@@ -29,9 +29,11 @@ export function AiCoachPage() {
     routeState?.assessmentResult?.locale || 'en-US'
   );
 
-  const learningProfile = useLearningProfile(DEFAULT_USER_ID, activeLocale);
+  const learningProfile = useLearningProfile(effectiveUserId, activeLocale);
 
   const uma = useUMAConversation({
+    userId: effectiveUserId,
+    authLoading,
     onMemoryMutated: learningProfile.refreshProfile,
     handoffResult: routeState?.assessmentResult ?? null,
     fromResults: Boolean(routeState?.fromResults || routeState?.assessmentResult),

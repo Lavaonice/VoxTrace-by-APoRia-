@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CoachConversation, CoachMessage } from '../types/aiCoach';
 
-const CONVERSATIONS_STORAGE_KEY = 'voxtrace.ai_coach.conversations.v1';
+const CONVERSATIONS_STORAGE_PREFIX = 'voxtrace.ai_coach.conversations.v1';
 
-function readStoredConversations(): CoachConversation[] {
+function storageKeyForUser(userId: string): string {
+  return `${CONVERSATIONS_STORAGE_PREFIX}.${userId}`;
+}
+
+function readStoredConversations(userId: string): CoachConversation[] {
   try {
-    const raw = localStorage.getItem(CONVERSATIONS_STORAGE_KEY);
+    const raw = localStorage.getItem(storageKeyForUser(userId));
     if (!raw) return [];
     const parsed = JSON.parse(raw) as CoachConversation[];
     if (!Array.isArray(parsed)) return [];
@@ -15,25 +19,59 @@ function readStoredConversations(): CoachConversation[] {
   }
 }
 
-function writeStoredConversations(items: CoachConversation[]) {
+function writeStoredConversations(userId: string, items: CoachConversation[]) {
   try {
-    localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(items.slice(0, 25)));
+    localStorage.setItem(storageKeyForUser(userId), JSON.stringify(items.slice(0, 25)));
   } catch {
     // ignore storage quota errors
   }
 }
 
-export function useConversationHistory(defaultLocale: string) {
-  const [conversations, setConversations] = useState<CoachConversation[]>(() =>
-    readStoredConversations()
-  );
-  const [activeConversationId, setActiveConversationId] = useState<string | null>(
-    () => readStoredConversations()[0]?.id ?? null
-  );
+export function useConversationHistory(defaultLocale: string, userId = 'local-demo-user') {
+  const [state, setState] = useState<{
+    userId: string;
+    items: CoachConversation[];
+    activeId: string | null;
+  }>(() => {
+    const initial = readStoredConversations(userId);
+    return { userId, items: initial, activeId: initial[0]?.id ?? null };
+  });
 
   useEffect(() => {
-    writeStoredConversations(conversations);
-  }, [conversations]);
+    if (state.userId !== userId) {
+      const loaded = readStoredConversations(userId);
+      setState({ userId, items: loaded, activeId: loaded[0]?.id ?? null });
+      return;
+    }
+    writeStoredConversations(userId, state.items);
+  }, [userId, state.userId, state.items]);
+
+  const conversations = state.userId === userId ? state.items : [];
+  const activeConversationId = state.userId === userId ? state.activeId : null;
+
+  const setConversations = useCallback(
+    (updater: (prev: CoachConversation[]) => CoachConversation[]) => {
+      setState((prev) => {
+        const base = prev.userId === userId ? prev.items : readStoredConversations(userId);
+        return {
+          userId,
+          items: updater(base),
+          activeId: prev.userId === userId ? prev.activeId : null,
+        };
+      });
+    },
+    [userId]
+  );
+
+  const setActiveConversationId = useCallback(
+    (id: string | null) => {
+      setState((prev) => {
+        const base = prev.userId === userId ? prev.items : readStoredConversations(userId);
+        return { userId, items: base, activeId: id };
+      });
+    },
+    [userId]
+  );
 
   const activeConversation =
     conversations.find((c) => c.id === activeConversationId) ?? null;

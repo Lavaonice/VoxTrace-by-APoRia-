@@ -11,6 +11,7 @@ import { LearningOverview } from '../components/dashboard/LearningOverview';
 import { RecentActivity } from '../components/dashboard/RecentActivity';
 import { SuggestedPractice } from '../components/dashboard/SuggestedPractice';
 import type { LanguageOption } from '../components/practice/LanguageDropdown';
+import { useAuth } from '../context/AuthContext';
 import { voxtraceApi } from '../services/api';
 import {
   loadProgressData,
@@ -25,11 +26,10 @@ import {
   type DifficultyLevel,
 } from '../services/userPreferences';
 
-const DEFAULT_USER_ID = 'local-demo-user';
-
 export function DashboardPage() {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
+  const { effectiveUserId, displayName, isAuthenticated, loading: authLoading } = useAuth();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -53,10 +53,12 @@ export function DashboardPage() {
   >('auto');
 
   useEffect(() => {
+    if (authLoading) return;
     let active = true;
+    setIsLoadingData(true);
 
     voxtraceApi
-      .getLocales(DEFAULT_USER_ID)
+      .getLocales(effectiveUserId)
       .then((res) => {
         if (!active || !res.locales?.length) return;
         setLocaleOptions(
@@ -71,7 +73,7 @@ export function DashboardPage() {
         // Keep FALLBACK_SUPPORTED_LOCALES when backend is offline
       });
 
-    loadProgressData(DEFAULT_USER_ID)
+    loadProgressData(effectiveUserId)
       .then((loaded) => {
         if (!active) return;
         setProgressData(loaded);
@@ -83,7 +85,7 @@ export function DashboardPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [effectiveUserId, authLoading]);
 
   const handleSelectLocale = (nextLocale: string) => {
     setSelectedLocale(nextLocale);
@@ -148,8 +150,8 @@ export function DashboardPage() {
         <SlideOutDrawer
           isOpen={isMenuOpen}
           onClose={handleCloseMenu}
-          contextLabel="Signed In As"
-          contextValue={`Anant · ${selectedLanguageLabel} (${formatDifficultyLabel(selectedDifficulty)})`}
+          contextLabel={isAuthenticated ? 'Signed In As' : 'Demo Workspace'}
+          contextValue={`${displayName} · ${selectedLanguageLabel} (${formatDifficultyLabel(selectedDifficulty)})`}
           contextDescription="Your quiet workspace for daily speaking practice, acoustic assessment, and steady pronunciation growth."
         />
 
@@ -174,7 +176,7 @@ export function DashboardPage() {
             className="flex-1 w-full max-w-[1200px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-xl md:py-gutter-2xl flex flex-col gap-gutter-2xl md:gap-section-sm"
           >
             <DashboardGreetingSelectors
-              userName="Anant"
+              userName={displayName}
               localeOptions={localeOptions}
               selectedLocale={selectedLocale}
               selectedDifficulty={selectedDifficulty}

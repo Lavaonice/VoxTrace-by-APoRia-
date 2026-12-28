@@ -11,7 +11,7 @@ from backend.agents.ama import run_assessment_memory_agent
 from backend.agents.fl import generate_feedback
 from backend.agents.pg import generate_adaptive_passage
 from backend.agents.uma import run_user_memory_agent
-from backend.api.auth import get_current_owner
+from backend.api.auth import get_current_auth_user, get_current_owner
 from backend.api.schemas import (
     CompleteSessionRequest,
     ConsentRequest,
@@ -72,6 +72,13 @@ def _load_session_assessments(request: Request, owner_id: str, session_id: str) 
             (session_id, owner_id),
         ).fetchall()
     return [json.loads(r["normalized_json"]) for r in rows]
+
+
+@router.get("/auth/me")
+def get_auth_me(
+    auth_user: dict[str, Any] = Depends(get_current_auth_user),
+) -> dict[str, Any]:
+    return auth_user
 
 
 @router.get("/locales")
