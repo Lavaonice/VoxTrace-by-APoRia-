@@ -1,21 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { GlobeCanvas, type GlobeLanguage } from '../components/landing/GlobeCanvas';
-import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
-import { loadPracticePreferences, savePracticePreferences } from '../services/userPreferences';
-
-const GLOBE_ID_TO_LOCALE: Record<string, string> = {
-  english: 'en-US',
-  hindi: 'hi-IN',
-  spanish: 'es-ES',
-  french: 'fr-FR',
-  german: 'de-DE',
-  japanese: 'ja-JP',
-  korean: 'ko-KR',
-  mandarin: 'zh-CN',
-  arabic: 'ar-SA',
-  russian: 'ru-RU',
-};
+import { useAuth } from '../context/AuthContext';
+import {
+  loadPracticePreferences,
+  resolveLocaleFromGlobeLang,
+  saveSelectedPracticeLocale,
+} from '../services/userPreferences';
 
 const LANGUAGES: GlobeLanguage[] = [
   {
@@ -165,30 +156,37 @@ const LANGUAGES: GlobeLanguage[] = [
 ];
 
 export function LandingPage() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { isAuthenticated, isDemoMode, signOut } = useAuth();
   const [activeIndex, setActiveIndex] = useState(() => {
     const savedLocale = loadPracticePreferences().locale;
     const matchedIdx = LANGUAGES.findIndex(
-      (lang) => GLOBE_ID_TO_LOCALE[lang.id] === savedLocale
+      (lang) => resolveLocaleFromGlobeLang(lang.id) === savedLocale
     );
     return matchedIdx >= 0 ? matchedIdx : 0;
   });
   const [selectionTick, setSelectionTick] = useState(0);
   const [wheelHeight, setWheelHeight] = useState(360);
 
-  const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
   const wheelElRef = useRef<HTMLDivElement | null>(null);
   const wheelCooldownRef = useRef(0);
 
   const activeLang = LANGUAGES[activeIndex];
 
   const persistGlobeLocale = (idx: number) => {
-    const locale = GLOBE_ID_TO_LOCALE[LANGUAGES[idx]?.id ?? ''];
-    if (locale) {
-      savePracticePreferences({
-        locale,
-        difficulty: loadPracticePreferences().difficulty,
-      });
+    const langId = LANGUAGES[idx]?.id;
+    if (langId) {
+      saveSelectedPracticeLocale(resolveLocaleFromGlobeLang(langId));
+    }
+  };
+
+  const handlePracticeEntry = () => {
+    const targetLocale = resolveLocaleFromGlobeLang(activeLang.id);
+    saveSelectedPracticeLocale(targetLocale);
+    if (isAuthenticated) {
+      navigate('/practice', { state: { locale: targetLocale } });
+    } else {
+      navigate('/sign-in');
     }
   };
 
@@ -231,36 +229,12 @@ export function LandingPage() {
     return () => wheelEl.removeEventListener('wheel', handleWheel);
   }, []);
 
-  const handleCloseMenu = (restoreFocus = true) => {
-    setIsMenuOpen(false);
-    if (restoreFocus) {
-      requestAnimationFrame(() => openMenuBtnRef.current?.focus({ preventScroll: true }));
-    }
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   const centerY = wheelHeight / 2;
   const itemStep = wheelHeight < 300 ? 34 : 40;
   const total = LANGUAGES.length;
 
   return (
     <div className="bg-light-surface text-light-on-surface font-body antialiased selection:bg-acid-lime selection:text-on-acid-lime">
-      <SlideOutDrawer
-        isOpen={isMenuOpen}
-        onClose={handleCloseMenu}
-        contextLabel="Active Practice Language"
-        contextValue={activeLang.name}
-        contextDescription="Begin with a curated reading passage and receive phoneme-level acoustic assessment with persistent AI memory."
-        primaryCtaLabel="Start Practicing"
-        primaryCtaTo="/practice"
-        secondaryCtaLabel="Create Account"
-        secondaryCtaTo="/register"
-        onSectionClick={scrollToSection}
-      />
-
       {/* HERO SECTION: INTERACTIVE LANGUAGE GLOBE + NAVIGATION */}
       <section
         id="hero"
@@ -275,35 +249,56 @@ export function LandingPage() {
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-forest-green" aria-hidden="true" />
               <span>VOXTRACE</span>
             </a>
-            <button
-              ref={openMenuBtnRef}
-              id="open-menu-btn"
-              type="button"
-              aria-expanded={isMenuOpen}
-              aria-controls="nav-overlay"
-              onClick={() => setIsMenuOpen(true)}
-              className="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-mono text-mono-sm uppercase text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
-            >
-              <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                menu
-              </span>
-              <span>Menu</span>
-            </button>
           </div>
 
           <div className="flex items-center gap-gutter-sm">
-            <Link
-              to="/sign-in"
-              className="inline-flex items-center justify-center rounded-full px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container"
-            >
-              <span>Login</span>
-            </Link>
-            <Link
-              to="/register"
-              className="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container"
-            >
-              <span>Register</span>
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="inline-flex items-center justify-center rounded-full px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container"
+                >
+                  <span>Sign out</span>
+                </button>
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container"
+                >
+                  <span>Dashboard</span>
+                </Link>
+              </>
+            ) : isDemoMode ? (
+              <>
+                <Link
+                  to="/sign-in"
+                  className="inline-flex items-center justify-center rounded-full px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container"
+                >
+                  <span>Sign in</span>
+                </Link>
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container"
+                >
+                  <span>Demo Dashboard</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/sign-in"
+                  className="inline-flex items-center justify-center rounded-full px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container"
+                >
+                  <span>Login</span>
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-xs font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container"
+                >
+                  <span>Register</span>
+                </Link>
+              </>
+            )}
           </div>
         </header>
 
@@ -480,15 +475,16 @@ export function LandingPage() {
               </p>
 
               <div className="pt-gutter-xs">
-                <Link
-                  to="/practice"
-                  className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container"
+                <button
+                  type="button"
+                  onClick={handlePracticeEntry}
+                  className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
                 >
                   <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                     mic
                   </span>
                   <span id="lang-cta-label">Practice {activeLang.name}</span>
-                </Link>
+                </button>
               </div>
             </div>
           </div>
@@ -995,21 +991,31 @@ export function LandingPage() {
             Discover a smarter way to understand, practice and improve your speech.
           </p>
           <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
-            <Link
-              to="/practice"
-              className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container"
+            <button
+              type="button"
+              onClick={handlePracticeEntry}
+              className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
             >
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                 mic
               </span>
               <span>Start Practicing</span>
-            </Link>
-            <Link
-              to="/register"
-              className="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
-            >
-              <span>Create Account</span>
-            </Link>
+            </button>
+            {isAuthenticated ? (
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
+              >
+                <span>Go to Dashboard</span>
+              </Link>
+            ) : (
+              <Link
+                to="/register"
+                className="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
+              >
+                <span>Create Account</span>
+              </Link>
+            )}
           </div>
         </div>
       </section>

@@ -10,9 +10,6 @@ export interface AiCoachHeaderProps {
   onOpenMenu: () => void;
   backendReachable: boolean;
   pendingObservationsCount: number;
-  devModeOverride: 'auto' | 'returning' | 'first-time';
-  onDevModeChange: (mode: 'auto' | 'returning' | 'first-time') => void;
-  isFirstTimeView: boolean;
 }
 
 export const AiCoachHeader = forwardRef<HTMLButtonElement, AiCoachHeaderProps>(
@@ -26,9 +23,6 @@ export const AiCoachHeader = forwardRef<HTMLButtonElement, AiCoachHeaderProps>(
       onOpenMenu,
       backendReachable,
       pendingObservationsCount,
-      devModeOverride,
-      onDevModeChange,
-      isFirstTimeView,
     },
     menuBtnRef
   ) => {
@@ -94,49 +88,8 @@ export const AiCoachHeader = forwardRef<HTMLButtonElement, AiCoachHeaderProps>(
             </div>
           </div>
 
-          {/* Right: DEV Preview Toggle + Voice Placeholder + Learning Profile + Menu */}
+          {/* Right: Voice Placeholder + Learning Profile + Menu */}
           <div className="flex items-center gap-gutter-xs md:gap-gutter-sm shrink-0">
-            {import.meta.env.DEV && (
-              <div
-                className="hidden lg:inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low p-0.5"
-                role="group"
-                aria-label="Development preview learner state"
-              >
-                <button
-                  id="state-returning-btn"
-                  type="button"
-                  aria-pressed={
-                    devModeOverride === 'returning' ||
-                    (devModeOverride === 'auto' && !isFirstTimeView)
-                  }
-                  onClick={() => onDevModeChange('returning')}
-                  className={`rounded-full px-gutter-sm py-1 font-mono text-mono-sm uppercase transition-colors ${
-                    !isFirstTimeView
-                      ? 'bg-forest-green text-on-forest-green'
-                      : 'bg-transparent text-light-on-surface-variant hover:text-light-on-surface'
-                  }`}
-                >
-                  Returning
-                </button>
-                <button
-                  id="state-first-time-btn"
-                  type="button"
-                  aria-pressed={
-                    devModeOverride === 'first-time' ||
-                    (devModeOverride === 'auto' && isFirstTimeView)
-                  }
-                  onClick={() => onDevModeChange('first-time')}
-                  className={`rounded-full px-gutter-sm py-1 font-mono text-mono-sm uppercase transition-colors ${
-                    isFirstTimeView
-                      ? 'bg-forest-green text-on-forest-green'
-                      : 'bg-transparent text-light-on-surface-variant hover:text-light-on-surface'
-                  }`}
-                >
-                  First-Time
-                </button>
-              </div>
-            )}
-
             <button
               type="button"
               aria-disabled="true"

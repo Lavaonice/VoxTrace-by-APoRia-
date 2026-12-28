@@ -12,6 +12,27 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { setAuthContext } from '../services/api';
 
 export const DEMO_USER_ID = 'local-demo-user';
+const DEMO_MODE_STORAGE_KEY = 'voxtrace.demo_mode.v1';
+
+function readDemoModeFlag(): boolean {
+  try {
+    return sessionStorage.getItem(DEMO_MODE_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function writeDemoModeFlag(enabled: boolean): void {
+  try {
+    if (enabled) {
+      sessionStorage.setItem(DEMO_MODE_STORAGE_KEY, 'true');
+    } else {
+      sessionStorage.removeItem(DEMO_MODE_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface AuthActionResult {
   error: string | null;
@@ -26,10 +47,14 @@ export interface AuthContextValue {
   accessToken: string | null;
   /** Authenticated Supabase UUID, or 'local-demo-user' when browsing in demo mode. */
   effectiveUserId: string;
-  /** True when signed in with a verified Supabase Auth session. */
+  /** True ONLY when signed in with a verified Supabase Auth session. */
   isAuthenticated: boolean;
+  /** True when the user explicitly opted into Demo Mode without a real Supabase session. */
+  isDemoMode: boolean;
   displayName: string;
   loading: boolean;
+  enterDemoMode: () => void;
+  exitDemoMode: () => void;
   signIn: (email: string, password: string) => Promise<AuthActionResult>;
   signUp: (email: string, password: string, fullName: string) => Promise<AuthActionResult>;
   signOut: () => Promise<void>;
@@ -54,6 +79,7 @@ function deriveDisplayName(user: User | null): string {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(() => readDemoModeFlag());
   const [loading, setLoading] = useState<boolean>(Boolean(supabase));
 
   useEffect(() => {
@@ -69,8 +95,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .getSession()
       .then(({ data }) => {
         if (!mounted) return;
-        setSession(data.session ?? null);
-        setAuthContext(data.session?.access_token ?? null, data.session?.user?.id ?? null);
+        const nextSession = data.session ?? null;
+        setSession(nextSession);
+        setAuthContext(nextSession?.access_token ?? null, nextSession?.user?.id ?? null);
+        if (nextSession?.user) {
+          writeDemoModeFlag(false);
+          setIsDemoMode(false);
+        }
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -82,6 +113,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!mounted) return;
       setSession(nextSession ?? null);
       setAuthContext(nextSession?.access_token ?? null, nextSession?.user?.id ?? null);
+      if (nextSession?.user) {
+        writeDemoModeFlag(false);
+        setIsDemoMode(false);
+      }
       setLoading(false);
     });
 
@@ -89,6 +124,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       mounted = false;
       subscription.unsubscribe();
     };
+  }, []);
+
+  const enterDemoMode = useCallback(() => {
+    writeDemoModeFlag(true);
+    setIsDemoMode(true);
+  }, []);
+
+  const exitDemoMode = useCallback(() => {
+    writeDemoModeFlag(false);
+    setIsDemoMode(false);
   }, []);
 
   const signIn = useCallback(async (email: string, password: string): Promise<AuthActionResult> => {
@@ -99,6 +144,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) {
       return { error: error.message };
     }
+    writeDemoModeFlag(false);
+    setIsDemoMode(false);
     setSession(data.session ?? null);
     setAuthContext(data.session?.access_token ?? null, data.session?.user?.id ?? null);
     return { error: null, session: data.session ?? null };
@@ -134,6 +181,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (supabase) {
       await supabase.auth.signOut();
     }
+    writeDemoModeFlag(false);
+    setIsDemoMode(false);
     setSession(null);
     setAuthContext(null, null);
   }, []);
@@ -152,6 +201,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const user = session?.user ?? null;
+  const isAuthenticated = Boolean(user);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -160,15 +210,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       accessToken: session?.access_token ?? null,
       effectiveUserId: user?.id ?? DEMO_USER_ID,
-      isAuthenticated: Boolean(user),
+      isAuthenticated,
+      isDemoMode: !isAuthenticated && isDemoMode,
       displayName: deriveDisplayName(user),
       loading,
+      enterDemoMode,
+      exitDemoMode,
       signIn,
       signUp,
       signOut,
       resetPassword,
     }),
-    [session, user, loading, signIn, signUp, signOut, resetPassword]
+    [
+      session,
+      user,
+      isAuthenticated,
+      isDemoMode,
+      loading,
+      enterDemoMode,
+      exitDemoMode,
+      signIn,
+      signUp,
+      signOut,
+      resetPassword,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

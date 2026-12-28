@@ -177,7 +177,7 @@ export function ReadingAssessmentPage() {
 
   // If navigated directly without a PG handoff, try hydrating a curated passage from backend locales
   useEffect(() => {
-    if (readingContext.passageSource === 'pg_generated') return;
+    if (authLoading || readingContext.passageSource === 'pg_generated') return;
 
     let active = true;
     voxtraceApi
@@ -209,7 +209,7 @@ export function ReadingAssessmentPage() {
     return () => {
       active = false;
     };
-  }, [readingContext.locale, readingContext.passageSource]);
+  }, [readingContext.locale, readingContext.passageSource, effectiveUserId, authLoading]);
 
   const {
     rawTokens,

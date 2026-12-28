@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
 import { PronunciationRing } from '../components/results/PronunciationRing';
+import { useAuth } from '../context/AuthContext';
 import type { AssessmentResultHandoff } from './ReadingAssessmentPage';
 import type { NormalizedWord } from '../services/api';
 
@@ -21,12 +22,13 @@ interface ClassifiedWord {
   note: string;
 }
 
-function readStoredResult(): AssessmentResultHandoff | null {
+function readStoredResult(ownerId?: string): AssessmentResultHandoff | null {
   try {
     const raw = sessionStorage.getItem(RESULT_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AssessmentResultHandoff;
     if (!parsed?.assessment?.metrics || !parsed?.session?.session_id) return null;
+    if (ownerId && parsed.session.owner_id && parsed.session.owner_id !== ownerId) return null;
     return parsed;
   } catch {
     return null;
@@ -84,10 +86,14 @@ function saveResultForProgress(result: AssessmentResultHandoff) {
   try {
     const raw = localStorage.getItem(RECENT_RESULTS_KEY);
     const existing: AssessmentResultHandoff[] = raw ? JSON.parse(raw) : [];
-    const deduped = existing.filter(
-      (item) => item.assessment?.assessment_id !== result.assessment.assessment_id
+    const ownerId = result.session.owner_id;
+    const sameOwner = existing.filter(
+      (item) =>
+        item.session?.owner_id === ownerId &&
+        item.assessment?.assessment_id !== result.assessment.assessment_id
     );
-    const next = [result, ...deduped].slice(0, 20);
+    const otherOwners = existing.filter((item) => item.session?.owner_id !== ownerId);
+    const next = [result, ...sameOwner.slice(0, 19), ...otherOwners];
     localStorage.setItem(RECENT_RESULTS_KEY, JSON.stringify(next));
   } catch {
     // Ignore storage quota errors
@@ -97,16 +103,17 @@ function saveResultForProgress(result: AssessmentResultHandoff) {
 export function SpeechAssessmentResultsPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { effectiveUserId } = useAuth();
 
   const routerResult = (
     location.state as { assessmentResult?: AssessmentResultHandoff } | null
   )?.assessmentResult;
 
   const result = useMemo<AssessmentResultHandoff | null>(() => {
-    const candidate = routerResult ?? readStoredResult();
+    const candidate = routerResult ?? readStoredResult(effectiveUserId);
     if (!candidate?.assessment?.metrics || !candidate?.session?.session_id) return null;
     return candidate;
-  }, [routerResult]);
+  }, [routerResult, effectiveUserId]);
 
   useEffect(() => {
     if (result) {

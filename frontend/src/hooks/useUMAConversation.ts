@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   buildContextualStarters,
-  buildDevSampleConversation,
   buildRealOpeningMessages,
   loadUmaCoachContext,
   sendMessageThroughUmaOrFallback,
@@ -30,9 +29,6 @@ export function useUMAConversation(options: {
   const [loadingContext, setLoadingContext] = useState(true);
   const [isSending, setIsSending] = useState(false);
   const [composerText, setComposerText] = useState('');
-  const [devModeOverride, setDevModeOverride] = useState<'auto' | 'returning' | 'first-time'>(
-    'auto'
-  );
   const [isBlankNewChat, setIsBlankNewChat] = useState(false);
   const [focusResultLanding, setFocusResultLanding] = useState(fromResults);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
@@ -63,14 +59,11 @@ export function useUMAConversation(options: {
   }, [fromResults, handoffResult?.assessment?.assessment_id]);
 
   const isFirstTimeView = useMemo(() => {
-    if (devModeOverride === 'first-time') return true;
-    if (devModeOverride === 'returning') return false;
     if (focusResultLanding) return !(context?.isReturning ?? false);
     if (isBlankNewChat) return true;
     if ((history.activeConversation?.messages.length ?? 0) > 0) return false;
     return !(context?.isReturning ?? false);
   }, [
-    devModeOverride,
     focusResultLanding,
     isBlankNewChat,
     context?.isReturning,
@@ -81,8 +74,6 @@ export function useUMAConversation(options: {
     () => (context ? buildRealOpeningMessages(context, focusResultLanding) : []),
     [context, focusResultLanding]
   );
-
-  const devSampleMessages = useMemo(() => buildDevSampleConversation(), []);
 
   const displayedMessages: CoachMessage[] = useMemo(() => {
     if (isFirstTimeView) return [];
@@ -96,17 +87,12 @@ export function useUMAConversation(options: {
     if (realOpeningMessages.length > 0) {
       return realOpeningMessages;
     }
-    if (import.meta.env.DEV && devModeOverride === 'returning') {
-      return devSampleMessages;
-    }
     return [];
   }, [
     isFirstTimeView,
     focusResultLanding,
     history.activeConversation?.messages,
     realOpeningMessages,
-    devModeOverride,
-    devSampleMessages,
   ]);
 
   const starters = useMemo(() => {
@@ -176,9 +162,6 @@ export function useUMAConversation(options: {
 
       setFocusResultLanding(false);
       setIsBlankNewChat(false);
-      if (devModeOverride === 'first-time') {
-        setDevModeOverride('auto');
-      }
 
       try {
         const outcome = await sendMessageThroughUmaOrFallback({
@@ -210,7 +193,6 @@ export function useUMAConversation(options: {
       focusResultLanding,
       history,
       realOpeningMessages,
-      devModeOverride,
       onMemoryMutated,
       refreshContext,
     ]
@@ -227,7 +209,6 @@ export function useUMAConversation(options: {
     history.createNewConversation();
     setFocusResultLanding(false);
     setIsBlankNewChat(true);
-    setDevModeOverride('auto');
   }, [history]);
 
   const openSavedConversation = useCallback(
@@ -235,11 +216,8 @@ export function useUMAConversation(options: {
       history.selectConversation(id);
       setFocusResultLanding(false);
       setIsBlankNewChat(false);
-      if (devModeOverride === 'first-time') {
-        setDevModeOverride('auto');
-      }
     },
-    [history, devModeOverride]
+    [history]
   );
 
   return {
@@ -248,8 +226,6 @@ export function useUMAConversation(options: {
     isSending,
     composerText,
     setComposerText,
-    devModeOverride,
-    setDevModeOverride,
     isFirstTimeView,
     displayedMessages,
     starters,

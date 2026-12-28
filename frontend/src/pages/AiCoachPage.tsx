@@ -29,7 +29,7 @@ export function AiCoachPage() {
     routeState?.assessmentResult?.locale || 'en-US'
   );
 
-  const learningProfile = useLearningProfile(effectiveUserId, activeLocale);
+  const learningProfile = useLearningProfile(effectiveUserId, activeLocale, authLoading);
 
   const uma = useUMAConversation({
     userId: effectiveUserId,
@@ -117,9 +117,6 @@ export function AiCoachPage() {
           onOpenMenu={() => setIsMenuOpen(true)}
           backendReachable={Boolean(uma.context?.backendReachable)}
           pendingObservationsCount={pendingObservationsCount}
-          devModeOverride={uma.devModeOverride}
-          onDevModeChange={uma.setDevModeOverride}
-          isFirstTimeView={uma.isFirstTimeView}
         />
 
         <div className="relative flex-1 flex w-full max-w-[1360px] mx-auto">
@@ -271,7 +268,6 @@ export function AiCoachPage() {
             loading={learningProfile.loading}
             busyId={learningProfile.busyId}
             statusFeedback={learningProfile.statusFeedback}
-            isFirstTimePreview={uma.isFirstTimeView}
             onSaveUserItem={learningProfile.saveUserItem}
             onRemoveUserItem={learningProfile.removeUserItem}
             onConfirmObservation={learningProfile.confirmObservation}

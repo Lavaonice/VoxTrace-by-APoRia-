@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { PageHeader } from '../components/layout/PageHeader';
@@ -7,7 +7,20 @@ import { useAuth } from '../context/AuthContext';
 
 export function SignInPage() {
   const navigate = useNavigate();
-  const { signIn, resetPassword, isSupabaseConfigured } = useAuth();
+  const {
+    signIn,
+    resetPassword,
+    enterDemoMode,
+    isSupabaseConfigured,
+    isAuthenticated,
+    loading: authLoading,
+  } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [authLoading, isAuthenticated, navigate]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -63,7 +76,7 @@ export function SignInPage() {
 
     if (!isSupabaseConfigured) {
       setStatusTone('error');
-      setFormStatus('Supabase Auth is not configured in frontend/.env.local.');
+      setFormStatus('Supabase Auth is not configured in frontend/.env.');
       return;
     }
 
@@ -262,12 +275,16 @@ export function SignInPage() {
               >
                 <span>{formStatus}</span>
                 {!isSupabaseConfigured && (
-                  <Link
-                    to="/dashboard"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      enterDemoMode();
+                      navigate('/dashboard');
+                    }}
                     className="font-mono text-mono-sm uppercase underline decoration-acid-lime decoration-2 underline-offset-4 hover:text-light-primary"
                   >
                     Open Demo Dashboard →
-                  </Link>
+                  </button>
                 )}
               </div>
 
@@ -280,12 +297,16 @@ export function SignInPage() {
                 >
                   <span>{isSubmitting ? 'Signing in...' : 'Sign in'}</span>
                 </button>
-                <Link
-                  to="/dashboard"
+                <button
+                  type="button"
+                  onClick={() => {
+                    enterDemoMode();
+                    navigate('/dashboard');
+                  }}
                   className="font-mono text-mono-sm uppercase text-light-on-surface-variant hover:text-forest-green underline decoration-light-outline-variant underline-offset-4"
                 >
                   Continue in demo mode →
-                </Link>
+                </button>
               </div>
             </form>
           </div>

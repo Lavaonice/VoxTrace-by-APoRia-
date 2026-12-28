@@ -48,9 +48,6 @@ export function DashboardPage() {
 
   const [progressData, setProgressData] = useState<ProgressDashboardData | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(true);
-  const [devModeOverride, setDevModeOverride] = useState<
-    'auto' | 'returning' | 'first-time'
-  >('auto');
 
   useEffect(() => {
     if (authLoading) return;
@@ -135,12 +132,7 @@ export function DashboardPage() {
       progressData.recentSessions.length > 0
   );
 
-  const isFirstTimeView =
-    devModeOverride === 'first-time'
-      ? true
-      : devModeOverride === 'returning'
-        ? false
-        : !isLoadingData && !hasRealHistory;
+  const isFirstTimeView = !isLoadingData && !hasRealHistory;
 
   const latestSession = progressData?.recentSessions[0] ?? null;
 
@@ -159,9 +151,6 @@ export function DashboardPage() {
           ref={openMenuBtnRef}
           onOpenMenu={() => setIsMenuOpen(true)}
           isMenuOpen={isMenuOpen}
-          devModeOverride={devModeOverride}
-          onDevModeChange={setDevModeOverride}
-          isFirstTimeView={isFirstTimeView}
         />
 
         {isFirstTimeView ? (

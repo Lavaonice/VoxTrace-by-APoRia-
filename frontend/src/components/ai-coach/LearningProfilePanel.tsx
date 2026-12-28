@@ -48,7 +48,6 @@ export interface LearningProfilePanelProps {
   loading: boolean;
   busyId: string | null;
   statusFeedback: { kind: 'success' | 'local' | 'error'; text: string } | null;
-  isFirstTimePreview: boolean;
   onSaveUserItem: (params: {
     section: LearningProfileSectionKey;
     existingItem: ProfileUserItem | null;
@@ -77,7 +76,6 @@ export function LearningProfilePanel({
   loading,
   busyId,
   statusFeedback,
-  isFirstTimePreview,
   onSaveUserItem,
   onRemoveUserItem,
   onConfirmObservation,
@@ -151,8 +149,7 @@ export function LearningProfilePanel({
   const userItems = profile?.userItems || [];
   const observations = (profile?.observations || []).filter((o) => o.status === 'pending');
   const isEmpty =
-    (isFirstTimePreview || (userItems.length === 0 && observations.length === 0)) &&
-    editingTarget === null;
+    userItems.length === 0 && observations.length === 0 && editingTarget === null;
 
   return (
     <AnimatePresence initial={false}>

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { PageHeader } from '../components/layout/PageHeader';
@@ -7,7 +7,13 @@ import { useAuth } from '../context/AuthContext';
 
 export function RegisterPage() {
   const navigate = useNavigate();
-  const { signUp, isSupabaseConfigured } = useAuth();
+  const { signUp, isSupabaseConfigured, isAuthenticated, loading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [authLoading, isAuthenticated, navigate]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -82,7 +88,7 @@ export function RegisterPage() {
 
     if (!isSupabaseConfigured) {
       setStatusTone('error');
-      setFormStatus('Supabase Auth is not configured in frontend/.env.local.');
+      setFormStatus('Supabase Auth is not configured in frontend/.env.');
       return;
     }
 

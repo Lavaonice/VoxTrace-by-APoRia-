@@ -11,7 +11,11 @@ import type {
   ProfileUserItem,
 } from '../types/aiCoach';
 
-const LOCAL_PROFILE_STORAGE_KEY = 'voxtrace.ai_coach.profile.v1';
+const LOCAL_PROFILE_STORAGE_PREFIX = 'voxtrace.ai_coach.profile.v1';
+
+function profileStorageKey(userId: string): string {
+  return `${LOCAL_PROFILE_STORAGE_PREFIX}.${userId}`;
+}
 
 interface LocalProfileOverrides {
   userItemsByLocale: Record<string, ProfileUserItem[]>;
@@ -20,9 +24,9 @@ interface LocalProfileOverrides {
   lastUpdatedByLocale: Record<string, string>;
 }
 
-function readLocalOverrides(): LocalProfileOverrides {
+function readLocalOverrides(userId: string): LocalProfileOverrides {
   try {
-    const raw = localStorage.getItem(LOCAL_PROFILE_STORAGE_KEY);
+    const raw = localStorage.getItem(profileStorageKey(userId));
     if (!raw) {
       return {
         userItemsByLocale: {},
@@ -48,9 +52,9 @@ function readLocalOverrides(): LocalProfileOverrides {
   }
 }
 
-function writeLocalOverrides(data: LocalProfileOverrides) {
+function writeLocalOverrides(userId: string, data: LocalProfileOverrides) {
   try {
-    localStorage.setItem(LOCAL_PROFILE_STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(profileStorageKey(userId), JSON.stringify(data));
   } catch {
     // ignore storage quota failures
   }
@@ -105,11 +109,12 @@ export function getLocaleLabel(locale: string): string {
 }
 
 export function buildProfileFromContext(
+  userId: string,
   locale: string,
   snapshot: MemorySnapshot | null,
   backendReachable: boolean
 ): LearningProfileState {
-  const overrides = readLocalOverrides();
+  const overrides = readLocalOverrides(userId);
   const onboarding = loadOnboardingPreferences();
   const practicePrefs = loadPracticePreferences();
   const nowIso = overrides.lastUpdatedByLocale[locale] || null;
@@ -276,12 +281,12 @@ export async function loadLearningProfile(
   try {
     const snapshot = await voxtraceApi.getMemory(userId, locale, false);
     return {
-      profile: buildProfileFromContext(locale, snapshot, true),
+      profile: buildProfileFromContext(userId, locale, snapshot, true),
       snapshot,
     };
   } catch {
     return {
-      profile: buildProfileFromContext(locale, null, false),
+      profile: buildProfileFromContext(userId, locale, null, false),
       snapshot: null,
     };
   }
@@ -329,9 +334,9 @@ export async function saveUserProfileItem(params: {
         reason: 'Updated by learner in AI Coach Learning Profile',
       }
     );
-    const overrides = readLocalOverrides();
+    const overrides = readLocalOverrides(userId);
     overrides.lastUpdatedByLocale[locale] = nowIso;
-    writeLocalOverrides(overrides);
+    writeLocalOverrides(userId, overrides);
 
     return {
       syncedToBackend: true,
@@ -340,7 +345,7 @@ export async function saveUserProfileItem(params: {
   }
 
   // Otherwise save cleanly in isolated local profile storage (without claiming server sync)
-  const overrides = readLocalOverrides();
+  const overrides = readLocalOverrides(userId);
   const list = [...(overrides.userItemsByLocale[locale] || [])];
   const nextItem: ProfileUserItem = {
     id: existingItem?.id || `local:${section}:${Date.now()}`,
@@ -363,7 +368,7 @@ export async function saveUserProfileItem(params: {
 
   overrides.userItemsByLocale[locale] = list;
   overrides.lastUpdatedByLocale[locale] = nowIso;
-  writeLocalOverrides(overrides);
+  writeLocalOverrides(userId, overrides);
 
   return {
     syncedToBackend: false,
@@ -387,9 +392,9 @@ export async function removeUserProfileItem(params: {
       item.backendFactId,
       typeof memoryRevision === 'number' ? memoryRevision : undefined
     );
-    const overrides = readLocalOverrides();
+    const overrides = readLocalOverrides(userId);
     overrides.lastUpdatedByLocale[locale] = nowIso;
-    writeLocalOverrides(overrides);
+    writeLocalOverrides(userId, overrides);
 
     return {
       syncedToBackend: true,
@@ -397,7 +402,7 @@ export async function removeUserProfileItem(params: {
     };
   }
 
-  const overrides = readLocalOverrides();
+  const overrides = readLocalOverrides(userId);
   overrides.userItemsByLocale[locale] = (overrides.userItemsByLocale[locale] || []).filter(
     (entry) => entry.id !== item.id
   );
@@ -409,7 +414,7 @@ export async function removeUserProfileItem(params: {
     overrides.confirmedHypothesesByLocale[locale] = conf;
   }
   overrides.lastUpdatedByLocale[locale] = nowIso;
-  writeLocalOverrides(overrides);
+  writeLocalOverrides(userId, overrides);
 
   return {
     syncedToBackend: false,
@@ -418,18 +423,19 @@ export async function removeUserProfileItem(params: {
 }
 
 export async function confirmUmaObservation(params: {
+  userId: string;
   locale: string;
   observation: ProfileUmaObservation;
   editedSummary?: string;
 }): Promise<{ syncedToBackend: boolean; message: string }> {
-  const { locale, observation, editedSummary } = params;
+  const { userId, locale, observation, editedSummary } = params;
   const finalSummary = (editedSummary ?? observation.summary).trim();
   if (!finalSummary) {
     throw new Error('Confirmed preference cannot be empty.');
   }
 
   const nowIso = new Date().toISOString();
-  const overrides = readLocalOverrides();
+  const overrides = readLocalOverrides(userId);
   const key = observation.backendHypothesisId || observation.id;
   const confMap = { ...(overrides.confirmedHypothesesByLocale[locale] || {}) };
   confMap[key] = {
@@ -440,7 +446,7 @@ export async function confirmUmaObservation(params: {
   };
   overrides.confirmedHypothesesByLocale[locale] = confMap;
   overrides.lastUpdatedByLocale[locale] = nowIso;
-  writeLocalOverrides(overrides);
+  writeLocalOverrides(userId, overrides);
 
   return {
     syncedToBackend: false,
@@ -473,9 +479,9 @@ export async function dismissUmaObservation(params: {
         reason: 'Dismissed by learner in AI Coach Learning Profile',
       }
     );
-    const overrides = readLocalOverrides();
+    const overrides = readLocalOverrides(userId);
     overrides.lastUpdatedByLocale[locale] = nowIso;
-    writeLocalOverrides(overrides);
+    writeLocalOverrides(userId, overrides);
 
     return {
       syncedToBackend: true,
@@ -483,12 +489,12 @@ export async function dismissUmaObservation(params: {
     };
   }
 
-  const overrides = readLocalOverrides();
+  const overrides = readLocalOverrides(userId);
   const dismissed = new Set(overrides.dismissedHypothesesByLocale[locale] || []);
   dismissed.add(observation.backendHypothesisId || observation.id);
   overrides.dismissedHypothesesByLocale[locale] = Array.from(dismissed);
   overrides.lastUpdatedByLocale[locale] = nowIso;
-  writeLocalOverrides(overrides);
+  writeLocalOverrides(userId, overrides);
 
   return {
     syncedToBackend: false,
