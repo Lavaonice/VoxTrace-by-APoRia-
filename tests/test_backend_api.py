@@ -533,6 +533,45 @@ class VoxTraceBackendTests(unittest.TestCase):
 
         fb_check = self.client.get(f"/api/v1/feedback/{fb2['feedback_id']}", headers=self.alice).json()
         self.assertTrue(fb_check["invalidated"])
+        self.assertEqual(
+            fb_check["feedback_text"],
+            "This feedback referenced deleted memory and has been invalidated.",
+        )
+        self.assertEqual(fb_check["referenced_memory_ids"], [])
+        self.assertIsNone(fb_check["next_suggestion"])
+
+        # Verify UMA does NOT read invalidated feedback_text back into LLM context!
+        from backend.agents.uma import run_user_memory_agent
+        from backend.llm.adapter import LLMResponse
+
+        captured_payload: dict[str, Any] = {}
+
+        class CaptureLLM:
+            def is_provider_configured(self, provider: str) -> bool:
+                return True
+
+            def complete_json(self, *, user_payload: dict[str, Any], **kwargs: Any) -> LLMResponse:
+                captured_payload.update(user_payload)
+                return LLMResponse(
+                    content=json.dumps({"action": "noop", "reason": "ok"}),
+                    model_id="capture",
+                    provider="openai",
+                    latency_ms=1.0,
+                )
+
+        run_user_memory_agent(
+            memory=self.app.state.memory,
+            llm=CaptureLLM(),  # type: ignore[arg-type]
+            owner_id="alice",
+            locale="ko-KR",
+            provider="openai",
+            model_id="capture",
+            expected_revision=mem["revision"],
+            message_id="msg-after-del",
+            message_text="Thanks",
+            feedback_id=fb2["feedback_id"],
+        )
+        self.assertIsNone(captured_payload.get("feedback_text"))
 
         # Verify replay of deleted source_message_id is blocked!
         with self.assertRaises(RevisionConflictError):

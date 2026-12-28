@@ -13,9 +13,11 @@ import { useAuth } from '../context/AuthContext';
 import {
   getIllustrativeSampleProgressData,
   loadProgressData,
+  TIMEFRAME_LABELS,
   type ProgressDashboardData,
   type ProgressMetric,
   type ProgressSessionItem,
+  type ProgressTimeframe,
 } from '../services/progressService';
 
 function AnimatedStatValue({
@@ -74,6 +76,7 @@ export function ProgressPage() {
 
   const [data, setData] = useState<ProgressDashboardData | null>(null);
   const [selectedLocale, setSelectedLocale] = useState<string>('all');
+  const [timeframe, setTimeframe] = useState<ProgressTimeframe>('15d');
   const [showSamplePreview, setShowSamplePreview] = useState(false);
   const [metric, setMetric] = useState<ProgressMetric>('pronunciation');
   const [selectedWeakIdx, setSelectedWeakIdx] = useState(0);
@@ -81,7 +84,7 @@ export function ProgressPage() {
   useEffect(() => {
     if (authLoading) return;
     let active = true;
-    loadProgressData(effectiveUserId, selectedLocale).then((loaded) => {
+    loadProgressData(effectiveUserId, selectedLocale, timeframe).then((loaded) => {
       if (!active) return;
       setData(loaded);
       setSelectedWeakIdx(0);
@@ -89,7 +92,7 @@ export function ProgressPage() {
     return () => {
       active = false;
     };
-  }, [effectiveUserId, authLoading, selectedLocale]);
+  }, [effectiveUserId, authLoading, selectedLocale, timeframe]);
 
   const practicedLocales = data?.practicedLocales ?? [];
 
@@ -194,7 +197,7 @@ export function ProgressPage() {
                 </h1>
                 <div className="flex flex-wrap items-center gap-gutter-md">
                   <p className="font-body text-body-lg text-light-on-surface-variant">
-                    Your speaking journey · Last 15 days
+                    Your speaking journey · {TIMEFRAME_LABELS[timeframe].long}
                   </p>
                   {!showSamplePreview && practicedLocales.length > 0 && (
                     <label className="inline-flex items-center gap-gutter-xs">
@@ -306,6 +309,8 @@ export function ProgressPage() {
               points={activeData?.trendPoints ?? []}
               metric={metric}
               onMetricChange={setMetric}
+              timeframe={timeframe}
+              onTimeframeChange={showSamplePreview ? undefined : setTimeframe}
               windowStartLabel={activeData?.windowStartLabel ?? ''}
               windowEndLabel={activeData?.windowEndLabel ?? ''}
             />

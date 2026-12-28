@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import type { ProgressMetric, ScoreTrendPoint } from '../../services/progressService';
+import {
+  TIMEFRAME_LABELS,
+  type ProgressMetric,
+  type ProgressTimeframe,
+  type ScoreTrendPoint,
+} from '../../services/progressService';
 
 const X_MIN = 56;
 const X_MAX = 852;
@@ -13,10 +18,14 @@ const METRIC_LABELS: Record<ProgressMetric, string> = {
   completeness: 'Completeness',
 };
 
+const TIMEFRAMES: ReadonlyArray<ProgressTimeframe> = ['6h', '24h', '7d', '15d'];
+
 export interface ProgressTrendChartProps {
   points: ScoreTrendPoint[];
   metric: ProgressMetric;
   onMetricChange: (metric: ProgressMetric) => void;
+  timeframe?: ProgressTimeframe;
+  onTimeframeChange?: (timeframe: ProgressTimeframe) => void;
   windowStartLabel: string;
   windowEndLabel: string;
 }
@@ -33,6 +42,8 @@ export function ProgressTrendChart({
   points,
   metric,
   onMetricChange,
+  timeframe = '15d',
+  onTimeframeChange,
   windowStartLabel,
   windowEndLabel,
 }: ProgressTrendChartProps) {
@@ -56,7 +67,11 @@ export function ProgressTrendChart({
       const val = pt[metric];
       if (val === null || val === undefined) continue;
       const clamped = Math.max(minScore, Math.min(maxScore, val));
-      const x = X_MIN + (pt.day_index / 14) * (X_MAX - X_MIN);
+      const ratio =
+        typeof pt.x_ratio === 'number'
+          ? Math.max(0, Math.min(1, pt.x_ratio))
+          : pt.day_index / 14;
+      const x = X_MIN + ratio * (X_MAX - X_MIN);
       const y = Y_BOT - ((clamped - minScore) / (maxScore - minScore)) * (Y_BOT - Y_TOP);
       valid.push({
         x,
@@ -94,9 +109,41 @@ export function ProgressTrendChart({
             Your speaking journey
           </h2>
           <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
-            LAST 15 DAYS · {windowStartLabel} – {windowEndLabel}
+            {TIMEFRAME_LABELS[timeframe].long.toUpperCase()} · {windowStartLabel} – {windowEndLabel}
           </span>
         </div>
+
+        <div className="flex flex-wrap items-center gap-gutter-sm self-start md:self-auto">
+          {onTimeframeChange && (
+            <div
+              id="timeframe-tabs"
+              role="group"
+              aria-label="Select time frame"
+              className="inline-flex items-center rounded-full bg-light-surface-container border border-light-outline-variant p-1"
+            >
+              {TIMEFRAMES.map((tf) => {
+                const active = tf === timeframe;
+                return (
+                  <button
+                    key={tf}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setHoveredIdx(null);
+                      onTimeframeChange(tf);
+                    }}
+                    className={`rounded-full px-gutter-sm py-gutter-xs font-mono text-mono-sm uppercase transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green ${
+                      active
+                        ? 'bg-forest-green text-on-forest-green'
+                        : 'text-light-on-surface-variant hover:text-light-on-surface'
+                    }`}
+                  >
+                    {TIMEFRAME_LABELS[tf].short}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
         {/* Motion Primitives / Slide Tabs Metric Selector */}
         <div
@@ -142,6 +189,7 @@ export function ProgressTrendChart({
               </button>
             );
           })}
+        </div>
         </div>
       </div>
 
@@ -246,7 +294,7 @@ export function ProgressTrendChart({
 
         {plottedPoints.length === 0 && (
           <p className="mt-gutter-sm font-mono text-mono-sm uppercase text-light-on-surface-variant text-center">
-            NO COMPLETED ASSESSMENTS IN THIS 15-DAY WINDOW YET.
+            NO COMPLETED ASSESSMENTS IN THE {TIMEFRAME_LABELS[timeframe].long.toUpperCase()} YET.
           </p>
         )}
       </div>

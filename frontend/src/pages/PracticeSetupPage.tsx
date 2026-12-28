@@ -12,6 +12,7 @@ import {
   type SegmentedOption,
 } from '../components/practice/SegmentedControl';
 import { TopicSelector } from '../components/practice/TopicSelector';
+import { useAuth } from '../context/AuthContext';
 import { GeneratedPassageResponse, voxtraceApi } from '../services/api';
 import {
   loadPracticePreferences,
@@ -21,8 +22,6 @@ import {
 type DifficultyValue = 'beginner' | 'intermediate' | 'advanced';
 type LengthLabel = 'Short' | 'Medium' | 'Long';
 type ViewState = 'setup' | 'preview';
-
-const DEFAULT_USER_ID = 'local-demo-user';
 
 const FALLBACK_LOCALES: LanguageOption[] = [
   { locale: 'en-US', label: 'English (US)' },
@@ -119,6 +118,7 @@ export interface PracticeHandoffPayload {
 
 export function PracticeSetupPage() {
   const navigate = useNavigate();
+  const { effectiveUserId } = useAuth();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -140,7 +140,7 @@ export function PracticeSetupPage() {
   useEffect(() => {
     let active = true;
     voxtraceApi
-      .getLocales(DEFAULT_USER_ID)
+      .getLocales(effectiveUserId)
       .then((res) => {
         if (!active || !res.locales?.length) return;
         const mapped: LanguageOption[] = res.locales.map((item) => ({
@@ -156,7 +156,7 @@ export function PracticeSetupPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [effectiveUserId]);
 
   const selectedLanguageLabel = useMemo(() => {
     return (
@@ -197,7 +197,7 @@ export function PracticeSetupPage() {
     const targetWords = LENGTH_TO_WORDS[lengthLabel];
 
     try {
-      const response = await voxtraceApi.generatePassage(DEFAULT_USER_ID, {
+      const response = await voxtraceApi.generatePassage(effectiveUserId, {
         locale: selectedLocale,
         difficulty,
         target_length_words: targetWords,
@@ -272,7 +272,7 @@ export function PracticeSetupPage() {
           contextValue={`${selectedLanguageLabel} · ${difficultyDisplay}`}
           contextDescription="Configure a tailored reading exercise, preview the generated text, and launch directly into acoustic assessment."
           primaryCtaLabel="Reading Assessment"
-          primaryCtaTo="/assess"
+          primaryCtaTo="/practice"
           secondaryCtaLabel="AI Coach"
           secondaryCtaTo="/ai-coach"
         />
@@ -582,6 +582,15 @@ export function PracticeSetupPage() {
                         arrow_forward
                       </span>
                     </motion.button>
+                  </div>
+
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-light-outline-variant/60">
+                    <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                      {summaryParts.join(' · ')}
+                    </span>
+                    <span className="font-mono text-mono-sm uppercase text-forest-green tabular-nums">
+                      STEP 02 OF 02 · PREVIEW
+                    </span>
                   </div>
                 </motion.section>
               )}

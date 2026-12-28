@@ -5,6 +5,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
 import { formatDuration, useSpeechReadingSession } from '../hooks/useSpeechReadingSession';
 import type { PracticeHandoffPayload } from './PracticeSetupPage';
+import { useAuth } from '../context/AuthContext';
 import {
   AgentJob,
   FeedbackResponse,
@@ -14,7 +15,6 @@ import {
 } from '../services/api';
 import { convertBlobToWav16kMono } from '../utils/audioToWav';
 
-const DEFAULT_USER_ID = 'local-demo-user';
 const HANDOFF_STORAGE_KEY = 'voxtrace_practice_handoff';
 const RESULT_STORAGE_KEY = 'voxtrace_assessment_result';
 
@@ -115,6 +115,8 @@ export function ReadingAssessmentPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { effectiveUserId, loading: authLoading } = useAuth();
+  const [sessionCount, setSessionCount] = useState<number>(0);
 
   const routerHandoff = (
     location.state as { practiceHandoff?: PracticeHandoffPayload } | null
@@ -179,7 +181,7 @@ export function ReadingAssessmentPage() {
 
     let active = true;
     voxtraceApi
-      .getLocales(DEFAULT_USER_ID)
+      .getLocales(effectiveUserId)
       .then(({ locales }) => {
         if (!active || !locales?.length) return;
         const match =
@@ -240,10 +242,37 @@ export function ReadingAssessmentPage() {
   const currentWordIdx =
     controlState === 'recording' && recognizedIndex > 0 ? recognizedIndex - 1 : -1;
 
+  useEffect(() => {
+    if (authLoading) return;
+    let active = true;
+    voxtraceApi
+      .getMemory(effectiveUserId, readingContext.locale, false)
+      .then((snap) => {
+        if (!active) return;
+        setSessionCount(snap.recent_assessments?.length ?? 0);
+      })
+      .catch(() => {
+        // Keep fallback counter if backend unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, [effectiveUserId, authLoading, readingContext.locale]);
+
+  const sessionOrdinal = sessionCount + 1;
+  const sessionLabel =
+    sessionCount >= 10
+      ? 'SESSION 10+'
+      : `SESSION ${String(sessionOrdinal).padStart(2, '0')}`;
+  const passageBadge =
+    sessionCount >= 10
+      ? 'PASSAGE 10+'
+      : `PASSAGE ${String(sessionOrdinal).padStart(2, '0')}`;
+
   const sessionIndicator = [
     readingContext.languageLabel.toUpperCase(),
     readingContext.difficulty.toUpperCase(),
-    readingContext.topic ? readingContext.topic.toUpperCase() : 'PASSAGE 01',
+    readingContext.topic ? readingContext.topic.toUpperCase() : passageBadge,
   ].join(' · ');
 
   const difficultyDisplay =
@@ -280,7 +309,7 @@ export function ReadingAssessmentPage() {
       ) {
         setSubmissionStatus('Creating assessment session...');
         activeSession = await voxtraceApi.createSession(
-          DEFAULT_USER_ID,
+          effectiveUserId,
           readingContext.passageSource === 'pg_generated' && readingContext.passageId
             ? {
                 locale: readingContext.locale,
@@ -304,7 +333,7 @@ export function ReadingAssessmentPage() {
       setSubmissionStatus('Submitting recording for speech assessment...');
       const idempotencyKey = `att-${Date.now()}`;
       const attemptRes = await voxtraceApi.uploadAttempt(
-        DEFAULT_USER_ID,
+        effectiveUserId,
         activeSession.session_id,
         activeSession.passage.version,
         wavBlob,
@@ -317,13 +346,13 @@ export function ReadingAssessmentPage() {
       try {
         setSubmissionStatus('Updating learner memory and generating feedback...');
         const comp = await voxtraceApi.completeSession(
-          DEFAULT_USER_ID,
+          effectiveUserId,
           activeSession.session_id,
           true
         );
         amaJob = comp.ama_job;
         feedback = await voxtraceApi.createFeedback(
-          DEFAULT_USER_ID,
+          effectiveUserId,
           activeSession.session_id,
           'memory_backed'
         );
@@ -668,8 +697,8 @@ export function ReadingAssessmentPage() {
                   >
                     {clampedCount} / {totalWords} WORDS RECOGNIZED
                   </span>
-                  <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant">
-                    SESSION 01 OF 03
+                  <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                    {sessionLabel}
                   </span>
                 </div>
               </div>

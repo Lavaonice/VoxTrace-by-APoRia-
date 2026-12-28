@@ -153,7 +153,7 @@ export function SpeechAssessmentResultsPage() {
             primaryCtaLabel="Practice Setup"
             primaryCtaTo="/practice"
             secondaryCtaLabel="Reading Assessment"
-            secondaryCtaTo="/assess"
+            secondaryCtaTo="/practice"
           />
 
           <PageHeader
@@ -239,6 +239,43 @@ export function SpeechAssessmentResultsPage() {
   const reportTitle =
     result.title ||
     (result.topic ? `${result.topic} · Reading Report` : `${result.languageLabel} Reading Report`);
+
+  const handlePracticeAgainSamePassage = () => {
+    const existingPassage = result.session?.passage;
+    const samePassageHandoff = {
+      locale: result.locale,
+      languageLabel: result.languageLabel,
+      difficulty: result.difficulty,
+      topic: result.topic,
+      length: 'Medium',
+      target_length_words: Math.max(6, result.totalWords || 18),
+      title: result.title || `${result.languageLabel} Reading Practice`,
+      generatedPassage: {
+        passage_id: existingPassage?.passage_id || `retry-${Date.now()}`,
+        locale: result.locale,
+        difficulty: result.difficulty,
+        text: result.passageText || existingPassage?.text || '',
+        meaning_en: result.meaningEn ?? existingPassage?.meaning_en ?? null,
+        target_features: [],
+        rationale: null,
+        based_on_revision: result.session?.memory_revision ?? 0,
+        referenced_memory_ids: [],
+        provider: 'same_passage_retry',
+        model_id: 'same_passage_retry',
+        latency_ms: 0,
+        used_fallback: false,
+        status: 'succeeded',
+      },
+    };
+    try {
+      sessionStorage.setItem(HANDOFF_STORAGE_KEY, JSON.stringify(samePassageHandoff));
+    } catch {
+      // ignore storage errors
+    }
+    navigate(`/assess?locale=${encodeURIComponent(result.locale)}&difficulty=${encodeURIComponent(result.difficulty)}`, {
+      state: { practiceHandoff: samePassageHandoff },
+    });
+  };
 
   const handleGenerateNewPassage = () => {
     try {
@@ -512,6 +549,14 @@ export function SpeechAssessmentResultsPage() {
                     </motion.div>
                   </AnimatePresence>
                 )}
+
+                {!result.assessment.coverage?.named_phoneme && (
+                  <p className="font-mono text-mono-sm text-light-on-surface-variant">
+                    {result.assessment.coverage?.grapheme_labels
+                      ? `Note: ${result.languageLabel} reports word-level accuracy and grapheme labels only — named phoneme labels are not provided by Azure Speech.`
+                      : `Note: ${result.languageLabel} reports word-level accuracy only — named phoneme labels are not provided by Azure Speech for this language.`}
+                  </p>
+                )}
               </>
             ) : (
               <p className="font-body text-body-md text-light-on-surface-variant">
@@ -544,8 +589,10 @@ export function SpeechAssessmentResultsPage() {
               </div>
 
               <p className="font-body text-body-lg text-light-on-surface max-w-prose text-pretty">
-                {feedback?.feedback_text ||
-                  'Feedback generation was unavailable for this attempt. Your acoustic scores above reflect the speech provider evaluation.'}
+                {feedback?.invalidated
+                  ? 'This feedback referenced deleted memory and has been invalidated.'
+                  : feedback?.feedback_text ||
+                    'Feedback generation was unavailable for this attempt. Your acoustic scores above reflect the speech provider evaluation.'}
               </p>
 
               {feedback?.limitations && feedback.limitations.length > 0 && (
@@ -738,15 +785,17 @@ export function SpeechAssessmentResultsPage() {
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg"
           >
             <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.985 }}>
-              <Link
-                to="/practice"
+              <button
+                id="practice-again-same-btn"
+                type="button"
+                onClick={handlePracticeAgainSamePassage}
                 className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-forest-green text-on-forest-green px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface"
               >
                 <span>Practice Again</span>
                 <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                  arrow_forward
+                  refresh
                 </span>
-              </Link>
+              </button>
             </motion.div>
 
             <div className="flex flex-wrap items-center gap-gutter-xl">

@@ -118,7 +118,7 @@ export function RegisterPage() {
         contextValue="VoxTrace Studio"
         contextDescription="Begin with a curated reading passage and receive phoneme-level acoustic assessment with persistent AI memory."
         primaryCtaLabel="Start Practicing"
-        primaryCtaTo="/assess"
+        primaryCtaTo="/practice"
         secondaryCtaLabel="Sign in"
         secondaryCtaTo="/sign-in"
       />

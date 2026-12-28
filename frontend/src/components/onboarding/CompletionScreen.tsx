@@ -169,7 +169,7 @@ export function CompletionScreen({
           </button>
 
           <Link
-            to="/assess"
+            to="/practice"
             className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-low"
           >
             <span>Begin Assessment</span>

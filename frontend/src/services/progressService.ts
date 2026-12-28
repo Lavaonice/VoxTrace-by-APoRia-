@@ -5,6 +5,14 @@ const RESULT_STORAGE_KEY = 'voxtrace_assessment_result';
 const RECENT_RESULTS_KEY = 'voxtrace_recent_results';
 
 export type ProgressMetric = 'pronunciation' | 'accuracy' | 'completeness';
+export type ProgressTimeframe = '6h' | '24h' | '7d' | '15d';
+
+export const TIMEFRAME_LABELS: Record<ProgressTimeframe, { short: string; long: string }> = {
+  '6h': { short: '6H', long: 'Last 6 hours' },
+  '24h': { short: '24H', long: 'Last 24 hours' },
+  '7d': { short: '7D', long: 'Last 7 days' },
+  '15d': { short: '15D', long: 'Last 15 days' },
+};
 
 /** Proposed backend contract: GET /api/v1/progress/overview */
 export interface ProgressOverview {
@@ -17,9 +25,10 @@ export interface ProgressOverview {
 
 /** Proposed backend contract: GET /api/v1/progress/score-trends?period=15d */
 export interface ScoreTrendPoint {
-  date_iso: string; // YYYY-MM-DD
-  date_label: string; // e.g. DEC 28
+  date_iso: string; // YYYY-MM-DD (or ISO timestamp for short windows)
+  date_label: string; // e.g. DEC 28 or 9:30 PM
   day_index: number; // 0..14 within rolling 15-day window
+  x_ratio?: number; // 0..1 normalized position along the active timeframe window
   pronunciation: number | null;
   accuracy: number | null;
   completeness: number | null;
@@ -92,13 +101,19 @@ function toLocalDateKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-function build15DayCalendar(): Array<{ dateKey: string; label: string; dayIndex: number }> {
+function formatTimeShort(date: Date): string {
+  return date
+    .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    .toUpperCase();
+}
+
+function buildDayWindow(daysCount: number): Array<{ dateKey: string; label: string; dayIndex: number }> {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const days: Array<{ dateKey: string; label: string; dayIndex: number }> = [];
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < daysCount; i++) {
     const d = new Date(today);
-    d.setDate(today.getDate() - (14 - i));
+    d.setDate(today.getDate() - (daysCount - 1 - i));
     days.push({
       dateKey: toLocalDateKey(d),
       label: formatShortDate(d),
@@ -106,6 +121,10 @@ function build15DayCalendar(): Array<{ dateKey: string; label: string; dayIndex:
     });
   }
   return days;
+}
+
+function build15DayCalendar(): Array<{ dateKey: string; label: string; dayIndex: number }> {
+  return buildDayWindow(15);
 }
 
 function avgOrNull(values: Array<number | null | undefined>): number | null {
@@ -156,11 +175,21 @@ export function loadLocalAssessmentResults(ownerId?: string): AssessmentResultHa
 
 export async function loadProgressData(
   userId: string,
-  selectedLocale = 'all'
+  selectedLocale = 'all',
+  timeframe: ProgressTimeframe = '15d'
 ): Promise<ProgressDashboardData> {
-  const calendar = build15DayCalendar();
-  const windowStartLabel = calendar[0].label;
-  const windowEndLabel = calendar[calendar.length - 1].label;
+  const isHourWindow = timeframe === '6h' || timeframe === '24h';
+  const nowMs = Date.now();
+  const windowHours = timeframe === '6h' ? 6 : 24;
+  const windowDays = timeframe === '7d' ? 7 : 15;
+  const windowStartMs = nowMs - windowHours * 3600 * 1000;
+  const dayWindow = buildDayWindow(windowDays);
+  const windowStartLabel = isHourWindow
+    ? formatTimeShort(new Date(windowStartMs))
+    : dayWindow[0].label;
+  const windowEndLabel = isHourWindow
+    ? formatTimeShort(new Date(nowMs))
+    : dayWindow[dayWindow.length - 1].label;
 
   const localResults = loadLocalAssessmentResults(userId);
   const hypotheses: Array<MemoryHypothesis & { locale: string }> = [];
@@ -292,7 +321,7 @@ export async function loadProgressData(
     return {
       source: 'empty',
       overview: {
-        period_days: 15,
+        period_days: windowDays,
         session_count: 0,
         avg_pronunciation: null,
         avg_accuracy: null,
@@ -308,43 +337,97 @@ export async function loadProgressData(
     };
   }
 
-  const calendarMap = new Map(calendar.map((c) => [c.dateKey, c]));
-  const entriesIn15Days = scopedEntries.filter((entry) =>
-    calendarMap.has(toLocalDateKey(entry.date))
-  );
-  const overviewSource = entriesIn15Days.length > 0 ? entriesIn15Days : scopedEntries;
+  const trendPoints: ScoreTrendPoint[] = [];
+  let overviewSource: NormalizedEntry[];
+
+  if (isHourWindow) {
+    const entriesInHours = scopedEntries
+      .filter((entry) => entry.date.getTime() >= windowStartMs && entry.date.getTime() <= nowMs)
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+    overviewSource = entriesInHours.length > 0 ? entriesInHours : scopedEntries;
+    const spanMs = Math.max(1, nowMs - windowStartMs);
+
+    if (timeframe === '6h') {
+      entriesInHours.forEach((entry, idx) => {
+        const ratio = Math.max(0, Math.min(1, (entry.date.getTime() - windowStartMs) / spanMs));
+        trendPoints.push({
+          date_iso: entry.date.toISOString(),
+          date_label: formatTimeShort(entry.date),
+          day_index: idx,
+          x_ratio: ratio,
+          pronunciation: entry.pronunciation !== null ? Math.round(entry.pronunciation) : null,
+          accuracy: entry.accuracy !== null ? Math.round(entry.accuracy) : null,
+          completeness: entry.completeness !== null ? Math.round(entry.completeness) : null,
+          session_count: 1,
+        });
+      });
+    } else {
+      // 24h: group by local hour bucket for readability
+      const byHour = new Map<string, NormalizedEntry[]>();
+      for (const entry of entriesInHours) {
+        const bucket = new Date(entry.date);
+        bucket.setMinutes(0, 0, 0);
+        const key = bucket.toISOString();
+        const arr = byHour.get(key) ?? [];
+        arr.push(entry);
+        byHour.set(key, arr);
+      }
+      Array.from(byHour.entries())
+        .sort((a, b) => new Date(a[0]).getTime() - new Date(b[0]).getTime())
+        .forEach(([key, arr], idx) => {
+          const dt = new Date(key);
+          const ratio = Math.max(0, Math.min(1, (dt.getTime() - windowStartMs) / spanMs));
+          trendPoints.push({
+            date_iso: key,
+            date_label: `${formatShortDate(dt)}, ${formatTimeShort(dt)}`,
+            day_index: idx,
+            x_ratio: ratio,
+            pronunciation: avgOrNull(arr.map((e) => e.pronunciation)),
+            accuracy: avgOrNull(arr.map((e) => e.accuracy)),
+            completeness: avgOrNull(arr.map((e) => e.completeness)),
+            session_count: arr.length,
+          });
+        });
+    }
+  } else {
+    const calendarMap = new Map(dayWindow.map((c) => [c.dateKey, c]));
+    const entriesInDays = scopedEntries.filter((entry) =>
+      calendarMap.has(toLocalDateKey(entry.date))
+    );
+    overviewSource = entriesInDays.length > 0 ? entriesInDays : scopedEntries;
+
+    const groupedByDay = new Map<string, NormalizedEntry[]>();
+    for (const entry of entriesInDays) {
+      const key = toLocalDateKey(entry.date);
+      const arr = groupedByDay.get(key) ?? [];
+      arr.push(entry);
+      groupedByDay.set(key, arr);
+    }
+
+    const denom = Math.max(1, dayWindow.length - 1);
+    for (const day of dayWindow) {
+      const dayEntries = groupedByDay.get(day.dateKey);
+      if (!dayEntries || dayEntries.length === 0) continue;
+      trendPoints.push({
+        date_iso: day.dateKey,
+        date_label: day.label,
+        day_index: day.dayIndex,
+        x_ratio: day.dayIndex / denom,
+        pronunciation: avgOrNull(dayEntries.map((e) => e.pronunciation)),
+        accuracy: avgOrNull(dayEntries.map((e) => e.accuracy)),
+        completeness: avgOrNull(dayEntries.map((e) => e.completeness)),
+        session_count: dayEntries.length,
+      });
+    }
+  }
 
   const overview: ProgressOverview = {
-    period_days: 15,
+    period_days: windowDays,
     session_count: overviewSource.length,
     avg_pronunciation: avgOrNull(overviewSource.map((e) => e.pronunciation)),
     avg_accuracy: avgOrNull(overviewSource.map((e) => e.accuracy)),
     avg_completeness: avgOrNull(overviewSource.map((e) => e.completeness)),
   };
-
-  // Group into 15-day points ONLY for dates that have real assessments
-  const groupedByDay = new Map<string, NormalizedEntry[]>();
-  for (const entry of entriesIn15Days) {
-    const key = toLocalDateKey(entry.date);
-    const arr = groupedByDay.get(key) ?? [];
-    arr.push(entry);
-    groupedByDay.set(key, arr);
-  }
-
-  const trendPoints: ScoreTrendPoint[] = [];
-  for (const day of calendar) {
-    const dayEntries = groupedByDay.get(day.dateKey);
-    if (!dayEntries || dayEntries.length === 0) continue;
-    trendPoints.push({
-      date_iso: day.dateKey,
-      date_label: day.label,
-      day_index: day.dayIndex,
-      pronunciation: avgOrNull(dayEntries.map((e) => e.pronunciation)),
-      accuracy: avgOrNull(dayEntries.map((e) => e.accuracy)),
-      completeness: avgOrNull(dayEntries.map((e) => e.completeness)),
-      session_count: dayEntries.length,
-    });
-  }
 
   const recentSessions: ProgressSessionItem[] = scopedEntries.slice(0, 5).map((e) => ({
     id: e.id,

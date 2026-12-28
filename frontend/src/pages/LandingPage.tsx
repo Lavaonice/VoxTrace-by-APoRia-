@@ -2,6 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GlobeCanvas, type GlobeLanguage } from '../components/landing/GlobeCanvas';
 import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
+import { loadPracticePreferences, savePracticePreferences } from '../services/userPreferences';
+
+const GLOBE_ID_TO_LOCALE: Record<string, string> = {
+  english: 'en-US',
+  hindi: 'hi-IN',
+  spanish: 'es-ES',
+  french: 'fr-FR',
+  german: 'de-DE',
+  japanese: 'ja-JP',
+  korean: 'ko-KR',
+  mandarin: 'zh-CN',
+  arabic: 'ar-SA',
+  russian: 'ru-RU',
+};
 
 const LANGUAGES: GlobeLanguage[] = [
   {
@@ -152,7 +166,13 @@ const LANGUAGES: GlobeLanguage[] = [
 
 export function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(() => {
+    const savedLocale = loadPracticePreferences().locale;
+    const matchedIdx = LANGUAGES.findIndex(
+      (lang) => GLOBE_ID_TO_LOCALE[lang.id] === savedLocale
+    );
+    return matchedIdx >= 0 ? matchedIdx : 0;
+  });
   const [selectionTick, setSelectionTick] = useState(0);
   const [wheelHeight, setWheelHeight] = useState(360);
 
@@ -162,9 +182,20 @@ export function LandingPage() {
 
   const activeLang = LANGUAGES[activeIndex];
 
+  const persistGlobeLocale = (idx: number) => {
+    const locale = GLOBE_ID_TO_LOCALE[LANGUAGES[idx]?.id ?? ''];
+    if (locale) {
+      savePracticePreferences({
+        locale,
+        difficulty: loadPracticePreferences().difficulty,
+      });
+    }
+  };
+
   const selectLanguage = (idx: number) => {
     setActiveIndex(idx);
     setSelectionTick((t) => t + 1);
+    persistGlobeLocale(idx);
   };
 
   useEffect(() => {
@@ -188,7 +219,11 @@ export function LandingPage() {
       if (now - wheelCooldownRef.current < 90) return;
       wheelCooldownRef.current = now;
       const dir = e.deltaY > 0 ? 1 : -1;
-      setActiveIndex((prev) => (prev + dir + LANGUAGES.length) % LANGUAGES.length);
+      setActiveIndex((prev) => {
+        const next = (prev + dir + LANGUAGES.length) % LANGUAGES.length;
+        persistGlobeLocale(next);
+        return next;
+      });
       setSelectionTick((t) => t + 1);
     };
 
@@ -220,7 +255,7 @@ export function LandingPage() {
         contextValue={activeLang.name}
         contextDescription="Begin with a curated reading passage and receive phoneme-level acoustic assessment with persistent AI memory."
         primaryCtaLabel="Start Practicing"
-        primaryCtaTo="/assess"
+        primaryCtaTo="/practice"
         secondaryCtaLabel="Create Account"
         secondaryCtaTo="/register"
         onSectionClick={scrollToSection}
@@ -446,7 +481,7 @@ export function LandingPage() {
 
               <div className="pt-gutter-xs">
                 <Link
-                  to="/assess"
+                  to="/practice"
                   className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container"
                 >
                   <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
@@ -961,7 +996,7 @@ export function LandingPage() {
           </p>
           <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
             <Link
-              to="/assess"
+              to="/practice"
               className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container"
             >
               <span className="material-symbols-outlined text-title-lg" aria-hidden="true">

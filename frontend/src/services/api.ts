@@ -99,6 +99,7 @@ export interface FeedbackResponse {
   latency_ms?: number;
   used_fallback: boolean;
   status: string;
+  invalidated?: boolean;
   llm_error?: string | null;
 }
 

@@ -597,6 +597,10 @@ def get_feedback(
     item["referenced_memory_ids"] = json.loads(item.pop("referenced_memory_ids_json"))
     item["limitations"] = json.loads(item.pop("limitations_json"))
     item["invalidated"] = bool(item["invalidated"])
+    if item["invalidated"]:
+        item["feedback_text"] = "This feedback referenced deleted memory and has been invalidated."
+        item["referenced_memory_ids"] = []
+        item["next_suggestion"] = None
     return item
 
 

@@ -252,7 +252,7 @@ def run_user_memory_agent(
         with memory.db.read() as conn:
             row = conn.execute(
                 "SELECT feedback_text FROM feedbacks "
-                "WHERE feedback_id=? AND owner_id=? AND locale=?",
+                "WHERE feedback_id=? AND owner_id=? AND locale=? AND invalidated = 0",
                 (feedback_id, owner_id, locale),
             ).fetchone()
         payload["feedback_text"] = row["feedback_text"] if row else None
@@ -515,7 +515,8 @@ def run_uma_coach_turn(
     if feedback_id:
         with memory.db.read() as conn:
             row = conn.execute(
-                "SELECT feedback_text FROM feedbacks WHERE feedback_id=? AND owner_id=? AND locale=?",
+                "SELECT feedback_text FROM feedbacks "
+                "WHERE feedback_id=? AND owner_id=? AND locale=? AND invalidated = 0",
                 (feedback_id, owner_id, locale),
             ).fetchone()
             feedback_text = row["feedback_text"] if row else None
