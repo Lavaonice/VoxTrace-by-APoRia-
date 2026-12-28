@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 export interface SlideOutDrawerProps {
   isOpen: boolean;
@@ -14,11 +14,20 @@ export interface SlideOutDrawerProps {
   onSectionClick?: (sectionId: string) => void;
 }
 
-const NAV_ITEMS = [
+const LANDING_NAV_ITEMS = [
   { index: '01', label: 'Language Globe', section: 'hero', to: '/#hero' },
   { index: '02', label: 'Speech Intelligence', section: 'introduction', to: '/#introduction' },
   { index: '03', label: 'Capabilities', section: 'features', to: '/#features' },
   { index: '04', label: 'How It Works', section: 'how-it-works', to: '/#how-it-works' },
+];
+
+const APP_NAV_ITEMS = [
+  { index: '01', label: 'Overview', to: '/' },
+  { index: '02', label: 'Practice', to: '/practice' },
+  { index: '03', label: 'AI Coach', to: '/legacy-assess' },
+  { index: '04', label: 'Progress', to: '/progress' },
+  { index: '05', label: 'Learning Preferences', to: '/onboarding' },
+  { index: '06', label: 'Settings', to: '/sign-in' },
 ];
 
 export function SlideOutDrawer({
@@ -28,11 +37,12 @@ export function SlideOutDrawer({
   contextValue = 'English',
   contextDescription = 'Begin with a curated reading passage and receive phoneme-level acoustic assessment with persistent AI memory.',
   primaryCtaLabel = 'Start Practicing',
-  primaryCtaTo = '/assess',
+  primaryCtaTo = '/practice',
   secondaryCtaLabel = 'Create Account',
   secondaryCtaTo = '/register',
   onSectionClick,
 }: SlideOutDrawerProps) {
+  const location = useLocation();
   const [rendered, setRendered] = useState(isOpen);
   const [openClass, setOpenClass] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -78,6 +88,15 @@ export function SlideOutDrawer({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  const isLandingNav = Boolean(onSectionClick);
+
+  const isActiveRoute = (to: string) => {
+    if (to === '/practice' && (location.pathname === '/practice' || location.pathname === '/assess' || location.pathname === '/results')) {
+      return true;
+    }
+    return location.pathname === to;
+  };
+
   return (
     <div
       id="nav-overlay"
@@ -112,36 +131,67 @@ export function SlideOutDrawer({
         </button>
       </div>
 
-      <nav className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl py-gutter-xl items-end">
-        <ul className="menu-nav-list lg:col-span-7 flex flex-col gap-gutter-md">
-          {NAV_ITEMS.map((item, idx) => (
-            <li key={item.section} className={`menu-stagger menu-stagger-${idx + 1}`}>
-              <Link
-                to={item.to}
-                onClick={(e) => {
-                  if (onSectionClick) {
-                    e.preventDefault();
-                    onClose(false);
-                    onSectionClick(item.section);
-                  } else {
-                    onClose(false);
-                  }
-                }}
-                className="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs"
-              >
-                <span className="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">
-                  {item.index}
-                </span>
-                <span className="nav-link-label font-display text-display-lg-mobile md:text-display-lg text-on-forest-green transition-colors duration-200">
-                  {item.label}
-                </span>
-                <span
-                  className="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0"
-                  aria-hidden="true"
-                />
-              </Link>
-            </li>
-          ))}
+      <nav className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl py-gutter-lg items-end">
+        <ul className="menu-nav-list lg:col-span-7 flex flex-col gap-gutter-xs md:gap-gutter-sm">
+          {isLandingNav
+            ? LANDING_NAV_ITEMS.map((item, idx) => (
+                <li key={item.section} className={`menu-stagger menu-stagger-${idx + 1}`}>
+                  <Link
+                    to={item.to}
+                    onClick={(e) => {
+                      if (onSectionClick) {
+                        e.preventDefault();
+                        onClose(false);
+                        onSectionClick(item.section);
+                      } else {
+                        onClose(false);
+                      }
+                    }}
+                    className="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs"
+                  >
+                    <span className="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">
+                      {item.index}
+                    </span>
+                    <span className="nav-link-label font-display text-display-lg-mobile md:text-display-lg text-on-forest-green transition-colors duration-200">
+                      {item.label}
+                    </span>
+                    <span
+                      className="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))
+            : APP_NAV_ITEMS.map((item, idx) => {
+                const active = isActiveRoute(item.to);
+                return (
+                  <li key={item.to} className={`menu-stagger menu-stagger-${idx + 1}`}>
+                    <Link
+                      to={item.to}
+                      onClick={() => onClose(false)}
+                      aria-current={active ? 'page' : undefined}
+                      className="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs"
+                    >
+                      <span className="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">
+                        {item.index}
+                      </span>
+                      <span
+                        className={`nav-link-label font-display text-headline-lg-mobile md:text-headline-lg transition-colors duration-200 ${
+                          active ? 'text-acid-lime' : 'text-on-forest-green'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0 ${
+                          active ? 'opacity-100 scale-100' : 'nav-active-dot'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
         </ul>
 
         <div className="menu-stagger menu-stagger-5 lg:col-span-5 flex flex-col gap-gutter-lg border-t lg:border-t-0 lg:border-l border-light-on-primary-container/30 pt-gutter-lg lg:pt-0 lg:pl-gutter-2xl">

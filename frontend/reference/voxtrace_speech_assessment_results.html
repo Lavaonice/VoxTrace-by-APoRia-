@@ -1,0 +1,794 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOXTRACE — Speech Assessment Results</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-lime': '#C8EA2B',
+        'on-acid-lime': '#181E00',
+        'warm-amber': '#EAB308',
+        'forest-green': '#1B3B2B',
+        'on-forest-green': '#FFFFFF',
+        'paper-cream': '#F4EFE4',
+        'on-paper-cream': '#1D1C15',
+        'success': '#2D5A3F',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#032517',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B2B',
+        'light-on-primary-container': '#83A590',
+        'light-secondary': '#506354',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D0E5D2',
+        'light-on-secondary-container': '#546758',
+        'light-tertiary': '#1C2300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#2F3900',
+        'light-on-tertiary-container': '#8EA800',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF9EE',
+        'light-on-background': '#1D1C15',
+        'light-surface': '#FEF9EE',
+        'light-surface-dim': '#DEDACF',
+        'light-surface-bright': '#FEF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F3E8',
+        'light-surface-container': '#F2EDE2',
+        'light-surface-container-high': '#EDE8DD',
+        'light-surface-container-highest': '#E7E2D7',
+        'light-on-surface': '#1D1C15',
+        'light-surface-variant': '#DEE4DD',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#323029',
+        'light-inverse-on-surface': '#F5F0E5',
+        'light-inverse-primary': '#ABCFB8',
+        'dark-primary': '#ABCFB8',
+        'dark-on-primary': '#163627',
+        'dark-primary-container': '#1B3B2B',
+        'dark-on-primary-container': '#83A590',
+        'dark-secondary': '#B7CCB9',
+        'dark-on-secondary': '#233427',
+        'dark-secondary-container': '#3B4D3F',
+        'dark-on-secondary-container': '#A9BEAB',
+        'dark-tertiary': '#B3D404',
+        'dark-on-tertiary': '#2B3400',
+        'dark-tertiary-container': '#2F3900',
+        'dark-on-tertiary-container': '#8EA800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15130D',
+        'dark-on-background': '#E7E2D7',
+        'dark-surface': '#15130D',
+        'dark-surface-dim': '#15130D',
+        'dark-surface-bright': '#3B3932',
+        'dark-surface-container-lowest': '#0F0E08',
+        'dark-surface-container-low': '#1D1C15',
+        'dark-surface-container': '#212019',
+        'dark-surface-container-high': '#2C2A23',
+        'dark-surface-container-highest': '#36352D',
+        'dark-on-surface': '#E7E2D7',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#E7E2D7',
+        'dark-inverse-on-surface': '#323029',
+        'dark-inverse-primary': '#456553',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section-sm': '64px',
+        'section-md': '96px',
+        'section-lg': '128px',
+        'page-margin': '48px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"DM Sans"', 'sans-serif'],
+        'headline': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '76px', letterSpacing: '-1.8px', fontWeight: '300' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.4px', fontWeight: '300' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '300' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0.9px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'globe-focus': '650ms',
+        'section-reveal': '500ms',
+        'menu-overlay': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'globe-focus': '0ms',
+        'section-reveal': '0ms',
+        'menu-overlay': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'globe-focus': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'section-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'menu-overlay': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Inversa-inspired full-screen curtain reveal & reverse retraction */
+    #nav-overlay {
+      clip-path: inset(0 0 100% 0);
+      pointer-events: none;
+      transition: clip-path 720ms cubic-bezier(0.77, 0, 0.175, 1) 100ms;
+      will-change: clip-path;
+    }
+    #nav-overlay.is-open {
+      clip-path: inset(0 0 0% 0);
+      pointer-events: auto;
+      transition: clip-path 780ms cubic-bezier(0.77, 0, 0.175, 1) 0ms;
+    }
+    #nav-overlay .menu-header-bar {
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 280ms ease 0ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+    }
+    #nav-overlay.is-open .menu-header-bar {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 420ms ease 140ms, transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+    }
+    #nav-overlay .menu-stagger {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 260ms ease 0ms, transform 320ms cubic-bezier(0.4, 0, 1, 1) 0ms;
+      will-change: opacity, transform;
+    }
+    #nav-overlay.is-open .menu-stagger {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #nav-overlay.is-open .menu-stagger-1 { transition-delay: 200ms; }
+    #nav-overlay.is-open .menu-stagger-2 { transition-delay: 250ms; }
+    #nav-overlay.is-open .menu-stagger-3 { transition-delay: 300ms; }
+    #nav-overlay.is-open .menu-stagger-4 { transition-delay: 350ms; }
+    #nav-overlay.is-open .menu-stagger-5 { transition-delay: 400ms; }
+    #nav-overlay.is-open .menu-stagger-6 { transition-delay: 450ms; }
+
+    /* Hover-only contrast & indicator dot */
+    .menu-nav-link {
+      transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-nav-list:has(.menu-nav-link:hover) .menu-nav-link:not(:hover),
+    .menu-nav-list:has(.menu-nav-link:focus-visible) .menu-nav-link:not(:focus-visible) {
+      opacity: 0.42;
+    }
+    .menu-nav-link:hover,
+    .menu-nav-link:focus-visible {
+      opacity: 1;
+      transform: translateX(8px);
+      outline: none;
+    }
+    .menu-nav-link:hover .nav-link-index,
+    .menu-nav-link:hover .nav-link-label,
+    .menu-nav-link:focus-visible .nav-link-index,
+    .menu-nav-link:focus-visible .nav-link-label {
+      color: #C8EA2B;
+    }
+    .menu-nav-link .nav-active-dot {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 240ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-nav-link:hover .nav-active-dot,
+    .menu-nav-link:focus-visible .nav-active-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Choreographed restrained reveal sequence */
+    @keyframes fade-up-enter {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-stage-1 {
+      animation: fade-up-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+    }
+    .reveal-stage-2 {
+      animation: fade-up-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
+    }
+    .reveal-stage-3 {
+      animation: fade-up-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both;
+    }
+    .reveal-stage-4 {
+      animation: fade-up-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) 720ms both;
+    }
+    .reveal-stage-5 {
+      animation: fade-up-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) 880ms both;
+    }
+
+    /* Interactive passage word tokens */
+    .passage-word {
+      display: inline;
+      border-radius: 4px;
+      padding: 1px 4px;
+      margin: 0 -1px;
+      transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+      cursor: pointer;
+    }
+    .passage-word:focus-visible {
+      outline: 2px solid #1B3B2B;
+      outline-offset: 2px;
+    }
+    .passage-word.is-active {
+      box-shadow: inset 0 0 0 1.5px #1B3B2B;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-acid-lime selection:text-on-acid-lime">
+
+  <!-- Full-Screen Editorial Navigation Overlay (Inversa-inspired) -->
+  <div id="nav-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Site navigation" class="fixed inset-0 z-50 bg-forest-green text-on-forest-green flex flex-col justify-between px-page-margin-mobile md:px-page-margin py-gutter-lg">
+    <div class="menu-header-bar relative z-10 flex items-center justify-between border-b border-light-on-primary-container/30 pb-gutter-lg">
+      <a href="../landing-page/VoxTraceLanding.html" class="font-mono text-mono-md uppercase tracking-widest text-on-forest-green">
+        <span data-design-text-token="mono-md">VOXTRACE</span>
+      </a>
+      <button id="close-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-on-primary-container/40 text-on-forest-green transition-colors duration-state-change ease-state-change hover:bg-acid-lime hover:text-on-acid-lime hover:border-acid-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-lime">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <nav class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl py-gutter-lg items-end">
+      <ul class="menu-nav-list lg:col-span-7 flex flex-col gap-gutter-xs md:gap-gutter-sm">
+        <li class="menu-stagger menu-stagger-1">
+          <a href="../landing-page/VoxTraceLanding.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">01</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Overview</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-2">
+          <a href="../practice-setup/VoxTracePracticeSetup.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">02</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Practice</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-3">
+          <a href="../reading-assessment/VoxTraceReadingAssessment.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">03</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">AI Coach</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-4">
+          <a href="../reading-assessment/VoxTraceReadingAssessment.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">04</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Progress</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-5">
+          <a href="../onboarding-01/VoxTraceOnboarding01.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">05</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Learning Preferences</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-6">
+          <a href="../login/VoxTraceLogin.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">06</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Settings</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="menu-stagger menu-stagger-5 lg:col-span-5 flex flex-col gap-gutter-lg border-t lg:border-t-0 lg:border-l border-light-on-primary-container/30 pt-gutter-lg lg:pt-0 lg:pl-gutter-2xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">Assessment Preview</span>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-acid-lime">English · Intermediate</p>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container max-w-prose">
+          Review word-level pronunciation clarity, editorial AI insights, and your next targeted speaking focus.
+        </p>
+      </div>
+    </nav>
+
+    <div class="menu-stagger menu-stagger-6 flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-on-primary-container/30 pt-gutter-lg">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">12 Languages · Acoustic Assessment · Persistent Memory</span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">VOXTRACE STUDIO</span>
+    </div>
+  </div>
+
+  <!-- Minimalist Editorial Results Shell -->
+  <div class="min-h-[1024px] flex flex-col justify-between bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- TOP: Compact VoxTrace wordmark, preview status, and menu trigger -->
+    <header class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-sm md:py-gutter-md flex items-center justify-between gap-gutter-md border-b border-light-outline-variant/60">
+      <a href="../landing-page/VoxTraceLanding.html" class="font-mono text-mono-md uppercase tracking-widest text-light-on-surface flex items-center gap-gutter-sm transition-opacity duration-state-change hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-forest-green" aria-hidden="true"></span>
+        <span data-design-text-token="mono-md">VOXTRACE</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-md md:gap-gutter-lg">
+        <span data-design-text-token="mono-sm" class="hidden sm:inline font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant tabular-nums">
+          SAMPLE PREVIEW · ENGLISH · INTERMEDIATE
+        </span>
+        <button id="open-menu-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" aria-expanded="false" aria-controls="nav-overlay" class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-transparent px-gutter-md py-gutter-xs font-mono text-mono-sm uppercase text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+          <span data-design-text-token="mono-sm">MENU</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 w-full max-w-[1040px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-2xl md:py-section-sm flex flex-col gap-gutter-2xl md:gap-section-sm">
+
+      <!-- 1 & 2. MAIN RESULT (PRONUNCIATION RING) + SUPPORTING SCORES -->
+      <section aria-labelledby="results-heading" class="reveal-stage-1 flex flex-col items-center text-center gap-gutter-xl pb-gutter-2xl border-b border-light-outline-variant">
+
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant inline-flex items-center gap-gutter-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-acid-lime border border-forest-green" aria-hidden="true"></span>
+            <span>SPEECH ASSESSMENT · SAMPLE REPORT</span>
+          </span>
+          <h1 id="results-heading" data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+            Morning Rhythm at the Central Station
+          </h1>
+        </div>
+
+        <!-- Central Circular Progress Ring (Motion SVG path + AnimateNumber sync) -->
+        <div class="relative flex items-center justify-center w-60 h-60 md:w-64 md:h-64" role="img" aria-label="Pronunciation score 91 percent">
+          <svg viewBox="0 0 220 220" class="w-full h-full -rotate-90" aria-hidden="true">
+            <circle cx="110" cy="110" r="94" fill="none" class="stroke-light-surface-variant" stroke-width="11"></circle>
+            <circle id="pronunciation-ring" cx="110" cy="110" r="94" fill="none" class="stroke-forest-green" stroke-width="11" stroke-linecap="round" stroke-dasharray="590.619" stroke-dashoffset="590.619" style="transform-box: fill-box; transform-origin: center;"></circle>
+          </svg>
+
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-gutter-xs">
+            <div class="flex items-center justify-center">
+              <span id="pronunciation-number" data-design-text-token="display-xl" class="font-display text-display-xl-mobile md:text-display-xl text-forest-green tabular-nums">0</span>
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface-variant tabular-nums">%</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant">
+              PRONUNCIATION
+            </span>
+          </div>
+        </div>
+
+        <!-- Supporting Metrics: Accuracy & Completeness (subtle reveal after main score) -->
+        <div class="reveal-stage-2 w-full max-w-lg grid grid-cols-2 gap-gutter-xl pt-gutter-sm">
+          <div class="flex flex-col items-center gap-gutter-sm">
+            <div class="flex items-baseline gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">ACCURACY</span>
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">93%</span>
+            </div>
+            <div class="w-32 h-1 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+              <div class="h-full w-[93%] rounded-full bg-forest-green"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-sm">
+            <div class="flex items-baseline gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">COMPLETENESS</span>
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface tabular-nums">96%</span>
+            </div>
+            <div class="w-32 h-1 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+              <div class="h-full w-[96%] rounded-full bg-forest-green"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 3. WORD-LEVEL ANALYSIS -->
+      <section aria-labelledby="word-story-heading" class="reveal-stage-3 flex flex-col gap-gutter-lg pb-gutter-2xl border-b border-light-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <h2 id="word-story-heading" data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+            Every word tells a story.
+          </h2>
+
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm uppercase text-light-on-surface-variant">
+              <span class="w-2.5 h-2.5 rounded-sm bg-light-secondary-container border border-forest-green/40" aria-hidden="true"></span>
+              <span data-design-text-token="mono-sm">ACCURATE</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm uppercase text-light-on-surface-variant">
+              <span class="w-2.5 h-2.5 rounded-sm bg-acid-lime/60 border border-forest-green" aria-hidden="true"></span>
+              <span data-design-text-token="mono-sm">NEEDS IMPROVEMENT</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm uppercase text-light-on-surface-variant">
+              <span class="w-2.5 h-2.5 rounded-sm bg-transparent border border-light-outline-variant" aria-hidden="true"></span>
+              <span data-design-text-token="mono-sm">NEUTRAL</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Readable passage with inline interactive word tokens -->
+        <p id="annotated-passage" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface leading-relaxed text-pretty">
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="The" data-status="correct" data-ipa="/ðə/" data-note="Clean voiced dental fricative with natural unstressed vowel.">The</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="morning" data-status="correct" data-ipa="/ˈmɔːr.nɪŋ/" data-note="Balanced vowel length and crisp final nasal consonant.">morning</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="light" data-status="correct" data-ipa="/laɪt/" data-note="Clear diphthong transition and clean final stop.">light</button>
+          <button type="button" class="passage-word text-light-on-surface hover:bg-light-surface-container" data-word="moved" data-status="neutral" data-ipa="/muːvd/" data-note="Standard conversational delivery; unclassified in highlight pass.">moved</button>
+          <button type="button" class="passage-word is-active text-light-on-surface bg-acid-lime/45 border-b border-forest-green hover:bg-acid-lime/70" data-word="steadily" data-status="improve" data-ipa="/ˈstɛd.ə.li/" data-note="Middle unstressed syllable was slightly clipped. Soften the transition into &#39;-ily&#39;.">steadily</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="across" data-status="correct" data-ipa="/əˈkrɒs/" data-note="Well-placed stress on the second syllable.">across</button>
+          <button type="button" class="passage-word text-light-on-surface hover:bg-light-surface-container" data-word="the" data-status="neutral" data-ipa="/ðə/" data-note="Natural linking into the following noun.">the</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="valley," data-status="correct" data-ipa="/ˈvæl.i/" data-note="Clear initial /v/ articulation and natural comma pause.">valley,</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="warming" data-status="correct" data-ipa="/ˈwɔːr.mɪŋ/" data-note="Steady resonance and smooth pacing.">warming</button>
+          <button type="button" class="passage-word text-light-on-surface hover:bg-light-surface-container" data-word="the" data-status="neutral" data-ipa="/ðə/" data-note="Unstressed article delivered smoothly.">the</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="stone" data-status="correct" data-ipa="/stoʊn/" data-note="Crisp /st/ onset without an extra vowel.">stone</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="walls" data-status="correct" data-ipa="/wɔːlz/" data-note="Full voiced /z/ ending preserved.">walls</button>
+          <button type="button" class="passage-word text-light-on-surface hover:bg-light-surface-container" data-word="before" data-status="neutral" data-ipa="/bɪˈfɔːr/" data-note="Even rhythm linking into the clause.">before</button>
+          <button type="button" class="passage-word text-light-on-surface hover:bg-light-surface-container" data-word="the" data-status="neutral" data-ipa="/ðə/" data-note="Neutral unstressed article.">the</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="first" data-status="correct" data-ipa="/fɜːrst/" data-note="Accurate /ɜːr/ vowel color and cluster.">first</button>
+          <button type="button" class="passage-word text-light-on-surface bg-acid-lime/45 border-b border-forest-green hover:bg-acid-lime/70" data-word="travelers" data-status="improve" data-ipa="/ˈtræv.əl.ərz/" data-note="Cluster /tr/ was slightly heavy; keep the tongue light before the vowel.">travelers</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="arrived" data-status="correct" data-ipa="/əˈraɪvd/" data-note="Clean voiced past-tense ending.">arrived</button>
+          <button type="button" class="passage-word text-light-on-surface hover:bg-light-surface-container" data-word="at" data-status="neutral" data-ipa="/æt/" data-note="Natural weak form in connected speech.">at</button>
+          <button type="button" class="passage-word text-light-on-surface hover:bg-light-surface-container" data-word="the" data-status="neutral" data-ipa="/ðə/" data-note="Neutral unstressed article.">the</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="station." data-status="correct" data-ipa="/ˈsteɪ.ʃən/" data-note="Clear /ʃ/ fricative and clean sentence fall.">station.</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="Every" data-status="correct" data-ipa="/ˈɛv.ri/" data-note="Natural two-syllable reduction.">Every</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="conversation" data-status="correct" data-ipa="/ˌkɒn.vərˈseɪ.ʃən/" data-note="Primary stress landed accurately on &#39;-sa-&#39;.">conversation</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="carries" data-status="correct" data-ipa="/ˈkær.iz/" data-note="Clear vowel and voiced ending.">carries</button>
+          <button type="button" class="passage-word text-light-on-surface bg-acid-lime/45 border-b border-forest-green hover:bg-acid-lime/70" data-word="subtle" data-status="improve" data-ipa="/ˈsʌt.əl/" data-note="Remember the silent &#39;b&#39;—release cleanly from /ʌ/ into /təl/.">subtle</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="rhythm," data-status="correct" data-ipa="/ˈrɪð.əm/" data-note="Smooth voiced /ð/ between vowels.">rhythm,</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="clear" data-status="correct" data-ipa="/klɪər/" data-note="Crisp /kl/ onset and steady vowel glide.">clear</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="pauses," data-status="correct" data-ipa="/ˈpɔː.zɪz/" data-note="Distinct voiced /z/ syllable ending.">pauses,</button>
+          <button type="button" class="passage-word text-light-on-surface hover:bg-light-surface-container" data-word="and" data-status="neutral" data-ipa="/ənd/" data-note="Natural reduced conjunction.">and</button>
+          <button type="button" class="passage-word text-light-on-surface bg-acid-lime/45 border-b border-forest-green hover:bg-acid-lime/70" data-word="deliberate" data-status="improve" data-ipa="/dɪˈlɪb.ər.ət/" data-note="Final syllable &#39;-ate&#39; should be reduced to a light schwa /ət/.">deliberate</button>
+          <button type="button" class="passage-word text-forest-green bg-light-secondary-container/45 hover:bg-light-secondary-container/70" data-word="emphasis." data-status="correct" data-ipa="/ˈɛm.fə.sɪs/" data-note="Strong initial stress and clean final /s/.">emphasis.</button>
+        </p>
+
+        <!-- Compact Word Detail Bar (updates on hover or click/focus) -->
+        <div id="word-detail-bar" aria-live="polite" class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-md">
+          <div class="flex flex-wrap items-baseline gap-gutter-md">
+            <span id="detail-word" data-design-text-token="title-lg" class="font-title text-title-lg text-forest-green">steadily</span>
+            <span id="detail-ipa" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">/ˈstɛd.ə.li/</span>
+            <span id="detail-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-gutter-sm py-gutter-xs rounded-full bg-acid-lime text-on-acid-lime">NEEDS IMPROVEMENT</span>
+          </div>
+          <p id="detail-note" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">
+            Middle unstressed syllable was slightly clipped. Soften the transition into &#39;-ily&#39;.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. AI-GENERATED FEEDBACK -->
+      <section aria-labelledby="insights-heading" class="reveal-stage-4 flex flex-col gap-gutter-xl pb-gutter-2xl border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-md">
+          <h2 id="insights-heading" data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+            Your speaking insights.
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface max-w-prose text-pretty">
+            Your delivery was calm, measured, and easy to follow across the full passage. Phrase-level stress and sentence endings sounded natural, with only brief tension appearing inside multi-syllable words.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-2xl pt-gutter-sm">
+          <!-- What you did well -->
+          <div class="flex flex-col gap-gutter-md border-t border-light-outline-variant pt-gutter-lg">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-forest-green inline-flex items-center gap-gutter-xs">
+              <span class="w-2 h-2 rounded-full bg-forest-green" aria-hidden="true"></span>
+              <span>WHAT YOU DID WELL</span>
+            </span>
+            <ul class="flex flex-col gap-gutter-md">
+              <li class="flex items-start gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-forest-green pt-1 tabular-nums" aria-hidden="true">01</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  Consistent vowel clarity on stressed syllables such as <span class="text-forest-green font-medium">morning</span>, <span class="text-forest-green font-medium">stone</span>, and <span class="text-forest-green font-medium">conversation</span>.
+                </p>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-forest-green pt-1 tabular-nums" aria-hidden="true">02</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  Clean voiced endings on <span class="text-forest-green font-medium">walls</span>, <span class="text-forest-green font-medium">arrived</span>, and <span class="text-forest-green font-medium">pauses</span> without dropping final consonants.
+                </p>
+              </li>
+            </ul>
+          </div>
+
+          <!-- What could be improved -->
+          <div class="flex flex-col gap-gutter-md border-t border-light-outline-variant pt-gutter-lg">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant inline-flex items-center gap-gutter-xs">
+              <span class="w-2 h-2 rounded-full bg-acid-lime border border-forest-green" aria-hidden="true"></span>
+              <span>WHAT COULD BE IMPROVED</span>
+            </span>
+            <ul class="flex flex-col gap-gutter-md">
+              <li class="flex items-start gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant pt-1 tabular-nums" aria-hidden="true">01</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  Relax unstressed middle and final vowels in longer words like <span class="text-forest-green font-medium">steadily</span> and <span class="text-forest-green font-medium">deliberate</span>.
+                </p>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant pt-1 tabular-nums" aria-hidden="true">02</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                  Keep silent letters unpronounced in words like <span class="text-forest-green font-medium">subtle</span> and lighten the <span class="font-mono text-mono-sm">/tr/</span> onset in <span class="font-medium">travelers</span>.
+                </p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. NEXT PRACTICE RECOMMENDATION -->
+      <section aria-labelledby="next-focus-heading" class="reveal-stage-5 flex flex-col gap-gutter-md pb-gutter-2xl border-b border-light-outline-variant">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+          RECOMMENDATION
+        </span>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-start">
+          <h2 id="next-focus-heading" data-design-text-token="headline-lg" class="md:col-span-5 font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+            Your next focus.
+          </h2>
+          <div class="md:col-span-7 flex flex-col gap-gutter-sm">
+            <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface text-pretty">
+              Unstressed schwa transitions in multi-syllable words
+            </p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+              Read three- and four-syllable adverbs and adjectives aloud at a slightly slower tempo, keeping your tongue relaxed on unstressed syllables (<span class="text-light-on-surface">stead-ə-li</span>, <span class="text-light-on-surface">də-lib-ər-ət</span>) before returning to natural speed.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ACTIONS -->
+      <section aria-label="Next actions" class="reveal-stage-5 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+        <a href="../reading-assessment/VoxTraceReadingAssessment.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-forest-green text-on-forest-green px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
+          <span data-design-text-token="label-lg">Practice Again</span>
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+        </a>
+
+        <div class="flex flex-wrap items-center gap-gutter-xl">
+          <a href="../practice-setup/VoxTracePracticeSetup.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-on-surface hover:text-forest-green border-b border-light-outline-variant hover:border-forest-green pb-0.5 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+            <span data-design-text-token="label-lg">Generate New Passage</span>
+          </a>
+
+          <a href="../reading-assessment/VoxTraceReadingAssessment.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-on-surface-variant hover:text-forest-green border-b border-transparent hover:border-forest-green pb-0.5 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+            <span data-design-text-token="label-lg">View Progress</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM: Compact Editorial Footer -->
+    <footer class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant/60">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+        VOXTRACE · SPEECH ASSESSMENT RESULTS
+      </span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+        © 2026 VOXTRACE
+      </span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // --- 1. Inversa-Inspired Full-Screen Menu Overlay ---
+      const navOverlay = document.getElementById('nav-overlay');
+      const openMenuBtn = document.getElementById('open-menu-btn');
+      const closeMenuBtn = document.getElementById('close-menu-btn');
+      const overlayLinks = navOverlay ? Array.from(navOverlay.querySelectorAll('.menu-nav-link')) : [];
+      let isMenuOpen = false;
+      let restoreFocusOnClose = true;
+
+      function finalizeMenuClose() {
+        if (!navOverlay || isMenuOpen) return;
+        navOverlay.hidden = true;
+        document.body.style.overflow = '';
+        if (restoreFocusOnClose && openMenuBtn) openMenuBtn.focus();
+      }
+
+      function setMenuOpen(open, { restoreFocus = true } = {}) {
+        if (!navOverlay) return;
+        isMenuOpen = open;
+        restoreFocusOnClose = restoreFocus;
+        if (openMenuBtn) openMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        if (open) {
+          navOverlay.hidden = false;
+          navOverlay.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+          void navOverlay.offsetHeight;
+          requestAnimationFrame(() => {
+            navOverlay.classList.add('is-open');
+          });
+          if (closeMenuBtn) closeMenuBtn.focus();
+        } else {
+          navOverlay.setAttribute('aria-hidden', 'true');
+          navOverlay.classList.remove('is-open');
+          if (reducedMotionQuery.matches) {
+            finalizeMenuClose();
+          } else {
+            setTimeout(() => {
+              if (!isMenuOpen && !navOverlay.hidden) finalizeMenuClose();
+            }, 900);
+          }
+        }
+      }
+
+      if (navOverlay) {
+        navOverlay.addEventListener('transitionend', (e) => {
+          if (e.target === navOverlay && e.propertyName === 'clip-path' && !isMenuOpen) {
+            finalizeMenuClose();
+          }
+        });
+      }
+      if (openMenuBtn) openMenuBtn.addEventListener('click', () => setMenuOpen(true));
+      if (closeMenuBtn) closeMenuBtn.addEventListener('click', () => setMenuOpen(false));
+      overlayLinks.forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false, { restoreFocus: false }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isMenuOpen) setMenuOpen(false);
+      });
+
+      // --- 2. Synchronized Circular Ring + Automatic Count-Up Animation ---
+      const TARGET_SCORE = 91;
+      const DURATION_MS = 1750;
+      const RADIUS = 94;
+      const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+      const ringEl = document.getElementById('pronunciation-ring');
+      const numberEl = document.getElementById('pronunciation-number');
+
+      if (ringEl && numberEl) {
+        ringEl.setAttribute('stroke-dasharray', CIRCUMFERENCE.toFixed(3));
+
+        if (reducedMotionQuery.matches) {
+          const finalOffset = CIRCUMFERENCE * (1 - TARGET_SCORE / 100);
+          ringEl.setAttribute('stroke-dashoffset', finalOffset.toFixed(3));
+          numberEl.textContent = String(TARGET_SCORE);
+        } else {
+          ringEl.setAttribute('stroke-dashoffset', CIRCUMFERENCE.toFixed(3));
+          numberEl.textContent = '0';
+
+          let startTime = null;
+          function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+          }
+
+          function step(timestamp) {
+            if (startTime === null) startTime = timestamp;
+            const elapsed = timestamp - startTime;
+            const rawProgress = Math.min(elapsed / DURATION_MS, 1);
+            const eased = easeOutCubic(rawProgress);
+
+            const currentScore = eased * TARGET_SCORE;
+            const offset = CIRCUMFERENCE * (1 - currentScore / 100);
+
+            ringEl.setAttribute('stroke-dashoffset', offset.toFixed(3));
+            numberEl.textContent = String(Math.round(currentScore));
+
+            if (rawProgress < 1) {
+              requestAnimationFrame(step);
+            } else {
+              numberEl.textContent = String(TARGET_SCORE);
+            }
+          }
+
+          requestAnimationFrame(step);
+        }
+      }
+
+      // --- 3. Word-Level Analysis Interactive Detail ---
+      const wordButtons = Array.from(document.querySelectorAll('#annotated-passage .passage-word'));
+      const detailWordEl = document.getElementById('detail-word');
+      const detailIpaEl = document.getElementById('detail-ipa');
+      const detailBadgeEl = document.getElementById('detail-badge');
+      const detailNoteEl = document.getElementById('detail-note');
+
+      function showWordDetail(btn) {
+        if (!btn) return;
+        wordButtons.forEach((w) => w.classList.remove('is-active'));
+        btn.classList.add('is-active');
+
+        const word = btn.getAttribute('data-word') || btn.textContent;
+        const status = btn.getAttribute('data-status') || 'neutral';
+        const ipa = btn.getAttribute('data-ipa') || '';
+        const note = btn.getAttribute('data-note') || '';
+
+        if (detailWordEl) detailWordEl.textContent = word.replace(/[.,]/g, '');
+        if (detailIpaEl) detailIpaEl.textContent = ipa;
+        if (detailNoteEl) detailNoteEl.textContent = note;
+
+        if (detailBadgeEl) {
+          detailBadgeEl.classList.remove(
+            'bg-acid-lime', 'text-on-acid-lime',
+            'bg-light-secondary-container', 'text-forest-green',
+            'bg-light-surface-container', 'text-light-on-surface-variant'
+          );
+          if (status === 'improve') {
+            detailBadgeEl.textContent = 'NEEDS IMPROVEMENT';
+            detailBadgeEl.classList.add('bg-acid-lime', 'text-on-acid-lime');
+          } else if (status === 'correct') {
+            detailBadgeEl.textContent = 'ACCURATE';
+            detailBadgeEl.classList.add('bg-light-secondary-container', 'text-forest-green');
+          } else {
+            detailBadgeEl.textContent = 'NEUTRAL';
+            detailBadgeEl.classList.add('bg-light-surface-container', 'text-light-on-surface-variant');
+          }
+        }
+      }
+
+      wordButtons.forEach((btn) => {
+        btn.addEventListener('click', () => showWordDetail(btn));
+        btn.addEventListener('mouseenter', () => showWordDetail(btn));
+        btn.addEventListener('focus', () => showWordDetail(btn));
+      });
+    })();
+  </script>
+
+
+</body></html>
