@@ -85,3 +85,24 @@ export function savePracticePreferences(prefs: PracticePreferences): void {
 export function formatDifficultyLabel(difficulty: DifficultyLevel): string {
   return difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
 }
+
+export interface StoredOnboardingAnswers {
+  explanationLanguage?: string[];
+  proficiencyLevel?: string[];
+  learningMotivation?: string[];
+  skillsToImprove?: string[];
+  interestingTopics?: string[];
+  learningStyle?: string[];
+  studyFrequency?: string[];
+}
+
+export function loadOnboardingPreferences(): StoredOnboardingAnswers | null {
+  try {
+    const raw = localStorage.getItem(ONBOARDING_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { answers?: StoredOnboardingAnswers };
+    return parsed?.answers || null;
+  } catch {
+    return null;
+  }
+}

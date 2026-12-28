@@ -4,6 +4,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { LandingPage } from './pages/LandingPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PracticeSetupPage } from './pages/PracticeSetupPage';
+import { AiCoachPage } from './pages/AiCoachPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { ReadingAssessmentPage } from './pages/ReadingAssessmentPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -22,6 +23,7 @@ export default function App() {
       <Route path="/assess" element={<ReadingAssessmentPage />} />
       <Route path="/results" element={<SpeechAssessmentResultsPage />} />
       <Route path="/progress" element={<ProgressPage />} />
+      <Route path="/ai-coach" element={<AiCoachPage />} />
       <Route path="/legacy-assess" element={<LegacyAssessmentTestPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

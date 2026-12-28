@@ -249,6 +249,20 @@ export function SpeechAssessmentResultsPage() {
     navigate('/practice', { state: { fresh: true } });
   };
 
+  const handleTalkToAiCoach = () => {
+    if (result) {
+      try {
+        sessionStorage.setItem(RESULT_STORAGE_KEY, JSON.stringify(result));
+      } catch {
+        // ignore storage errors
+      }
+      saveResultForProgress(result);
+    }
+    navigate('/ai-coach', {
+      state: result ? { assessmentResult: result, fromResults: true } : { fromResults: true },
+    });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col justify-between bg-light-surface text-light-on-surface font-body antialiased selection:bg-acid-lime selection:text-on-acid-lime">
@@ -639,6 +653,46 @@ export function SpeechAssessmentResultsPage() {
                   )}
                 </ul>
               </div>
+            </div>
+          </motion.section>
+
+          {/* 4B. AI COACH INVITATION */}
+          <motion.section
+            aria-labelledby="ai-coach-invite-heading"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.63, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-lg md:p-gutter-xl flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg"
+          >
+            <div className="flex flex-col gap-gutter-sm max-w-prose">
+              <span className="font-mono text-mono-sm uppercase text-forest-green inline-flex items-center gap-gutter-xs">
+                <span
+                  className="w-2 h-2 rounded-full bg-acid-lime border border-forest-green"
+                  aria-hidden="true"
+                />
+                <span>AI COACH</span>
+              </span>
+              <h2
+                id="ai-coach-invite-heading"
+                className="font-display text-headline-md md:text-headline-lg text-forest-green text-balance"
+              >
+                Want to go a little deeper?
+              </h2>
+              <p className="font-body text-body-md text-light-on-surface-variant text-pretty leading-relaxed">
+                Your assessment is just the beginning. Continue the conversation with your AI Coach
+                to explore your speaking feedback, understand your patterns, and personalize your
+                future practice.
+              </p>
+            </div>
+
+            <div className="shrink-0 md:self-center">
+              <button
+                type="button"
+                onClick={handleTalkToAiCoach}
+                className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-forest-green text-on-forest-green px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-low"
+              >
+                <span>Talk to AI Coach →</span>
+              </button>
             </div>
           </motion.section>
 

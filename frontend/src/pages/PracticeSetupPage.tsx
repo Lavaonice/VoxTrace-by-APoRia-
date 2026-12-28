@@ -273,8 +273,8 @@ export function PracticeSetupPage() {
           contextDescription="Configure a tailored reading exercise, preview the generated text, and launch directly into acoustic assessment."
           primaryCtaLabel="Reading Assessment"
           primaryCtaTo="/assess"
-          secondaryCtaLabel="Learning Preferences"
-          secondaryCtaTo="/onboarding"
+          secondaryCtaLabel="AI Coach"
+          secondaryCtaTo="/ai-coach"
         />
 
         <PageHeader

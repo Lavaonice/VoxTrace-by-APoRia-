@@ -277,9 +277,32 @@ export const voxtraceApi = {
       userId
     );
   },
-  deleteMemoryItem(userId: string, locale: string, itemId: string) {
+  patchMemoryItem(
+    userId: string,
+    locale: string,
+    itemId: string,
+    body: {
+      expected_revision: number;
+      value?: unknown;
+      status?: string;
+      reason?: string;
+    }
+  ) {
+    return apiFetch<{
+      item_id: string;
+      kind: 'fact' | 'hypothesis';
+      previous_revision: number;
+      committed_revision: number;
+    }>(`/me/memory/${encodeURIComponent(locale)}/items/${encodeURIComponent(itemId)}`, userId, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    });
+  },
+  deleteMemoryItem(userId: string, locale: string, itemId: string, expectedRevision?: number) {
+    const query =
+      typeof expectedRevision === 'number' ? `?expected_revision=${expectedRevision}` : '';
     return apiFetch<{ deleted: boolean; committed_revision: number }>(
-      `/me/memory/${encodeURIComponent(locale)}/items/${encodeURIComponent(itemId)}`,
+      `/me/memory/${encodeURIComponent(locale)}/items/${encodeURIComponent(itemId)}${query}`,
       userId,
       { method: 'DELETE' }
     );
