@@ -128,6 +128,7 @@ def generate_feedback(
             system_prompt=FL_SYSTEM_PROMPT,
             user_payload=payload,
             max_tokens=900,
+            disable_reasoning=True,
         )
         actual_model = resp.model_id
         used_provider = resp.provider
