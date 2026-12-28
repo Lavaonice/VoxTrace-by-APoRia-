@@ -4,87 +4,51 @@ import { AnswerList } from './AnswerList';
 import { NavigationControls } from './NavigationControls';
 import { ProgressIndicator } from './ProgressIndicator';
 
-export const swingVariants: Variants = {
+export const sectionStackVariants: Variants = {
   initial: (direction: number) =>
     direction >= 0
       ? {
-          opacity: 0,
-          x: 0,
-          y: 40,
-          z: -140,
-          scale: 0.93,
-          rotateX: 0,
-          rotateY: 0,
-          rotateZ: 0,
+          y: '100vh',
+          opacity: 1,
+          zIndex: 20,
+          pointerEvents: 'none',
         }
       : {
-          opacity: 0,
-          x: '12%',
-          y: '14%',
-          z: -320,
-          scale: 0.86,
-          rotateX: 22,
-          rotateY: -40,
-          rotateZ: -20,
+          y: 0,
+          opacity: 1,
+          zIndex: 10,
+          pointerEvents: 'none',
         },
   animate: {
-    opacity: 1,
-    x: 0,
     y: 0,
-    z: 0,
-    scale: 1,
-    rotateX: 0,
-    rotateY: 0,
-    rotateZ: 0,
+    opacity: 1,
+    zIndex: 20,
+    pointerEvents: 'auto',
     transition: {
-      delay: 0.9,
-      duration: 1.6,
+      duration: 0.9,
       ease: [0.22, 1, 0.36, 1],
-      opacity: {
-        delay: 0.95,
-        duration: 1.55,
-        ease: [0.33, 1, 0.68, 1],
-      },
     },
   },
   exit: (direction: number) =>
     direction >= 0
       ? {
-          opacity: 0,
-          x: '12%',
-          y: '14%',
-          z: -320,
-          scale: 0.86,
-          rotateX: 22,
-          rotateY: -40,
-          rotateZ: -20,
+          y: 0,
+          opacity: 1,
+          zIndex: 10,
+          pointerEvents: 'none',
           transition: {
-            duration: 1.5,
-            ease: [0.42, 0, 0.2, 1],
-            opacity: {
-              duration: 1.35,
-              delay: 0.15,
-              ease: [0.4, 0, 0.2, 1],
-            },
+            duration: 0.9,
+            ease: [0.22, 1, 0.36, 1],
           },
         }
       : {
-          opacity: 0,
-          x: 0,
-          y: 40,
-          z: -140,
-          scale: 0.93,
-          rotateX: 0,
-          rotateY: 0,
-          rotateZ: 0,
+          y: '100vh',
+          opacity: 1,
+          zIndex: 30,
+          pointerEvents: 'none',
           transition: {
-            duration: 1.5,
-            ease: [0.42, 0, 0.2, 1],
-            opacity: {
-              duration: 1.35,
-              delay: 0.15,
-              ease: [0.4, 0, 0.2, 1],
-            },
+            duration: 0.9,
+            ease: [0.22, 1, 0.36, 1],
           },
         },
 };
@@ -121,13 +85,12 @@ export function QuestionPanel({
     <motion.section
       key={question.id}
       custom={direction}
-      variants={swingVariants}
+      variants={sectionStackVariants}
       initial="initial"
       animate="animate"
       exit="exit"
-      style={{ transformOrigin: '92% 96%', transformStyle: 'preserve-3d' }}
       aria-label={`Onboarding step ${question.stepNumber} of ${String(totalSteps).padStart(2, '0')}`}
-      className="onboarding-stage w-full grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest rounded-sm overflow-hidden"
+      className="onboarding-stage relative w-full grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest rounded-sm overflow-hidden shadow-sm"
     >
       <AnswerList
         eyebrow={question.eyebrow}

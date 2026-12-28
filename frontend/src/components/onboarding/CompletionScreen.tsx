@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { ONBOARDING_QUESTIONS } from '../../data/onboardingQuestions';
 import type { OnboardingAnswers } from '../../hooks/useOnboardingState';
-import { swingVariants } from './QuestionPanel';
+import { sectionStackVariants } from './QuestionPanel';
 
 export interface CompletionScreenProps {
   answers: OnboardingAnswers;
@@ -35,13 +35,12 @@ export function CompletionScreen({
     <motion.section
       key="onboarding-complete"
       custom={direction}
-      variants={swingVariants}
+      variants={sectionStackVariants}
       initial="initial"
       animate="animate"
       exit="exit"
-      style={{ transformOrigin: '92% 96%', transformStyle: 'preserve-3d' }}
       aria-label="Preparing your speaking experience"
-      className="w-full grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest rounded-sm overflow-hidden"
+      className="relative w-full grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest rounded-sm overflow-hidden shadow-sm"
     >
       {/* LEFT PANEL */}
       <div className="lg:col-span-7 bg-light-surface-container-lowest px-gutter-xl md:px-gutter-2xl py-gutter-2xl md:py-section-sm flex flex-col justify-between gap-gutter-2xl border-b lg:border-b-0 lg:border-r border-light-outline-variant">

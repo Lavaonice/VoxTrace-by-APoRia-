@@ -168,10 +168,9 @@
   opacity: 1;
 }
 
-/* 3D Swing Transition Viewport */
-.swing-viewport {
-  perspective: 1400px;
-  perspective-origin: 50% 60%;
+/* Section Stack Transition Stage */
+.section-stack-viewport {
+  position: relative;
 }
 
 /* Minimal editorial hairline calibration progress */

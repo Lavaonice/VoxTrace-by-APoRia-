@@ -28,8 +28,8 @@ export function OnboardingLayout({ headerStatus, children }: OnboardingLayoutPro
         </div>
       </header>
 
-      <main className="swing-viewport relative flex-1 flex items-center justify-center w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-xl md:py-section-sm">
-        {children}
+      <main className="section-stack-viewport flex-1 flex items-center justify-center w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-xl md:py-section-sm">
+        <div className="relative w-full">{children}</div>
       </main>
 
       <footer className="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-lg flex items-center justify-between border-t border-light-outline-variant/60">
