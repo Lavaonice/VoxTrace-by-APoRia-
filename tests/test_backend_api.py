@@ -788,6 +788,79 @@ class VoxTraceBackendTests(unittest.TestCase):
         self.assertEqual(body["auth_provider"], "supabase")
         self.assertEqual(r_cached.json()["owner_id"], "550e8400-e29b-41d4-a716-446655440000")
 
+    def test_deleted_hypothesis_not_recreated_from_old_evidence(self) -> None:
+        import time
+
+        # Create two sessions with recurring weakness so AMA commits a hypothesis from old evidence.
+        sid1, _ = self._create_session_and_upload(self.alice, attempt_key="tomb-1")
+        sid2, _ = self._create_session_and_upload(self.alice, attempt_key="tomb-2")
+        self.client.post(f"/api/v1/sessions/{sid2}/complete", headers=self.alice, json={"run_sync": True})
+        snap1 = self.client.get("/api/v1/me/memory/ko-KR", headers=self.alice).json()
+        self.assertEqual(len(snap1["hypotheses"]), 1)
+        hyp = snap1["hypotheses"][0]
+        old_support = list(hyp["support_evidence_ids"])
+        feature_key = hyp["feature_key"]
+
+        # Delete the hypothesis.
+        del_resp = self.client.delete(
+            f"/api/v1/me/memory/ko-KR/items/{hyp['hypothesis_id']}?expected_revision={snap1['revision']}",
+            headers=self.alice,
+        )
+        self.assertEqual(del_resp.status_code, 200)
+        rev_after_delete = del_resp.json()["committed_revision"]
+
+        # Attempting to recreate it at the CURRENT revision from pre-deletion evidence must fail.
+        with self.assertRaises(RevisionConflictError) as ctx:
+            self.app.state.memory.apply_assessment_hypothesis(
+                owner_id="alice",
+                locale="ko-KR",
+                expected_revision=rev_after_delete,
+                feature_key=feature_key,
+                summary="Should not resurrect deleted pattern",
+                confidence="low",
+                support_evidence_ids=old_support,
+                refute_evidence_ids=[],
+                reason="replayed old evidence",
+                limitation=None,
+                status="candidate",
+                actor_role="AMA",
+                model_id="test",
+            )
+        self.assertIn("pre-deletion evidence", str(ctx.exception))
+
+        # Genuinely NEW evidence recorded after deletion IS allowed to create a new hypothesis.
+        time.sleep(0.02)
+        self._create_session_and_upload(self.alice, attempt_key="tomb-3")
+        with self.app.state.db.read() as conn:
+            new_ev = conn.execute(
+                """
+                SELECT evidence_id FROM evidence_units
+                WHERE owner_id = 'alice' AND locale = 'ko-KR' AND feature_key = ?
+                ORDER BY created_at DESC LIMIT 1
+                """,
+                (feature_key,),
+            ).fetchone()
+        self.assertIsNotNone(new_ev)
+        self.assertNotIn(new_ev["evidence_id"], old_support)
+
+        recreated = self.app.state.memory.apply_assessment_hypothesis(
+            owner_id="alice",
+            locale="ko-KR",
+            expected_revision=rev_after_delete,
+            feature_key=feature_key,
+            summary="Recurring after fresh post-deletion session",
+            confidence="low",
+            support_evidence_ids=[new_ev["evidence_id"]],
+            refute_evidence_ids=[],
+            reason="fresh evidence after deletion",
+            limitation=None,
+            status="candidate",
+            actor_role="AMA",
+            model_id="test",
+        )
+        self.assertEqual(recreated["status"], "candidate")
+        self.assertEqual(recreated["committed_revision"], rev_after_delete + 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

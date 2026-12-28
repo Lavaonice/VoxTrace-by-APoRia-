@@ -536,10 +536,9 @@ export function SpeechAssessmentResultsPage() {
                 >
                   Your speaking insights.
                 </h2>
-                {feedback && (
+                {feedback?.used_fallback && (
                   <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant">
-                    {feedback.model_id}
-                    {feedback.used_fallback ? ' · FALLBACK' : ''}
+                    FALLBACK
                   </span>
                 )}
               </div>

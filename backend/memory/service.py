@@ -735,17 +735,20 @@ class MemoryService:
             if current_rev != expected_revision:
                 raise RevisionConflictError(expected_revision, current_rev)
 
-            # Check tombstone fencing: do not recreate a hypothesis deleted at or after expected_revision.
+            # Check tombstone fencing:
+            # 1) Never let a stale job from before deletion recreate the hypothesis.
+            # 2) Never recreate a deleted hypothesis at a later revision using only pre-deletion evidence.
             tomb = conn.execute(
                 """
-                SELECT 1 FROM deleted_tombstones
+                SELECT deleted_at_revision, created_at FROM deleted_tombstones
                 WHERE owner_id = ? AND locale = ? AND item_kind = 'hypothesis'
-                  AND feature_key = ? AND deleted_at_revision > ?
+                  AND feature_key = ?
+                ORDER BY deleted_at_revision DESC, created_at DESC
                 LIMIT 1
                 """,
-                (owner_id, locale, feature_key, expected_revision),
+                (owner_id, locale, feature_key),
             ).fetchone()
-            if tomb is not None:
+            if tomb is not None and int(tomb["deleted_at_revision"]) > expected_revision:
                 raise RevisionConflictError(
                     expected_revision,
                     current_rev,
@@ -753,20 +756,40 @@ class MemoryService:
                 )
 
             # Verify every referenced evidence ID belongs to this owner+locale.
+            evidence_created_at: dict[str, str] = {}
             if all_refs:
                 placeholders = ",".join("?" for _ in all_refs)
                 valid_rows = conn.execute(
                     f"""
-                    SELECT evidence_id FROM evidence_units
+                    SELECT evidence_id, created_at FROM evidence_units
                     WHERE owner_id = ? AND locale = ? AND evidence_id IN ({placeholders})
                     """,
                     [owner_id, locale, *all_refs],
                 ).fetchall()
-                valid_ids = {r["evidence_id"] for r in valid_rows}
-                missing = [eid for eid in all_refs if eid not in valid_ids]
+                evidence_created_at = {r["evidence_id"]: r["created_at"] for r in valid_rows}
+                missing = [eid for eid in all_refs if eid not in evidence_created_at]
                 if missing:
                     raise ScopeViolationError(
                         f"Referenced evidence IDs not found in authorized scope: {missing}"
+                    )
+
+            if tomb is not None:
+                deleted_at = datetime.fromisoformat(tomb["created_at"].replace("Z", "+00:00"))
+                if deleted_at.tzinfo is None:
+                    deleted_at = deleted_at.replace(tzinfo=timezone.utc)
+                has_new_support = False
+                for eid in support_evidence_ids:
+                    ev_dt = datetime.fromisoformat(evidence_created_at[eid].replace("Z", "+00:00"))
+                    if ev_dt.tzinfo is None:
+                        ev_dt = ev_dt.replace(tzinfo=timezone.utc)
+                    if ev_dt > deleted_at:
+                        has_new_support = True
+                        break
+                if not has_new_support:
+                    raise RevisionConflictError(
+                        expected_revision,
+                        current_rev,
+                        "Hypothesis was deleted and cannot be recreated from pre-deletion evidence.",
                     )
 
             new_rev = current_rev + 1
