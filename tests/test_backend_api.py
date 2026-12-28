@@ -563,6 +563,157 @@ class VoxTraceBackendTests(unittest.TestCase):
         self.assertTrue(self.client.delete("/api/v1/me/account", headers=self.alice).json()["deleted"])
         self.assertEqual(len(self.client.get("/api/v1/me/memory/ko-KR", headers=self.bob).json()["recent_assessments"]), 1)
 
+    def test_ama_loop_enforces_inspection_before_citing_evidence(self) -> None:
+        from backend.agents.ama import run_assessment_memory_agent
+        from backend.llm.adapter import LLMResponse
+
+        # Create 2 weak + 1 strong observations for '만나서'
+        self._create_session_and_upload(self.alice, attempt_key="l1")
+        raw2 = make_raw_azure()
+        raw2["NBest"][0]["Words"][1]["PronunciationAssessment"]["AccuracyScore"] = 55.0
+        self._create_session_and_upload(self.alice, attempt_key="l2", raw_azure=raw2)
+        raw3 = make_raw_azure()
+        raw3["NBest"][0]["Words"][1]["PronunciationAssessment"]["AccuracyScore"] = 93.0
+        s3, _ = self._create_session_and_upload(self.alice, attempt_key="l3", raw_azure=raw3)
+
+        class ScriptedAMALLM:
+            def __init__(self) -> None:
+                self.turn = 0
+                self.seen_ids: list[str] = []
+
+            def is_provider_configured(self, provider: str) -> bool:
+                return True
+
+            def complete_json(self, *, user_payload: dict[str, Any], **kwargs: Any) -> LLMResponse:
+                self.turn += 1
+                if self.turn == 1:
+                    # Try citing an uninspected ID -> loop must reject!
+                    return LLMResponse(
+                        content=json.dumps({
+                            "action": "upsert_candidate",
+                            "feature_key": "ko-KR:word:만나서",
+                            "summary": "bad",
+                            "confidence": "low",
+                            "support_evidence_ids": ["ev-fake-unseen"],
+                            "refute_evidence_ids": [],
+                            "reason": "skip inspect",
+                        }),
+                        model_id="scripted-ama",
+                        provider="openrouter",
+                        latency_ms=10.0,
+                        usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+                    )
+                if self.turn == 2:
+                    # Inspect history via tool
+                    return LLMResponse(
+                        content=json.dumps({"tool": "get_history", "feature_key": "ko-KR:word:만나서"}),
+                        model_id="scripted-ama",
+                        provider="openrouter",
+                        latency_ms=10.0,
+                        usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+                    )
+                # Read actual inspected IDs from steps_so_far and propose valid candidate
+                hist = user_payload["steps_so_far"][-1]["result"]
+                sup = [r["evidence_id"] for r in hist if r["accuracy_score"] < 75.0]
+                ref = [r["evidence_id"] for r in hist if r["accuracy_score"] >= 85.0]
+                return LLMResponse(
+                    content=json.dumps({
+                        "action": "upsert_candidate",
+                        "feature_key": "ko-KR:word:만나서",
+                        "summary": "Mixed evidence on 만나서",
+                        "confidence": "low",
+                        "support_evidence_ids": sup,
+                        "refute_evidence_ids": ref,
+                        "limitation": "Word-level only; no named phonemes.",
+                        "reason": "2 weak vs 1 strong inspected",
+                    }),
+                    model_id="scripted-ama",
+                    provider="openrouter",
+                    latency_ms=10.0,
+                    usage={"prompt_tokens": 12, "completion_tokens": 8, "total_tokens": 20},
+                )
+
+        scripted = ScriptedAMALLM()
+        res = run_assessment_memory_agent(
+            memory=self.app.state.memory,
+            llm=scripted,  # type: ignore[arg-type]
+            owner_id="alice",
+            locale="ko-KR",
+            provider="openrouter",
+            model_id="scripted-ama",
+            expected_revision=0,
+            session_id=s3,
+            assessment_ids=[],
+        )
+        self.assertEqual(res["status"], "succeeded")
+        self.assertEqual(res["trace"]["used_fallback"], False)
+        self.assertEqual(len(res["trace"]["steps"]), 3)
+        self.assertIn("rejected", res["trace"]["steps"][0])
+        self.assertEqual(res["trace"]["steps"][1]["tool"], "get_history")
+        self.assertEqual(res["trace"]["steps"][2]["decision"], "upsert_candidate")
+        self.assertEqual(res["trace"]["usage"]["total_tokens"], 50)
+
+    def test_uma_receives_feedback_text_and_validates_fact_keys(self) -> None:
+        from backend.agents.uma import run_user_memory_agent
+        from backend.llm.adapter import LLMResponse
+
+        sid, _ = self._create_session_and_upload(self.alice)
+        fb = self.client.post(f"/api/v1/sessions/{sid}/feedback", headers=self.alice).json()
+
+        captured: dict[str, Any] = {}
+
+        class ScriptedUMALLM:
+            def is_provider_configured(self, provider: str) -> bool:
+                return True
+
+            def complete_json(self, *, user_payload: dict[str, Any], **kwargs: Any) -> LLMResponse:
+                captured.update(user_payload)
+                return LLMResponse(
+                    content=json.dumps({
+                        "action": "propose_fact_changes",
+                        "changes": [
+                            {"op": "upsert", "fact_type": "preference", "key": "made_up_key", "value": "xyz"},
+                        ],
+                        "reason": "test invalid key rejection",
+                    }),
+                    model_id="scripted-uma",
+                    provider="openai",
+                    latency_ms=5.0,
+                )
+
+        res = run_user_memory_agent(
+            memory=self.app.state.memory,
+            llm=ScriptedUMALLM(),  # type: ignore[arg-type]
+            owner_id="alice",
+            locale="ko-KR",
+            provider="openai",
+            model_id="scripted-uma",
+            expected_revision=0,
+            message_id="msg-test",
+            message_text="Remember something vague.",
+            feedback_id=fb["feedback_id"],
+        )
+        self.assertEqual(captured["feedback_text"], fb["feedback_text"])
+        self.assertEqual(res["status"], "clarification")
+        self.assertEqual(res["clarification_question"], "What would you like me to remember?")
+
+    def test_uma_fallback_dispute_clarifies_when_multiple_hypotheses(self) -> None:
+        from backend.agents.uma import _fallback_parse_reply
+
+        two_hyps = [
+            {"hypothesis_id": "hyp-1", "feature_key": "ko-KR:word:만나서"},
+            {"hypothesis_id": "hyp-2", "feature_key": "ko-KR:word:반갑습니다"},
+        ]
+        res = _fallback_parse_reply("I disagree with that.", two_hyps)
+        self.assertEqual(res["action"], "clarification")
+        self.assertIn("ko-KR:word:만나서", res["clarification_question"])
+        self.assertIn("ko-KR:word:반갑습니다", res["clarification_question"])
+
+        # Single hypothesis still disputes directly
+        single = _fallback_parse_reply("I disagree with that.", [two_hyps[0]])
+        self.assertEqual(single["action"], "dispute_hypothesis")
+        self.assertEqual(single["hypothesis_id"], "hyp-1")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -91,6 +91,7 @@ class MultiProviderLLMClient:
         user_payload: dict[str, Any],
         max_tokens: int = 800,
         temperature: float = 0.2,
+        disable_reasoning: bool = False,
     ) -> LLMResponse:
         p = (provider or "openrouter").strip().lower()
         if p == "fallback" or model_id == "deterministic/fallback":
@@ -158,6 +159,8 @@ class MultiProviderLLMClient:
         else:
             body["max_tokens"] = max_tokens
             body["temperature"] = temperature
+        if p == "openrouter" and disable_reasoning:
+            body["reasoning"] = {"enabled": False}
 
         retries = max(0, self.settings.llm_max_retries)
         last_error: str | None = None
@@ -173,11 +176,16 @@ class MultiProviderLLMClient:
                     time.sleep(0.8 * (attempt + 1))
                     continue
 
-                if resp.status_code == 400 and "response_format" in body and attempt < retries:
-                    # Some free OpenRouter endpoints reject response_format=json_object.
-                    body.pop("response_format", None)
-                    last_error = f"{p} HTTP 400 (retrying without response_format)"
-                    continue
+                if resp.status_code == 400 and attempt < retries:
+                    # Some OpenRouter endpoints reject response_format or reasoning options.
+                    if "reasoning" in body:
+                        body.pop("reasoning", None)
+                        last_error = f"{p} HTTP 400 (retrying without reasoning option)"
+                        continue
+                    if "response_format" in body:
+                        body.pop("response_format", None)
+                        last_error = f"{p} HTTP 400 (retrying without response_format)"
+                        continue
 
                 latency_ms = round((time.perf_counter() - started) * 1000, 1)
                 if resp.status_code >= 400:

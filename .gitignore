@@ -37,6 +37,7 @@ tests/sample_output_*.json
 tests/multilang_outputs/
 tests/scenario_outputs/
 tests/scenario_outputs_12lang/
+tests/sim_outputs/
 
 # OS / editor
 .DS_Store
