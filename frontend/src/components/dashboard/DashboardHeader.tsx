@@ -4,16 +4,10 @@ import { Link } from 'react-router-dom';
 export interface DashboardHeaderProps {
   onOpenMenu: () => void;
   isMenuOpen: boolean;
-  devModeOverride: 'auto' | 'returning' | 'first-time';
-  onDevModeChange: (mode: 'auto' | 'returning' | 'first-time') => void;
-  isFirstTimeView: boolean;
 }
 
 export const DashboardHeader = forwardRef<HTMLButtonElement, DashboardHeaderProps>(
-  (
-    { onOpenMenu, isMenuOpen, devModeOverride, onDevModeChange, isFirstTimeView },
-    ref
-  ) => {
+  ({ onOpenMenu, isMenuOpen }, ref) => {
     return (
       <header className="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-sm md:py-gutter-md flex items-center justify-between gap-gutter-md border-b border-light-outline-variant/60">
         <Link
@@ -28,47 +22,6 @@ export const DashboardHeader = forwardRef<HTMLButtonElement, DashboardHeaderProp
         </Link>
 
         <div className="flex items-center gap-gutter-md md:gap-gutter-lg">
-          {import.meta.env.DEV && (
-            <div
-              role="group"
-              aria-label="Development preview dashboard state"
-              className="hidden sm:inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant/80 p-0.5"
-            >
-              <button
-                id="mode-returning-btn"
-                type="button"
-                aria-pressed={
-                  devModeOverride === 'returning' ||
-                  (devModeOverride === 'auto' && !isFirstTimeView)
-                }
-                onClick={() => onDevModeChange('returning')}
-                className={`rounded-full px-gutter-sm py-0.5 font-mono text-mono-sm uppercase transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green ${
-                  !isFirstTimeView
-                    ? 'bg-forest-green text-on-forest-green'
-                    : 'text-light-on-surface-variant hover:text-light-on-surface'
-                }`}
-              >
-                <span>Returning</span>
-              </button>
-              <button
-                id="mode-firsttime-btn"
-                type="button"
-                aria-pressed={
-                  devModeOverride === 'first-time' ||
-                  (devModeOverride === 'auto' && isFirstTimeView)
-                }
-                onClick={() => onDevModeChange('first-time')}
-                className={`rounded-full px-gutter-sm py-0.5 font-mono text-mono-sm uppercase transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green ${
-                  isFirstTimeView
-                    ? 'bg-forest-green text-on-forest-green'
-                    : 'text-light-on-surface-variant hover:text-light-on-surface'
-                }`}
-              >
-                <span>First-Time</span>
-              </button>
-            </div>
-          )}
-
           <button
             ref={ref}
             id="open-menu-btn"

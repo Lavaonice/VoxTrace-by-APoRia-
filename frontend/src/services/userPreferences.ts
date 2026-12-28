@@ -25,6 +25,35 @@ export const FALLBACK_SUPPORTED_LOCALES: LanguageOption[] = [
   { locale: 'ps-AF', label: 'Pashto', experimental: true },
 ];
 
+/** Maps LandingPage globe language IDs to supported backend BCP-47 locales. */
+export const GLOBE_LANG_TO_LOCALE: Record<string, string> = {
+  english: 'en-US',
+  hindi: 'hi-IN',
+  spanish: 'es-ES',
+  french: 'fr-FR',
+  german: 'de-DE',
+  japanese: 'ja-JP',
+  korean: 'ko-KR',
+  mandarin: 'zh-CN',
+  arabic: 'ar-SA',
+  russian: 'ru-RU',
+};
+
+export function resolveLocaleFromGlobeLang(langId: string): string {
+  const normalized = langId.trim().toLowerCase();
+  return GLOBE_LANG_TO_LOCALE[normalized] ?? 'en-US';
+}
+
+export function saveSelectedPracticeLocale(locale: string): PracticePreferences {
+  const current = loadPracticePreferences();
+  const next: PracticePreferences = {
+    locale,
+    difficulty: current.difficulty,
+  };
+  savePracticePreferences(next);
+  return next;
+}
+
 function mapOnboardingLevelToDifficulty(rawLevel: string | undefined): DifficultyLevel {
   if (!rawLevel) return 'intermediate';
   const normalized = rawLevel.toLowerCase();

@@ -10,6 +10,7 @@ export interface SlideOutDrawerProps {
   contextDescription?: string;
   primaryCtaLabel?: string;
   primaryCtaTo?: string;
+  onPrimaryCtaClick?: () => void;
   secondaryCtaLabel?: string;
   secondaryCtaTo?: string;
   onSectionClick?: (sectionId: string) => void;
@@ -30,7 +31,7 @@ interface AppNavItem {
 }
 
 const APP_NAV_ITEMS: readonly AppNavItem[] = [
-  { index: '01', label: 'Overview', to: '/dashboard' },
+  { index: '01', label: 'Dashboard', to: '/dashboard' },
   { index: '02', label: 'Practice', to: '/practice' },
   { index: '03', label: 'AI Coach', to: '/ai-coach' },
   { index: '04', label: 'Progress', to: '/progress' },
@@ -45,6 +46,7 @@ export function SlideOutDrawer({
   contextDescription = 'Begin with a curated reading passage and receive phoneme-level acoustic assessment with persistent AI memory.',
   primaryCtaLabel,
   primaryCtaTo,
+  onPrimaryCtaClick,
   secondaryCtaLabel,
   secondaryCtaTo,
   onSectionClick,
@@ -243,7 +245,15 @@ export function SlideOutDrawer({
               {primaryCtaLabel && primaryCtaTo && (
                 <Link
                   to={primaryCtaTo}
-                  onClick={() => onClose(false)}
+                  onClick={(e) => {
+                    if (onPrimaryCtaClick) {
+                      e.preventDefault();
+                      onClose(false);
+                      onPrimaryCtaClick();
+                      return;
+                    }
+                    onClose(false);
+                  }}
                   className="menu-cta-link inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-lime"
                 >
                   <span>{primaryCtaLabel}</span>

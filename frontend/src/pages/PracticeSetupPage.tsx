@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import { SlideOutDrawer } from '../components/layout/SlideOutDrawer';
 import {
@@ -118,14 +118,19 @@ export interface PracticeHandoffPayload {
 
 export function PracticeSetupPage() {
   const navigate = useNavigate();
-  const { effectiveUserId } = useAuth();
+  const location = useLocation();
+  const { effectiveUserId, loading: authLoading } = useAuth();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
 
+  const routeLocale = (location.state as { locale?: string } | null)?.locale;
+  const searchLocale = new URLSearchParams(location.search).get('locale');
   const initialPrefs = useMemo(() => loadPracticePreferences(), []);
   const [localeOptions, setLocaleOptions] = useState<LanguageOption[]>(FALLBACK_LOCALES);
-  const [selectedLocale, setSelectedLocale] = useState<string>(initialPrefs.locale);
+  const [selectedLocale, setSelectedLocale] = useState<string>(
+    searchLocale || routeLocale || initialPrefs.locale
+  );
   const [difficulty, setDifficulty] = useState<DifficultyValue>(initialPrefs.difficulty);
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [resolvedTopic, setResolvedTopic] = useState<string | null>(null);
@@ -138,6 +143,20 @@ export function PracticeSetupPage() {
   const [previewTitle, setPreviewTitle] = useState<string>('');
 
   useEffect(() => {
+    const routeState = location.state as { fresh?: boolean } | null;
+    if (routeState?.fresh) {
+      setViewState('setup');
+      setGeneratedPassage(null);
+      setErrorMessage(null);
+    }
+  }, [location.state]);
+
+  useEffect(() => {
+    savePracticePreferences({ locale: selectedLocale, difficulty });
+  }, [selectedLocale, difficulty]);
+
+  useEffect(() => {
+    if (authLoading) return;
     let active = true;
     voxtraceApi
       .getLocales(effectiveUserId)
@@ -156,7 +175,7 @@ export function PracticeSetupPage() {
     return () => {
       active = false;
     };
-  }, [effectiveUserId]);
+  }, [effectiveUserId, authLoading]);
 
   const selectedLanguageLabel = useMemo(() => {
     return (

@@ -31,6 +31,7 @@ backend/*.db-shm
 # Node / frontend
 node_modules/
 dist/
+frontend/reference/
 
 # Local raw test JSON outputs (compact summaries live in docs/benchmarks/)
 tests/sample_output_*.json

@@ -14,7 +14,7 @@ import type {
   ProfileUserItem,
 } from '../types/aiCoach';
 
-export function useLearningProfile(userId: string, locale: string) {
+export function useLearningProfile(userId: string, locale: string, authLoading = false) {
   const [profile, setProfile] = useState<LearningProfileState | null>(null);
   const [snapshot, setSnapshot] = useState<MemorySnapshot | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,6 +25,7 @@ export function useLearningProfile(userId: string, locale: string) {
   } | null>(null);
 
   const refreshProfile = useCallback(async () => {
+    if (authLoading) return null;
     setLoading(true);
     try {
       const res = await loadLearningProfile(userId, locale);
@@ -34,7 +35,7 @@ export function useLearningProfile(userId: string, locale: string) {
     } finally {
       setLoading(false);
     }
-  }, [userId, locale]);
+  }, [userId, locale, authLoading]);
 
   useEffect(() => {
     void refreshProfile();
@@ -110,6 +111,7 @@ export function useLearningProfile(userId: string, locale: string) {
       setStatusFeedback(null);
       try {
         const res = await confirmUmaObservation({
+          userId,
           locale,
           observation,
           editedSummary,
@@ -130,7 +132,7 @@ export function useLearningProfile(userId: string, locale: string) {
         setBusyId(null);
       }
     },
-    [locale, refreshProfile]
+    [userId, locale, refreshProfile]
   );
 
   const handleDismissObservation = useCallback(
