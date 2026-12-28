@@ -13,6 +13,10 @@ import {
 } from '../components/practice/SegmentedControl';
 import { TopicSelector } from '../components/practice/TopicSelector';
 import { GeneratedPassageResponse, voxtraceApi } from '../services/api';
+import {
+  loadPracticePreferences,
+  savePracticePreferences,
+} from '../services/userPreferences';
 
 type DifficultyValue = 'beginner' | 'intermediate' | 'advanced';
 type LengthLabel = 'Short' | 'Medium' | 'Long';
@@ -119,9 +123,10 @@ export function PracticeSetupPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
 
+  const initialPrefs = useMemo(() => loadPracticePreferences(), []);
   const [localeOptions, setLocaleOptions] = useState<LanguageOption[]>(FALLBACK_LOCALES);
-  const [selectedLocale, setSelectedLocale] = useState<string>('en-US');
-  const [difficulty, setDifficulty] = useState<DifficultyValue>('intermediate');
+  const [selectedLocale, setSelectedLocale] = useState<string>(initialPrefs.locale);
+  const [difficulty, setDifficulty] = useState<DifficultyValue>(initialPrefs.difficulty);
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [resolvedTopic, setResolvedTopic] = useState<string | null>(null);
   const [lengthLabel, setLengthLabel] = useState<LengthLabel>('Medium');
@@ -337,7 +342,10 @@ export function PracticeSetupPage() {
                       <LanguageDropdown
                         options={localeOptions}
                         selectedLocale={selectedLocale}
-                        onSelect={setSelectedLocale}
+                        onSelect={(nextLocale) => {
+                          setSelectedLocale(nextLocale);
+                          savePracticePreferences({ locale: nextLocale, difficulty });
+                        }}
                       />
 
                       <div className="md:col-span-7 flex flex-col gap-gutter-sm">
@@ -353,7 +361,13 @@ export function PracticeSetupPage() {
                           layoutId="proficiency-pill"
                           options={PROFICIENCY_OPTIONS}
                           value={difficulty}
-                          onChange={setDifficulty}
+                          onChange={(nextDifficulty) => {
+                            setDifficulty(nextDifficulty);
+                            savePracticePreferences({
+                              locale: selectedLocale,
+                              difficulty: nextDifficulty,
+                            });
+                          }}
                           compactPadding
                         />
                       </div>
