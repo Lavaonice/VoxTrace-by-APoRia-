@@ -201,15 +201,21 @@ export function SignInPage() {
                 </p>
               </div>
 
-              <p
+              <div
                 id="form-status"
                 role="status"
                 aria-live="polite"
                 hidden={!formStatus}
-                className="font-body text-body-md text-center text-forest-green bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm rounded-sm"
+                className="font-body text-body-md text-center text-forest-green bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm rounded-sm flex flex-col items-center gap-gutter-xs"
               >
-                {formStatus}
-              </p>
+                <span>{formStatus}</span>
+                <Link
+                  to="/dashboard"
+                  className="font-mono text-mono-sm uppercase underline decoration-acid-lime decoration-2 underline-offset-4 hover:text-light-primary"
+                >
+                  Open Demo Dashboard →
+                </Link>
+              </div>
 
               <div className="flex justify-center pt-gutter-md">
                 <button

@@ -347,10 +347,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <!-- Minimalist Reading & Speech Assessment Shell -->
-  <div class="min-h-[1024px] flex flex-col justify-between bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] md:h-dvh md:overflow-hidden flex flex-col justify-between bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- TOP: VoxTrace wordmark and discreet session indicator -->
-    <header class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-lg flex items-center justify-between gap-gutter-md border-b border-light-outline-variant/60">
+    <!-- TOP: Compact VoxTrace wordmark, session indicator, and menu trigger -->
+    <header class="shrink-0 w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-sm md:py-gutter-md flex items-center justify-between gap-gutter-md border-b border-light-outline-variant/60">
       <a href="../landing-page/VoxTraceLanding.html" class="font-mono text-mono-md uppercase tracking-widest text-light-on-surface flex items-center gap-gutter-sm transition-opacity duration-state-change hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-forest-green" aria-hidden="true"></span>
         <span data-design-text-token="mono-md">VOXTRACE</span>
@@ -369,41 +369,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </header>
 
     <!-- CENTER: Editorial Reading Passage with Real-Time Word Highlighting -->
-    <main class="flex-1 flex flex-col items-center justify-center px-page-margin-mobile md:px-page-margin py-section-sm md:py-section-md">
-      <div class="w-full max-w-[780px] mx-auto flex flex-col gap-gutter-2xl">
+    <main class="flex-1 min-h-0 flex flex-col items-center justify-center px-page-margin-mobile md:px-page-margin py-gutter-lg md:py-gutter-xl">
+      <div class="w-full max-w-[820px] mx-auto flex flex-col gap-gutter-lg md:gap-gutter-xl md:max-h-full md:min-h-0">
 
         <!-- Minimal Heading & Instruction -->
-        <div class="flex flex-col gap-gutter-sm">
-          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-forest-green text-balance">
+        <div class="shrink-0 flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
             Read aloud.
           </h1>
-          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+          <p data-design-text-token="body-lg" class="font-body text-body-md md:text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
             Read the passage naturally and clearly. VoxTrace will analyze your speech as you speak.
           </p>
         </div>
 
-        <!-- Editorial Reading Passage (uncluttered, comfortable line spacing) -->
-        <section aria-label="Reading passage" class="border-t border-b border-light-outline-variant py-gutter-2xl md:py-section-sm">
+        <!-- Editorial Reading Passage (expands naturally; scrolls internally on desktop if passage is long) -->
+        <section aria-label="Reading passage" class="md:min-h-0 md:flex-1 md:overflow-y-auto border-t border-b border-light-outline-variant py-gutter-lg md:py-gutter-xl pr-gutter-xs">
           <p id="reading-passage" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-pretty">
             <!-- Populated dynamically with word tokens -->
           </p>
         </section>
 
         <!-- Microphone Permission / Error State (hidden by default) -->
-        <div id="mic-error" role="alert" hidden class="flex items-center justify-between gap-gutter-md border border-light-error bg-light-error-container/40 text-light-on-error-container px-gutter-lg py-gutter-md rounded-sm">
+        <div id="mic-error" role="alert" hidden class="shrink-0 flex items-center justify-between gap-gutter-md border border-light-error bg-light-error-container/40 text-light-on-error-container px-gutter-md py-gutter-sm rounded-sm">
           <span id="mic-error-text" data-design-text-token="body-md" class="font-body text-body-md"></span>
           <button id="dismiss-error-btn" type="button" class="font-mono text-mono-sm uppercase underline underline-offset-4 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
             Dismiss
           </button>
         </div>
 
-        <!-- BOTTOM: Recording Status, SpeechAce-inspired Controls & Subtle Session Progress -->
-        <section aria-label="Recording controls" class="flex flex-col gap-gutter-lg">
+        <!-- BOTTOM: Compact Recording Controls & Subtle Session Progress -->
+        <section aria-label="Recording controls" class="shrink-0 flex flex-col gap-gutter-md">
 
           <!-- State 1: Idle -->
-          <div id="controls-idle" class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+          <div id="controls-idle" class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
             <div class="flex items-center gap-gutter-md">
-              <button id="start-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
+              <button id="start-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-xl py-gutter-sm md:py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
                 <span data-design-text-token="label-lg">Start Recording</span>
               </button>
@@ -417,9 +417,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- State 2: Active Recording -->
-          <div id="controls-recording" hidden class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+          <div id="controls-recording" hidden class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
             <div class="flex flex-wrap items-center gap-gutter-lg">
-              <button id="stop-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-forest-green text-on-forest-green px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
+              <button id="stop-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-forest-green text-on-forest-green px-gutter-xl py-gutter-sm md:py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">stop</span>
                 <span data-design-text-token="label-lg">Stop Recording</span>
               </button>
@@ -440,19 +440,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- State 3: Completed / Review & Submit -->
-          <div id="controls-review" hidden class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+          <div id="controls-review" hidden class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
             <div class="flex flex-wrap items-center gap-gutter-md">
-              <button id="submit-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
+              <button id="submit-recording-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-xl py-gutter-sm md:py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check</span>
                 <span data-design-text-token="label-lg">Submit Recording</span>
               </button>
 
-              <button id="play-recording-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" hidden class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <button id="play-recording-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" hidden class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface px-gutter-lg py-gutter-sm md:py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
                 <span id="play-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
                 <span id="play-label" data-design-text-token="label-lg">Listen</span>
               </button>
 
-              <button id="retry-recording-btn" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full border border-light-outline-variant bg-transparent text-light-on-surface-variant px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <button id="retry-recording-btn" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full border border-light-outline-variant bg-transparent text-light-on-surface-variant px-gutter-lg py-gutter-sm md:py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">refresh</span>
                 <span data-design-text-token="label-lg">Record Again</span>
               </button>
@@ -466,10 +466,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <!-- Submission Confirmation Banner -->
-          <p id="submission-status" role="status" aria-live="polite" hidden class="font-body text-body-md text-forest-green bg-light-surface-container-low border border-light-outline-variant px-gutter-lg py-gutter-md rounded-sm"></p>
+          <p id="submission-status" role="status" aria-live="polite" hidden class="font-body text-body-md text-forest-green bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm rounded-sm"></p>
 
           <!-- Subtle Session Progress Indicator -->
-          <div class="flex flex-col gap-gutter-xs pt-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
             <div class="w-full h-px bg-light-outline-variant overflow-hidden">
               <div id="session-progress-bar" class="h-full bg-forest-green transition-transform duration-300 ease-out origin-left" style="transform: scaleX(0);"></div>
             </div>
@@ -488,8 +488,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </main>
 
-    <!-- Minimal Footer Spacer -->
-    <footer class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-lg flex items-center justify-between border-t border-light-outline-variant/60">
+    <!-- Minimal Compact Footer -->
+    <footer class="shrink-0 w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-sm md:py-gutter-md flex items-center justify-between border-t border-light-outline-variant/60">
       <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">VOXTRACE · ACOUSTIC READING ASSESSMENT</span>
       <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">© 2026 VOXTRACE</span>
     </footer>
