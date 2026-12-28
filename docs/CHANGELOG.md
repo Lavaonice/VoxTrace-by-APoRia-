@@ -1,8 +1,22 @@
-# Architecture Decision Log — v0.3
+# Architecture Decision Log — v0.4
 
 [Index](README.md)
 
-**Date:** 26 December 2026
+## v0.4 — 27 December 2026 (Dual-Provider Localhost Sprint + Passage Generator)
+
+Supersedes v0.3's OpenRouter-only model plan and postpones cloud deployment until the complete localhost system is demonstrated and verified.
+
+| Area | v0.3 | v0.4 Decision | Rationale |
+| --- | --- | --- | --- |
+| LLM providers | OpenRouter for all roles | **Two providers:** OpenAI direct (**UMA**) + OpenRouter (**AMA**, **FL**, **PG**); no Groq or extra providers | Strong semantic reasoning for UMA + intentional cross-provider PS08 portability demo |
+| Model defaults | TBD OpenRouter models | `AMA`: lightweight Qwen (OpenRouter), `UMA`: `gpt-5.4-mini-2026-03-17` (OpenAI direct), `FL`: capable multilingual (OpenRouter), `PG`: lightweight multilingual (OpenRouter) | Matches task complexity to model capability; all IDs remain independently configurable |
+| Passage generation | Not separated | Added **PG — Passage Generator** (stateless, read-only LLM service; **not** an autonomous memory agent) | Generates adaptive reading passages from AMA weaknesses + UMA preferences/goals |
+| Infrastructure | FastAPI + Postgres/Supabase target | **Localhost-first:** FastAPI + SQLite + React/Vite on localhost; defer Hugging Face Spaces, Supabase Auth, Cloudflare Pages, and R2 | Finish and verify the complete working loop before adding deployment complexity |
+| Privacy (OpenAI) | Not specified | OpenAI data-sharing incentive permitted **only** for synthetic demo/eval traffic if org qualifies — never for real learner records without consent | Prevents accidental exposure of participant data |
+
+---
+
+## v0.3 — 26 December 2026 (Initial Multi-Role Architecture)
 
 This log records the key architectural decisions adopted in **v0.3** and supersedes earlier draft plans. These entries describe design decisions, not completed implementation.
 
