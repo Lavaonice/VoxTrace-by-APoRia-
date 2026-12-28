@@ -33,8 +33,7 @@ const APP_NAV_ITEMS: readonly AppNavItem[] = [
   { index: '02', label: 'Practice', to: '/practice' },
   { index: '03', label: 'AI Coach', to: '/ai-coach' },
   { index: '04', label: 'Progress', to: '/progress' },
-  { index: '05', label: 'Learning Preferences', to: '/onboarding' },
-  { index: '06', label: 'Settings', to: null, badge: 'SOON' },
+  { index: '05', label: 'Settings', to: null, badge: 'SOON' },
 ];
 
 export function SlideOutDrawer({

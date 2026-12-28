@@ -125,8 +125,8 @@ export function ProgressPage() {
           contextDescription="Track pronunciation clarity over time, revisit recent practice passages, and focus on recurring sound patterns."
           primaryCtaLabel="Start Practice"
           primaryCtaTo="/practice"
-          secondaryCtaLabel="Learning Preferences"
-          secondaryCtaTo="/onboarding"
+          secondaryCtaLabel="AI Coach"
+          secondaryCtaTo="/ai-coach"
         />
 
         <header className="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-sm md:py-gutter-md flex items-center justify-between gap-gutter-md border-b border-light-outline-variant/60">
