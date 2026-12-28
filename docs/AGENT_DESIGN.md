@@ -1,8 +1,29 @@
-# The two memory agents and feedback LLM — v0.3
+# The two memory agents, feedback LLM, and passage generator — v0.4
 
 [Index](README.md) · [Architecture](ARCHITECTURE.md) · [Memory](MEMORY_DESIGN.md)
 
-## 1. Three roles, two actual agents
+> **v0.4 update (27 December 2026):** Model allocation is now dual-provider (**OpenAI direct** for **UMA** `gpt-5.4-mini-2026-03-17`; **OpenRouter** for **AMA** lightweight Qwen, **FL** capable multilingual, and the new stateless **PG — Passage Generator** lightweight multilingual). All role providers and model IDs are independently configurable via `.env`. Do not add Groq or extra providers at this stage.
+
+## 0. v0.4 Provider & Model Allocation
+
+| Component | Provider | Model Preference | Env Vars | Memory Access |
+| --- | --- | --- | --- | --- |
+| **AMA** — Assessment Memory Agent | OpenRouter | Lightweight Qwen (validate live) | `AMA_PROVIDER=openrouter`, `AMA_MODEL` | Scoped read; assessment-domain proposals |
+| **UMA** — User Memory Agent | OpenAI direct | `gpt-5.4-mini-2026-03-17` | `UMA_PROVIDER=openai`, `UMA_MODEL` | Scoped read; user-statement-domain proposals |
+| **FL** — Feedback Layer | OpenRouter | Capable multilingual model | `FL_PROVIDER=openrouter`, `FL_MODEL` | Read-only (`no_memory` mode preserved) |
+| **PG** — Passage Generator | OpenRouter | Lightweight multilingual model | `PG_PROVIDER=openrouter`, `PG_MODEL` | Read-only (stateless content generator) |
+
+### PG — Passage Generator (New in v0.4)
+
+PG is a **stateless, read-only LLM content-generation service** — **not** an additional autonomous memory agent and **never** allowed to write to memory.
+
+- **Inputs:** target locale and difficulty, configurable passage length, recurring pronunciation weaknesses identified by **AMA**, learner preferences and goals identified by **UMA**, and the relevant committed historical report.
+- **Output:** an adaptive read-aloud passage (plus target feature tags and metadata: `based_on_revision`, `provider`, `model_id`, `used_fallback`).
+- **Safety:** never fabricates historical weaknesses when memory is empty, never alters stored preferences/scores, and preserves deterministic fallback behavior when OpenRouter is unavailable or rate-limited.
+
+---
+
+## 1. Three roles, two actual agents (v0.3 baseline)
 
 AMA and UMA operate toward the goal of retaining and maintaining appropriate user knowledge. They may choose different actions for different evidence, read bounded tools, ask for clarification, propose changes or defer. FL is intentionally a fast, read-only context-to-feedback generation role, not marketed as an additional autonomous agent. A backend fixed classification call is not automatically an autonomous tool loop: demonstrate actual choices, branch behavior and validated actions for AMA and UMA before claiming that level of agency. The two agents may share a provider or underlying model; logical permissions and behaviors differ.
 

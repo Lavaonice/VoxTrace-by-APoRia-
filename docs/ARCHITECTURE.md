@@ -1,8 +1,54 @@
-# System architecture — v0.3
+# System architecture — v0.4
 
 [Index](README.md) · [Agent design](AGENT_DESIGN.md) · [Memory](MEMORY_DESIGN.md) · [API contracts](API_AND_DATA_CONTRACTS.md)
 
+> **v0.4 update (27 December 2026):** Cloud deployment is postponed — the immediate target is a complete, working **localhost** system (React/Vite + FastAPI + SQLite WAL). Model routing now uses **two LLM providers** (**OpenAI direct** for UMA; **OpenRouter** for AMA, FL, and the new stateless **PG — Passage Generator**). No Groq or extra providers. Deferred cloud candidates: Hugging Face Spaces, Supabase Auth, Cloudflare Pages, and Cloudflare R2.
+
 ## 1. Adopted logical roles and deployment decisions
+
+| Module | Provider / Baseline (v0.4) | Responsibilities |
+|---|---|---|
+| Web frontend | React + Vite + TypeScript (`localhost:5173`) | Landing, auth UI, reading practice, browser WAV recording, scores, feedback, reply, adaptive passages, memory panel |
+| FastAPI backend | Python (`localhost:8000`) | Auth scoping, validation, passage binding, assessment orchestration, multi-provider LLM adapter, job status |
+| Speech provider | Microsoft Azure Speech S0 (`centralindia`) | Scripted pronunciation assessment and provider evidence |
+| Deterministic normalizer | Python | Optional fields, timings, coverage flags, `null` vs `0`, transcript alignment candidates |
+| Shared durable memory | SQLite (WAL mode + foreign keys) for localhost MVP | Same learner data, revisions, tombstones, and provenance across roles and providers (Postgres deferred) |
+| **AMA** (Agent 1) | **OpenRouter** · lightweight Qwen (ID validated live) | Background assessment observations, recurring patterns, counter-evidence, memory mutation proposals |
+| **UMA** (Agent 2) | **OpenAI direct** · `gpt-5.4-mini-2026-03-17` | Natural learner reply → scoped memory lookup, preferences, goals, corrections, contradictions, disputes |
+| **FL** (read-only) | **OpenRouter** · capable multilingual model | Full normalized current session + compact committed report → personalized feedback (`no_memory` mode preserved) |
+| **PG** (read-only) | **OpenRouter** · lightweight multilingual model | Stateless adaptive reading passage generator from target language/difficulty/length + committed AMA/UMA memory |
+| Memory service | Deterministic sole-writer repository | Scope, evidence validation, revision CAS, preference supersession, goal expiry, deletion, stale-job fencing |
+| Job execution | Persisted `agent_jobs` table + bounded executor | Idempotency and status tracking (Redis/distributed workers deferred) |
+| Deferred infrastructure | HF Spaces, Supabase Auth, Cloudflare Pages, R2, local Qwen | Post-localhost evaluation only |
+
+Three things this proves for PS08:
+1. **Cross-agent memory sharing:** AMA (evidence) and UMA (conversation) read/propose over the same scoped memory.
+2. **Cross-provider portability:** OpenRouter Qwen (AMA), OpenAI GPT-5.4 Mini (UMA), and OpenRouter FL/PG all operate on one provider-neutral snapshot — switching models never erases or invalidates learner memory.
+3. **Read/write separation:** only the deterministic Memory Service commits; FL and PG are strictly read-only.
+
+### Logical flow (including PG)
+
+```mermaid
+flowchart TD
+    U[Learner browser] -->|WAV audio| A[FastAPI]
+    A --> S[Azure Speech]
+    S --> N[Normalizer]
+    N --> D[(SQLite WAL: Shared Memory)]
+    A -->|Session + prior report| F["FL · OpenRouter (read-only)"]
+    F -->|Feedback| U
+    A -->|Locale + length + committed report| P["PG · OpenRouter (read-only)"]
+    P -->|Adaptive passage| U
+    U -->|Natural-language reply| A
+    A -->|Assessment job| AM["AMA · OpenRouter Qwen"]
+    A -->|Reply job| UM["UMA · OpenAI GPT-5.4 Mini"]
+    AM -->|Scoped read/proposal| M[Memory Service]
+    UM -->|Scoped read/proposal| M
+    M --> D
+    D -->|Latest committed report| F
+    D -->|Latest committed report| P
+```
+
+## 1B. Earlier v0.3 reference notes
 
 | Module | Baseline | Responsibilities |
 |---|---|---|

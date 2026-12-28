@@ -2,29 +2,31 @@
 
 **Project:** VoxTrace by APoRia  
 **Challenge:** LearningPanda National AI Agents Hackathon 2026 — PS08, Persistent and Portable Long-Term Memory for AI Agents  
-**Revision:** v0.3 · 26 December 2026 (IST) · narrowed hackathon implementation + long-term architecture  
+**Revision:** v0.4 · 27 December 2026 (IST) · dual-provider localhost sprint (OpenAI + OpenRouter) + Passage Generator (PG)
 **Audience:** APoRia developers, reviewers and future research collaborators
 
-> Start here. This revision supersedes the earlier single agent / local-Qwen-first implementation plan. It separates TWO actual memory-management agents from ONE foreground feedback LLM. We are prioritizing a demonstrable memory architecture, not a large deployment or a full research product.
+> **v0.4 update:** Cloud deployment is postponed until the full localhost system is integrated and demonstrated. VoxTrace now uses **two LLM providers** (**OpenAI direct** for **UMA** `gpt-5.4-mini-2026-03-17`; **OpenRouter** for **AMA**, **FL**, and the new stateless **PG — Passage Generator**) over the same deterministic sole-writer SQLite memory service. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Agreed design in one minute
 
 1. Azure Speech assesses recordings; deterministic backend code normalizes and stores provider evidence. It is not an AI agent's job to recalculate provider scores.
-2. **Agent 1 — Assessment Memory Agent (AMA):** background collector/consolidator. Inspects current and older evidence, selects relevant observations, updates long-term patterns, investigates uncertainty, and proposes structured memory changes. Intended to scale independently.
-3. **Feedback LLM (FL):** foreground communication model, distinct from both agents. Runs on the full **normalized current session evidence** (all relevant attempts, not raw audio or unbounded provider JSON) plus a compact, versioned historical learner report fetched from shared memory. Generates understandable, personalized feedback. It is a read-only LLM inference role, not an autonomous agent or memory writer. Fast hosted model with sufficient context and usable rate limits.
-4. **Agent 2 — User Memory Agent (UMA):** processes the learner's natural-language response to their feedback. Reads the existing shared memory, extracts useful preferences, goals, corrections and other meaningful facts, resolves contradictions, distinguishes time-limited vs durable information, and proposes validated writes. It is NOT simply a feedback explainer.
-5. Both agents read the same authorized user memory and contribute different evidence classes; the next feedback generation consumes the latest committed historical report. An LLM's text is not automatically a fact.
+2. **Agent 1 — Assessment Memory Agent (AMA · OpenRouter, lightweight Qwen):** background collector/consolidator. Inspects current and older evidence, selects relevant observations, updates long-term patterns, investigates uncertainty, and proposes structured memory changes.
+3. **Feedback LLM (FL · OpenRouter, capable multilingual model):** foreground read-only communication role. Runs on the full **normalized current session evidence** plus the compact committed historical learner report (preserving `no_memory` comparison mode).
+4. **Agent 2 — User Memory Agent (UMA · OpenAI direct, `gpt-5.4-mini-2026-03-17`):** processes the learner's natural-language response to feedback. Reads shared memory, extracts durable preferences, temporary goals, corrections, contradictions, and disputes, and proposes validated writes.
+5. **Passage Generator (PG · OpenRouter, lightweight multilingual model):** stateless read-only content-generation service (not an autonomous memory agent). Generates adaptive reading passages from target language/difficulty, AMA weaknesses, UMA preferences/goals, committed memory, and requested length.
+6. Both agents read the same authorized user memory and contribute different evidence classes; FL and PG consume committed memory in read-only mode. An LLM's text is not automatically a fact.
 
-**Hackathon:** all model roles can run via OpenRouter, actual model IDs to be tested; one lightweight backend, persistent PostgreSQL, simple jobs/status and scoped memory tools. Do not require Azure VM provisioning or local Qwen before submission.
+**Localhost sprint (v0.4):** FastAPI + SQLite WAL + React/Vite frontend on localhost. Do not implement cloud deployment, PostgreSQL migration, Redis, GPU hosting, self-hosted models, or distributed workers yet.
 
-**Later:** independently scale feedback and background agents; evaluate an 8 GiB Azure VM with Qwen for AMA only; keep JNU/EFLU research as a future proposal.
+**Later:** evaluate deployment via Hugging Face Spaces, Supabase Auth, Cloudflare Pages, and Cloudflare R2; optionally benchmark local Qwen for AMA; keep JNU/EFLU research as a future proposal.
 
-| Role | Input | Output | Memory access |
-|---|---|---|---|
-| AMA | Current/old normalized assessment evidence + shared history | Evidence-backed pattern/observation proposals and compact report | Scoped read; assessment-domain proposals |
-| FL | Full normalized current session + compact shared historical report | Human-readable tailored feedback, question or recommendation | Scoped read only; no write tools |
-| UMA | User reply to feedback + relevant existing memory | Natural-language fact classification, corrections and preference/goal change proposals | Scoped read; user-statement-domain proposals |
-| Memory service (deterministic) | Verified evidence and proposed mutations | One coherent shared memory snapshot with revision | Only service may commit; user rights priority |
+| Role | Provider | Input | Output | Memory access |
+|---|---|---|---|---|
+| AMA | OpenRouter (lightweight Qwen) | Current/old normalized assessment evidence + shared history | Evidence-backed pattern/observation proposals | Scoped read; assessment-domain proposals |
+| UMA | OpenAI direct (`gpt-5.4-mini-2026-03-17`) | User reply to feedback + relevant existing memory | Fact classification, corrections, preferences/goals, disputes | Scoped read; user-statement-domain proposals |
+| FL | OpenRouter (capable multilingual) | Full normalized current session + compact shared historical report | Human-readable tailored feedback (supports `no_memory` mode) | Scoped read only; no write tools |
+| PG | OpenRouter (lightweight multilingual) | Target locale/difficulty/length + committed report (AMA + UMA) | Adaptive reading passage | Scoped read only; no write tools |
+| Memory service (deterministic) | Local Python + SQLite WAL | Verified evidence and proposed mutations | One coherent shared memory snapshot with revision | Only service may commit; user rights priority |
 
 ## Read in this order
 

@@ -1,8 +1,13 @@
-# Proposed API and data contracts — v0.3
+# Proposed API and data contracts — v0.4
 
 [Index](README.md) · [Architecture](ARCHITECTURE.md) · [Memory](MEMORY_DESIGN.md)
 
-The following are proposed interfaces; inspect actual repository before implementing. Session feedback, assessment background memory and user-reply memory are explicitly separate operations.
+> **v0.4 additions (27 December 2026):**
+> - **Passage Generator endpoint:** `POST /api/v1/passages/generate` — stateless read-only adaptive passage generation taking `locale`, `difficulty`, `target_length` (words/sentences), and committed learner memory (`based_on_revision`). Returns generated passage text, targeted feature keys, `provider`, `model_id`, and `used_fallback`.
+> - **Per-role provider + model configuration:** `GET/PATCH /api/v1/me/models` covers `ama_provider`/`ama_model`, `uma_provider`/`uma_model`, `fl_provider`/`fl_model`, and `pg_provider`/`pg_model`.
+> - **Provider-independent LLM interface:** supports both direct OpenAI API (`OPENAI_API_KEY`) and OpenRouter (`OPENROUTER_API_KEY`) with structured JSON validation, timeouts, bounded retries, token/latency logging, and explicit deterministic fallback.
+
+The following are proposed interfaces; inspect actual repository before implementing. Session feedback, assessment background memory, user-reply memory, and passage generation are explicitly separate operations.
 
 ## 1. API conventions
 
