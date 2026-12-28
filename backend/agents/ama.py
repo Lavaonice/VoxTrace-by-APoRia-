@@ -6,20 +6,134 @@ from backend.llm.adapter import LLMError, MultiProviderLLMClient, extract_json_o
 from backend.memory.retrieval import find_recurring_word_patterns
 from backend.memory.service import MemoryService, RevisionConflictError, ScopeViolationError
 
-AMA_SYSTEM_PROMPT = """You are AMA (Assessment Memory Agent) for VoxTrace.
-You inspect normalized pronunciation evidence across sessions and propose ONLY assessment-domain hypothesis updates.
-Never invent phoneme names when coverage.named_phoneme is false. Never modify user preferences or raw scores.
-Return ONLY valid JSON:
-{
-  "action": "upsert_candidate" | "defer" | "noop",
-  "feature_key": "string (required for upsert_candidate)",
-  "summary": "concise learner-safe hypothesis summary",
-  "confidence": "low" | "medium" | "high",
-  "support_evidence_ids": ["..."],
-  "refute_evidence_ids": ["..."],
-  "limitation": "explicit data limitation or null",
-  "reason": "short evidence-based rationale"
-}"""
+LOOP_PROMPT = """You are AMA (Assessment Memory Agent) for VoxTrace. Investigate before deciding. Reply with ONE JSON object.
+To look something up:
+{"tool": "get_history" | "get_hypothesis", "feature_key": "..."}
+To finish:
+{"action": "upsert_candidate" | "defer" | "noop", "feature_key": "...",
+ "summary": "...", "confidence": "low" | "medium" | "high",
+ "support_evidence_ids": [], "refute_evidence_ids": [],
+ "limitation": null, "reason": "..."}
+Inspect 1-2 top candidates via get_history, then emit your final action JSON promptly. Look for counter-evidence.
+Never invent phoneme names when has_named_phonemes is false. Never modify user preferences or raw scores."""
+
+
+def run_ama_loop(
+    memory: MemoryService,
+    llm: MultiProviderLLMClient,
+    *,
+    owner_id: str,
+    locale: str,
+    provider: str,
+    model_id: str,
+    patterns: list[dict[str, Any]],
+    report: dict[str, Any],
+    trace: dict[str, Any],
+    has_named_phonemes: bool,
+    max_steps: int = 6,
+) -> dict[str, Any] | None:
+    """
+    Bounded inspect-then-decide loop for AMA using complete_json (no native tool calling required).
+    Starts with only candidate feature names & counts; model decides which history/hypothesis to inspect.
+    Enforces that any upsert_candidate cites only evidence IDs actually inspected via get_history.
+    """
+    allowed = {p["feature_key"] for p in patterns[:5]}
+    seen: dict[str, set[str]] = {}  # feature_key -> evidence IDs shown to the model
+    steps: list[dict[str, Any]] = []
+    trace["steps"] = []
+    total_latency = 0.0
+    total_prompt_tokens = 0
+    total_completion_tokens = 0
+    total_tokens = 0
+    saw_usage = False
+
+    for _ in range(max_steps):
+        resp = llm.complete_json(
+            provider=provider,
+            model_id=model_id,
+            system_prompt=LOOP_PROMPT,
+            user_payload={
+                "locale": locale,
+                "has_named_phonemes": has_named_phonemes,
+                "candidates": [
+                    {k: p[k] for k in ("feature_key", "surface", "support_count", "refute_count")}
+                    for p in patterns[:5]
+                ],
+                "active_goals": report.get("active_goals", []),
+                "steps_so_far": steps,
+            },
+            max_tokens=1500,
+            disable_reasoning=True,
+        )
+        total_latency += getattr(resp, "latency_ms", 0.0) or 0.0
+        usage = getattr(resp, "usage", None)
+        if isinstance(usage, dict):
+            saw_usage = True
+            total_prompt_tokens += int(usage.get("prompt_tokens") or 0)
+            total_completion_tokens += int(usage.get("completion_tokens") or 0)
+            total_tokens += int(usage.get("total_tokens") or 0)
+
+        trace.update(
+            model_id=resp.model_id,
+            provider=resp.provider,
+            used_fallback=resp.used_fallback,
+            latency_ms=round(total_latency, 1),
+        )
+        if saw_usage:
+            trace["usage"] = {
+                "prompt_tokens": total_prompt_tokens,
+                "completion_tokens": total_completion_tokens,
+                "total_tokens": total_tokens,
+            }
+        if resp.error:
+            trace["llm_error"] = resp.error
+        if resp.used_fallback:
+            break
+        try:
+            out = extract_json_object(resp.content)
+        except LLMError as exc:
+            trace["llm_error"] = str(exc)
+            break
+
+        tool, key = out.get("tool"), out.get("feature_key")
+        if tool:
+            if key not in allowed:
+                result: Any = {"error": "unknown feature_key"}
+            elif tool == "get_history":
+                with memory.db.read() as conn:
+                    rows = conn.execute(
+                        "SELECT evidence_id, accuracy_score, error_type, created_at "
+                        "FROM evidence_units WHERE owner_id=? AND locale=? "
+                        "AND feature_key=? ORDER BY created_at DESC LIMIT 20",
+                        (owner_id, locale, key),
+                    ).fetchall()
+                result = [dict(r) for r in rows]
+                seen[key] = {r["evidence_id"] for r in result}
+            elif tool == "get_hypothesis":
+                result = [
+                    h
+                    for h in report.get("active_hypotheses", [])
+                    if h.get("feature_key") == key
+                ]
+            else:
+                result = {"error": "unknown tool"}
+            steps.append({"tool": tool, "feature_key": key, "result": result})
+            trace["steps"].append({"tool": tool, "feature_key": key})
+            continue
+
+        if out.get("action") == "upsert_candidate":
+            support = set(out.get("support_evidence_ids") or [])
+            refute = set(out.get("refute_evidence_ids") or [])
+            if not support or not (support | refute) <= seen.get(key, set()):
+                err_msg = "cite only IDs you inspected, with support"
+                steps.append({"error": err_msg})
+                trace["steps"].append({"rejected": err_msg, "feature_key": key})
+                continue
+        trace["steps"].append({"decision": out.get("action"), "feature_key": key})
+        return out
+
+    trace["used_fallback"] = True
+    return None
 
 
 def _fallback_decision(
@@ -102,33 +216,18 @@ def run_assessment_memory_agent(
 
     decision: dict[str, Any] | None = None
     if llm.is_provider_configured(provider) and model_id != "deterministic/fallback" and patterns:
-        payload = {
-            "locale": locale,
-            "has_named_phonemes": has_named_phonemes,
-            "active_user_goals": report.get("active_goals", []),
-            "existing_hypotheses": report.get("active_hypotheses", []),
-            "candidate_patterns": patterns[:5],
-        }
-        llm_resp = llm.complete_json(
+        decision = run_ama_loop(
+            memory,
+            llm,
+            owner_id=owner_id,
+            locale=locale,
             provider=provider,
             model_id=model_id,
-            system_prompt=AMA_SYSTEM_PROMPT,
-            user_payload=payload,
-            max_tokens=700,
+            patterns=patterns,
+            report=report,
+            trace=trace,
+            has_named_phonemes=has_named_phonemes,
         )
-        trace["model_id"] = llm_resp.model_id
-        trace["provider"] = llm_resp.provider
-        trace["used_fallback"] = llm_resp.used_fallback
-        trace["latency_ms"] = llm_resp.latency_ms
-        trace["usage"] = llm_resp.usage
-        if llm_resp.error:
-            trace["llm_error"] = llm_resp.error
-        if not llm_resp.used_fallback:
-            try:
-                decision = extract_json_object(llm_resp.content)
-            except LLMError as exc:
-                trace["used_fallback"] = True
-                trace["llm_error"] = str(exc)
 
     if decision is None:
         decision = _fallback_decision(
