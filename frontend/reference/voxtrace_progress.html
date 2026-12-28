@@ -1,0 +1,1064 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOXTRACE — Progress</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-lime': '#C8EA2B',
+        'on-acid-lime': '#181E00',
+        'warm-amber': '#EAB308',
+        'forest-green': '#1B3B2B',
+        'on-forest-green': '#FFFFFF',
+        'paper-cream': '#F4EFE4',
+        'on-paper-cream': '#1D1C15',
+        'success': '#2D5A3F',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#032517',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B2B',
+        'light-on-primary-container': '#83A590',
+        'light-secondary': '#506354',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D0E5D2',
+        'light-on-secondary-container': '#546758',
+        'light-tertiary': '#1C2300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#2F3900',
+        'light-on-tertiary-container': '#8EA800',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF9EE',
+        'light-on-background': '#1D1C15',
+        'light-surface': '#FEF9EE',
+        'light-surface-dim': '#DEDACF',
+        'light-surface-bright': '#FEF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F3E8',
+        'light-surface-container': '#F2EDE2',
+        'light-surface-container-high': '#EDE8DD',
+        'light-surface-container-highest': '#E7E2D7',
+        'light-on-surface': '#1D1C15',
+        'light-surface-variant': '#DEE4DD',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#323029',
+        'light-inverse-on-surface': '#F5F0E5',
+        'light-inverse-primary': '#ABCFB8',
+        'dark-primary': '#ABCFB8',
+        'dark-on-primary': '#163627',
+        'dark-primary-container': '#1B3B2B',
+        'dark-on-primary-container': '#83A590',
+        'dark-secondary': '#B7CCB9',
+        'dark-on-secondary': '#233427',
+        'dark-secondary-container': '#3B4D3F',
+        'dark-on-secondary-container': '#A9BEAB',
+        'dark-tertiary': '#B3D404',
+        'dark-on-tertiary': '#2B3400',
+        'dark-tertiary-container': '#2F3900',
+        'dark-on-tertiary-container': '#8EA800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15130D',
+        'dark-on-background': '#E7E2D7',
+        'dark-surface': '#15130D',
+        'dark-surface-dim': '#15130D',
+        'dark-surface-bright': '#3B3932',
+        'dark-surface-container-lowest': '#0F0E08',
+        'dark-surface-container-low': '#1D1C15',
+        'dark-surface-container': '#212019',
+        'dark-surface-container-high': '#2C2A23',
+        'dark-surface-container-highest': '#36352D',
+        'dark-on-surface': '#E7E2D7',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#E7E2D7',
+        'dark-inverse-on-surface': '#323029',
+        'dark-inverse-primary': '#456553',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section-sm': '64px',
+        'section-md': '96px',
+        'section-lg': '128px',
+        'page-margin': '48px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"DM Sans"', 'sans-serif'],
+        'headline': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '76px', letterSpacing: '-1.8px', fontWeight: '300' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.4px', fontWeight: '300' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '300' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0.9px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'globe-focus': '650ms',
+        'section-reveal': '500ms',
+        'menu-overlay': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'globe-focus': '0ms',
+        'section-reveal': '0ms',
+        'menu-overlay': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'globe-focus': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'section-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'menu-overlay': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Inversa-inspired full-screen curtain reveal & reverse retraction */
+    #nav-overlay {
+      clip-path: inset(0 0 100% 0);
+      pointer-events: none;
+      transition: clip-path 720ms cubic-bezier(0.77, 0, 0.175, 1) 100ms;
+      will-change: clip-path;
+    }
+    #nav-overlay.is-open {
+      clip-path: inset(0 0 0% 0);
+      pointer-events: auto;
+      transition: clip-path 780ms cubic-bezier(0.77, 0, 0.175, 1) 0ms;
+    }
+    #nav-overlay .menu-header-bar {
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 280ms ease 0ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+    }
+    #nav-overlay.is-open .menu-header-bar {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 420ms ease 140ms, transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+    }
+    #nav-overlay .menu-stagger {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 260ms ease 0ms, transform 320ms cubic-bezier(0.4, 0, 1, 1) 0ms;
+      will-change: opacity, transform;
+    }
+    #nav-overlay.is-open .menu-stagger {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #nav-overlay.is-open .menu-stagger-1 { transition-delay: 200ms; }
+    #nav-overlay.is-open .menu-stagger-2 { transition-delay: 250ms; }
+    #nav-overlay.is-open .menu-stagger-3 { transition-delay: 300ms; }
+    #nav-overlay.is-open .menu-stagger-4 { transition-delay: 350ms; }
+    #nav-overlay.is-open .menu-stagger-5 { transition-delay: 400ms; }
+    #nav-overlay.is-open .menu-stagger-6 { transition-delay: 450ms; }
+
+    /* Hover-only contrast & indicator dot */
+    .menu-nav-link {
+      transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-nav-list:has(.menu-nav-link:hover) .menu-nav-link:not(:hover),
+    .menu-nav-list:has(.menu-nav-link:focus-visible) .menu-nav-link:not(:focus-visible) {
+      opacity: 0.42;
+    }
+    .menu-nav-link:hover,
+    .menu-nav-link:focus-visible {
+      opacity: 1;
+      transform: translateX(8px);
+      outline: none;
+    }
+    .menu-nav-link:hover .nav-link-index,
+    .menu-nav-link:hover .nav-link-label,
+    .menu-nav-link:focus-visible .nav-link-index,
+    .menu-nav-link:focus-visible .nav-link-label {
+      color: #C8EA2B;
+    }
+    .menu-nav-link .nav-active-dot {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 240ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-nav-link:hover .nav-active-dot,
+    .menu-nav-link:focus-visible .nav-active-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Restrained page reveal & staggered session list */
+    @keyframes fade-up-enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-hero {
+      animation: fade-up-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+    }
+    .reveal-chart {
+      animation: fade-up-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+    }
+    .reveal-sessions {
+      animation: fade-up-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+    }
+    .reveal-lower {
+      animation: fade-up-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+    }
+    .session-row-enter {
+      animation: fade-up-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Motion Primitives / 21st.dev Slide Tabs metric selector */
+    .metric-tabs-track {
+      position: relative;
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+    }
+    .metric-tab-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 0;
+      border-radius: 9999px;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                  width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, width;
+      pointer-events: none;
+    }
+    .metric-tab-btn {
+      position: relative;
+      z-index: 1;
+      transition: color 180ms ease;
+    }
+
+    /* Chart point & tooltip interactions */
+    .chart-point-dot {
+      transition: r 150ms ease, fill 150ms ease;
+    }
+    .chart-point-hit {
+      cursor: pointer;
+    }
+    .chart-point-hit:focus-visible {
+      outline: none;
+    }
+    #chart-tooltip {
+      transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    /* Difficult word chips */
+    .weak-word-btn {
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-acid-lime selection:text-on-acid-lime">
+
+  <!-- Full-Screen Editorial Navigation Overlay (Inversa-inspired) -->
+  <div id="nav-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Site navigation" class="fixed inset-0 z-50 bg-forest-green text-on-forest-green flex flex-col justify-between px-page-margin-mobile md:px-page-margin py-gutter-lg">
+    <div class="menu-header-bar relative z-10 flex items-center justify-between border-b border-light-on-primary-container/30 pb-gutter-lg">
+      <a href="../landing-page/VoxTraceLanding.html" class="font-mono text-mono-md uppercase tracking-widest text-on-forest-green">
+        <span data-design-text-token="mono-md">VOXTRACE</span>
+      </a>
+      <button id="close-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-on-primary-container/40 text-on-forest-green transition-colors duration-state-change ease-state-change hover:bg-acid-lime hover:text-on-acid-lime hover:border-acid-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-lime">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <nav class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl py-gutter-lg items-end">
+      <ul class="menu-nav-list lg:col-span-7 flex flex-col gap-gutter-xs md:gap-gutter-sm">
+        <li class="menu-stagger menu-stagger-1">
+          <a href="../landing-page/VoxTraceLanding.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">01</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Overview</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-2">
+          <a href="../practice-setup/VoxTracePracticeSetup.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">02</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Practice</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-3">
+          <a href="../reading-assessment/VoxTraceReadingAssessment.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">03</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">AI Coach</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-4">
+          <a href="VoxTraceProgress.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">04</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-acid-lime transition-colors duration-200">Progress</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-5">
+          <a href="../onboarding-01/VoxTraceOnboarding01.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">05</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Learning Preferences</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li class="menu-stagger menu-stagger-6">
+          <a href="../login/VoxTraceLogin.html" class="menu-nav-link group flex items-center gap-gutter-lg py-gutter-xs">
+            <span data-design-text-token="mono-sm" class="nav-link-index font-mono text-mono-sm text-light-on-primary-container transition-colors duration-200 tabular-nums">06</span>
+            <span data-design-text-token="headline-lg" class="nav-link-label font-display text-headline-lg-mobile md:text-headline-lg text-on-forest-green transition-colors duration-200">Settings</span>
+            <span class="nav-active-dot w-2.5 h-2.5 rounded-full bg-acid-lime shrink-0" aria-hidden="true"></span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="menu-stagger menu-stagger-5 lg:col-span-5 flex flex-col gap-gutter-lg border-t lg:border-t-0 lg:border-l border-light-on-primary-container/30 pt-gutter-lg lg:pt-0 lg:pl-gutter-2xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">Progress Window</span>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-acid-lime">Last 15 Days · Sample</p>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary-container max-w-prose">
+          Track pronunciation clarity over time, revisit recent practice passages, and focus on recurring sound patterns.
+        </p>
+      </div>
+    </nav>
+
+    <div class="menu-stagger menu-stagger-6 flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-on-primary-container/30 pt-gutter-lg">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">12 Languages · Acoustic Assessment · Persistent Memory</span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-primary-container">VOXTRACE STUDIO</span>
+    </div>
+  </div>
+
+  <!-- Minimalist Editorial Progress Shell -->
+  <div class="min-h-[1024px] flex flex-col justify-between bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- TOP: Compact VoxTrace wordmark, preview status, and menu trigger -->
+    <header class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-sm md:py-gutter-md flex items-center justify-between gap-gutter-md border-b border-light-outline-variant/60">
+      <a href="../landing-page/VoxTraceLanding.html" class="font-mono text-mono-md uppercase tracking-widest text-light-on-surface flex items-center gap-gutter-sm transition-opacity duration-state-change hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-forest-green" aria-hidden="true"></span>
+        <span data-design-text-token="mono-md">VOXTRACE</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-md md:gap-gutter-lg">
+        <span data-design-text-token="mono-sm" class="hidden sm:inline font-mono text-mono-sm uppercase tracking-wider text-light-on-surface-variant tabular-nums">
+          SAMPLE PREVIEW · LAST 15 DAYS
+        </span>
+        <button id="open-menu-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" aria-expanded="false" aria-controls="nav-overlay" class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-transparent px-gutter-md py-gutter-xs font-mono text-mono-sm uppercase text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+          <span data-design-text-token="mono-sm">MENU</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 w-full max-w-[1160px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-2xl md:py-section-sm flex flex-col gap-gutter-2xl md:gap-section-sm">
+
+      <!-- 1. HERO & SCORE OVERVIEW -->
+      <section aria-labelledby="progress-heading" class="reveal-hero flex flex-col gap-gutter-xl pb-gutter-2xl border-b border-light-outline-variant">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant inline-flex items-center gap-gutter-xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-acid-lime border border-forest-green" aria-hidden="true"></span>
+              <span>VOXTRACE / PROGRESS</span>
+            </span>
+            <h1 id="progress-heading" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-forest-green text-balance">
+              Your progress, in perspective.
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant">
+              Your speaking journey · Last 15 days
+            </p>
+          </div>
+
+          <!-- Compact Horizontal Score Overview (no oversized cards) -->
+          <div class="grid grid-cols-3 gap-gutter-sm md:gap-gutter-2xl border-t lg:border-t-0 pt-gutter-lg lg:pt-0 border-light-outline-variant">
+            <div class="flex flex-col gap-gutter-xs pr-gutter-sm md:pr-gutter-xl border-r border-light-outline-variant">
+              <span id="ticker-pronunciation" data-target="91" data-design-text-token="headline-lg" class="score-ticker font-display text-headline-lg-mobile md:text-headline-lg text-forest-green tabular-nums">91</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Pronunciation</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs pr-gutter-sm md:pr-gutter-xl border-r border-light-outline-variant">
+              <span id="ticker-accuracy" data-target="93" data-design-text-token="headline-lg" class="score-ticker font-display text-headline-lg-mobile md:text-headline-lg text-light-on-surface tabular-nums">93</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Accuracy</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="ticker-completeness" data-target="96" data-design-text-token="headline-lg" class="score-ticker font-display text-headline-lg-mobile md:text-headline-lg text-light-on-surface tabular-nums">96</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">Completeness</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. YOUR SPEAKING JOURNEY (CENTERPIECE 15-DAY TREND CHART) -->
+      <section aria-labelledby="journey-heading" class="reveal-chart flex flex-col gap-gutter-lg pb-gutter-2xl border-b border-light-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="journey-heading" data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+              Your speaking journey
+            </h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+              LAST 15 DAYS · DEC 14 – DEC 28 · ILLUSTRATIVE SAMPLE DATA
+            </span>
+          </div>
+
+          <!-- Animated Metric Selector (Motion Primitives / 21st.dev Slide Tabs style) -->
+          <div id="metric-tabs" role="tablist" aria-label="Select score metric" class="metric-tabs-track rounded-full bg-light-surface-container border border-light-outline-variant p-1 self-start md:self-auto">
+            <div id="metric-tab-indicator" class="metric-tab-indicator bg-light-surface-container-lowest border border-light-outline-variant/80" aria-hidden="true"></div>
+
+            <button type="button" role="tab" aria-selected="true" data-metric="pronunciation" class="metric-tab-btn rounded-full px-gutter-md py-gutter-xs font-label text-label-lg text-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="label-lg">Pronunciation</span>
+            </button>
+
+            <button type="button" role="tab" aria-selected="false" data-metric="accuracy" class="metric-tab-btn rounded-full px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="label-lg">Accuracy</span>
+            </button>
+
+            <button type="button" role="tab" aria-selected="false" data-metric="completeness" class="metric-tab-btn rounded-full px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="label-lg">Completeness</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clean Single-Line Chart Container -->
+        <div class="relative w-full pt-gutter-sm">
+          <!-- Subtle Hover/Focus Tooltip -->
+          <div id="chart-tooltip" hidden role="status" aria-live="polite" class="absolute z-20 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <span id="tooltip-date" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">DEC 28</span>
+            <div class="flex items-baseline gap-gutter-sm">
+              <span id="tooltip-score" data-design-text-token="title-lg" class="font-title text-title-lg text-forest-green tabular-nums">91%</span>
+              <span id="tooltip-metric" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">PRONUNCIATION</span>
+            </div>
+          </div>
+
+          <svg id="progress-chart-svg" viewBox="0 0 880 280" class="w-full h-auto overflow-visible" role="img" aria-label="15-day speech assessment trend chart showing available assessment points">
+            <!-- Minimal Horizontal Reference Lines (70, 85, 100) -->
+            <line x1="48" y1="32" x2="856" y2="32" stroke="#C1C8C2" stroke-opacity="0.55" stroke-width="1"></line>
+            <line x1="48" y1="127" x2="856" y2="127" stroke="#C1C8C2" stroke-opacity="0.55" stroke-width="1"></line>
+            <line x1="48" y1="222" x2="856" y2="222" stroke="#C1C8C2" stroke-opacity="0.55" stroke-width="1"></line>
+
+            <!-- Y-Axis Minimal Labels -->
+            <text x="34" y="36" text-anchor="end" fill="#727973" font-family="Spline Sans Mono, monospace" font-size="11">100</text>
+            <text x="34" y="131" text-anchor="end" fill="#727973" font-family="Spline Sans Mono, monospace" font-size="11">85</text>
+            <text x="34" y="226" text-anchor="end" fill="#727973" font-family="Spline Sans Mono, monospace" font-size="11">70</text>
+
+            <!-- X-Axis Rolling 15-Day Chronological Labels -->
+            <text x="56" y="256" text-anchor="start" fill="#727973" font-family="Spline Sans Mono, monospace" font-size="11">DEC 14</text>
+            <text x="282" y="256" text-anchor="middle" fill="#727973" font-family="Spline Sans Mono, monospace" font-size="11">DEC 18</text>
+            <text x="510" y="256" text-anchor="middle" fill="#727973" font-family="Spline Sans Mono, monospace" font-size="11">DEC 22</text>
+            <text x="738" y="256" text-anchor="middle" fill="#727973" font-family="Spline Sans Mono, monospace" font-size="11">DEC 26</text>
+            <text x="852" y="256" text-anchor="end" fill="#727973" font-family="Spline Sans Mono, monospace" font-size="11">DEC 28</text>
+
+            <!-- Thin Forest-Green Single Line (no fills, no gradients) -->
+            <path id="chart-line-path" d fill="none" stroke="#1B3B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+
+            <!-- Interactive Data Points Layer (populated by JS for available days only) -->
+            <g id="chart-points-layer"></g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 3. RECENT SESSIONS (MINIMAL CHRONOLOGICAL LIST) -->
+      <section aria-labelledby="sessions-heading" class="reveal-sessions flex flex-col gap-gutter-lg pb-gutter-2xl border-b border-light-outline-variant">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <h2 id="sessions-heading" data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+            Recent sessions
+          </h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+            5 MOST RECENT · CLICK TO INSPECT
+          </span>
+        </div>
+
+        <ul id="recent-sessions-list" class="flex flex-col border-t border-light-outline-variant">
+          <li class="session-row-enter border-b border-light-outline-variant" style="animation-delay: 120ms;">
+            <a href="../speech-assessment-results/VoxTraceSpeechAssessmentResults.html" class="group grid grid-cols-1 md:grid-cols-12 items-baseline md:items-center gap-gutter-sm md:gap-gutter-md py-gutter-md px-gutter-sm -mx-gutter-sm rounded-sm transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="title-lg" class="md:col-span-6 font-title text-title-lg text-light-on-surface group-hover:text-forest-green transition-colors duration-state-change">
+                Morning Rhythm at the Central Station
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                DEC 28
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant">
+                INTERMEDIATE
+              </span>
+              <span data-design-text-token="title-lg" class="md:col-span-2 md:text-right font-title text-title-lg text-forest-green tabular-nums">
+                91%
+              </span>
+            </a>
+          </li>
+
+          <li class="session-row-enter border-b border-light-outline-variant" style="animation-delay: 180ms;">
+            <a href="../speech-assessment-results/VoxTraceSpeechAssessmentResults.html" class="group grid grid-cols-1 md:grid-cols-12 items-baseline md:items-center gap-gutter-sm md:gap-gutter-md py-gutter-md px-gutter-sm -mx-gutter-sm rounded-sm transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="title-lg" class="md:col-span-6 font-title text-title-lg text-light-on-surface group-hover:text-forest-green transition-colors duration-state-change">
+                Harbor Fog and Quiet Trains
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                DEC 26
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant">
+                INTERMEDIATE
+              </span>
+              <span data-design-text-token="title-lg" class="md:col-span-2 md:text-right font-title text-title-lg text-forest-green tabular-nums">
+                89%
+              </span>
+            </a>
+          </li>
+
+          <li class="session-row-enter border-b border-light-outline-variant" style="animation-delay: 240ms;">
+            <a href="../speech-assessment-results/VoxTraceSpeechAssessmentResults.html" class="group grid grid-cols-1 md:grid-cols-12 items-baseline md:items-center gap-gutter-sm md:gap-gutter-md py-gutter-md px-gutter-sm -mx-gutter-sm rounded-sm transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="title-lg" class="md:col-span-6 font-title text-title-lg text-light-on-surface group-hover:text-forest-green transition-colors duration-state-change">
+                Notes from the Seminar Table
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                DEC 25
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant">
+                INTERMEDIATE
+              </span>
+              <span data-design-text-token="title-lg" class="md:col-span-2 md:text-right font-title text-title-lg text-forest-green tabular-nums">
+                88%
+              </span>
+            </a>
+          </li>
+
+          <li class="session-row-enter border-b border-light-outline-variant" style="animation-delay: 300ms;">
+            <a href="../speech-assessment-results/VoxTraceSpeechAssessmentResults.html" class="group grid grid-cols-1 md:grid-cols-12 items-baseline md:items-center gap-gutter-sm md:gap-gutter-md py-gutter-md px-gutter-sm -mx-gutter-sm rounded-sm transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="title-lg" class="md:col-span-6 font-title text-title-lg text-light-on-surface group-hover:text-forest-green transition-colors duration-state-change">
+                Evening Light Over the Terrace
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                DEC 23
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant">
+                INTERMEDIATE
+              </span>
+              <span data-design-text-token="title-lg" class="md:col-span-2 md:text-right font-title text-title-lg text-forest-green tabular-nums">
+                86%
+              </span>
+            </a>
+          </li>
+
+          <li class="session-row-enter border-b border-light-outline-variant" style="animation-delay: 360ms;">
+            <a href="../speech-assessment-results/VoxTraceSpeechAssessmentResults.html" class="group grid grid-cols-1 md:grid-cols-12 items-baseline md:items-center gap-gutter-sm md:gap-gutter-md py-gutter-md px-gutter-sm -mx-gutter-sm rounded-sm transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="title-lg" class="md:col-span-6 font-title text-title-lg text-light-on-surface group-hover:text-forest-green transition-colors duration-state-change">
+                A Measured Conversation at Noon
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                DEC 21
+              </span>
+              <span data-design-text-token="mono-sm" class="md:col-span-2 font-mono text-mono-sm uppercase text-light-on-surface-variant">
+                INTERMEDIATE
+              </span>
+              <span data-design-text-token="title-lg" class="md:col-span-2 md:text-right font-title text-title-lg text-forest-green tabular-nums">
+                84%
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4 & 5. WORDS TO WORK ON + RECURRING PATTERNS -->
+      <section aria-label="Pronunciation patterns and difficult words" class="reveal-lower grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl">
+
+        <!-- Words to work on -->
+        <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+              Words to work on
+            </h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+              SELECT OR HOVER A WORD FOR RECURRING ISSUE
+            </span>
+          </div>
+
+          <div id="weak-words-list" class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" aria-pressed="true" data-word="steadily" data-count="4 occurrences" data-issue="Middle unstressed syllable is often clipped; soften the transition into &#39;-ily&#39; (/ˈstɛd.ə.li/)." class="weak-word-btn inline-flex items-baseline gap-gutter-sm rounded-full border border-forest-green bg-light-surface-container-lowest text-forest-green px-gutter-md py-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">steadily</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4 occurrences</span>
+            </button>
+
+            <button type="button" aria-pressed="false" data-word="deliberate" data-count="3 occurrences" data-issue="Final &#39;-ate&#39; is occasionally over-stressed; reduce the ending to a light schwa (/dɪˈlɪb.ər.ət/)." class="weak-word-btn inline-flex items-baseline gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface hover:border-forest-green/60 px-gutter-md py-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">deliberate</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3 occurrences</span>
+            </button>
+
+            <button type="button" aria-pressed="false" data-word="subtle" data-count="3 occurrences" data-issue="Silent &#39;b&#39; causes brief hesitation; move directly from /ʌ/ into /təl/ (/ˈsʌt.əl/)." class="weak-word-btn inline-flex items-baseline gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface hover:border-forest-green/60 px-gutter-md py-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">subtle</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3 occurrences</span>
+            </button>
+
+            <button type="button" aria-pressed="false" data-word="travelers" data-count="2 occurrences" data-issue="Initial /tr/ cluster sounds slightly heavy; keep the tongue tip light before the vowel." class="weak-word-btn inline-flex items-baseline gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface hover:border-forest-green/60 px-gutter-md py-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">travelers</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 occurrences</span>
+            </button>
+
+            <button type="button" aria-pressed="false" data-word="through" data-count="2 occurrences" data-issue="Voiceless /θ/ onset softens toward /t/ in faster phrases; hold gentle airflow." class="weak-word-btn inline-flex items-baseline gap-gutter-sm rounded-full border border-light-outline-variant bg-transparent text-light-on-surface hover:border-forest-green/60 px-gutter-md py-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">through</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 occurrences</span>
+            </button>
+          </div>
+
+          <!-- Compact Word Detail Panel -->
+          <div id="weak-word-detail" aria-live="polite" class="flex flex-col gap-gutter-xs border-l-2 border-acid-lime pl-gutter-md py-gutter-xs">
+            <div class="flex flex-wrap items-baseline gap-gutter-md">
+              <span id="weak-word-title" data-design-text-token="title-lg" class="font-title text-title-lg text-forest-green">steadily</span>
+              <span id="weak-word-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">4 OCCURRENCES</span>
+            </div>
+            <p id="weak-word-issue" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">
+              Middle unstressed syllable is often clipped; soften the transition into &#39;-ily&#39; (/ˈstɛd.ə.li/).
+            </p>
+          </div>
+        </div>
+
+        <!-- Recurring patterns (Editorial Insight) -->
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md border-t lg:border-t-0 lg:border-l border-light-outline-variant pt-gutter-lg lg:pt-0 lg:pl-gutter-2xl">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant inline-flex items-center gap-gutter-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-acid-lime border border-forest-green" aria-hidden="true"></span>
+            <span>RECURRING PATTERNS</span>
+          </span>
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-forest-green text-balance">
+            Unstressed syllables remain your most frequent pronunciation challenge.
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Across your last nine sessions, stressed vowels and final voiced consonants stayed consistently clear, while three- and four-syllable words occasionally compressed their middle schwa.
+          </p>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- BOTTOM: Compact Editorial Footer -->
+    <footer class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant/60">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+        VOXTRACE · PROGRESS
+      </span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+        © 2026 VOXTRACE
+      </span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // --- 1. Inversa-Inspired Full-Screen Menu Overlay ---
+      const navOverlay = document.getElementById('nav-overlay');
+      const openMenuBtn = document.getElementById('open-menu-btn');
+      const closeMenuBtn = document.getElementById('close-menu-btn');
+      const overlayLinks = navOverlay ? Array.from(navOverlay.querySelectorAll('.menu-nav-link')) : [];
+      let isMenuOpen = false;
+      let restoreFocusOnClose = true;
+
+      function finalizeMenuClose() {
+        if (!navOverlay || isMenuOpen) return;
+        navOverlay.hidden = true;
+        document.body.style.overflow = '';
+        if (restoreFocusOnClose && openMenuBtn) openMenuBtn.focus();
+      }
+
+      function setMenuOpen(open, { restoreFocus = true } = {}) {
+        if (!navOverlay) return;
+        isMenuOpen = open;
+        restoreFocusOnClose = restoreFocus;
+        if (openMenuBtn) openMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        if (open) {
+          navOverlay.hidden = false;
+          navOverlay.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+          void navOverlay.offsetHeight;
+          requestAnimationFrame(() => {
+            navOverlay.classList.add('is-open');
+          });
+          if (closeMenuBtn) closeMenuBtn.focus();
+        } else {
+          navOverlay.setAttribute('aria-hidden', 'true');
+          navOverlay.classList.remove('is-open');
+          if (reducedMotionQuery.matches) {
+            finalizeMenuClose();
+          } else {
+            setTimeout(() => {
+              if (!isMenuOpen && !navOverlay.hidden) finalizeMenuClose();
+            }, 900);
+          }
+        }
+      }
+
+      if (navOverlay) {
+        navOverlay.addEventListener('transitionend', (e) => {
+          if (e.target === navOverlay && e.propertyName === 'clip-path' && !isMenuOpen) {
+            finalizeMenuClose();
+          }
+        });
+      }
+      if (openMenuBtn) openMenuBtn.addEventListener('click', () => setMenuOpen(true));
+      if (closeMenuBtn) closeMenuBtn.addEventListener('click', () => setMenuOpen(false));
+      overlayLinks.forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false, { restoreFocus: false }));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isMenuOpen) setMenuOpen(false);
+      });
+
+      // --- 2. Magic UI Number Ticker (Automatic Subtle Count-Up) ---
+      const tickers = Array.from(document.querySelectorAll('.score-ticker'));
+      if (!reducedMotionQuery.matches && tickers.length > 0) {
+        const DURATION = 950;
+        let tickerStart = null;
+        tickers.forEach((el) => { el.textContent = '0'; });
+
+        function stepTickers(ts) {
+          if (tickerStart === null) tickerStart = ts;
+          const progress = Math.min((ts - tickerStart) / DURATION, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          tickers.forEach((el) => {
+            const target = Number(el.getAttribute('data-target') || '0');
+            el.textContent = String(Math.round(eased * target));
+          });
+          if (progress < 1) {
+            requestAnimationFrame(stepTickers);
+          } else {
+            tickers.forEach((el) => {
+              el.textContent = el.getAttribute('data-target') || '0';
+            });
+          }
+        }
+        requestAnimationFrame(stepTickers);
+      }
+
+      // --- 3. 15-Day Rolling Trend Chart (Available Assessment Points Only) ---
+      // Day index 0 = Dec 14, Day index 14 = Dec 28. Days without assessments are omitted.
+      const ASSESSMENT_POINTS = [
+        { dayIndex: 0, date: 'Dec 14', pronunciation: 78, accuracy: 81, completeness: 88 },
+        { dayIndex: 2, date: 'Dec 16', pronunciation: 80, accuracy: 83, completeness: 90 },
+        { dayIndex: 4, date: 'Dec 18', pronunciation: 81, accuracy: 84, completeness: 91 },
+        { dayIndex: 5, date: 'Dec 19', pronunciation: 83, accuracy: 85, completeness: 92 },
+        { dayIndex: 7, date: 'Dec 21', pronunciation: 84, accuracy: 87, completeness: 93 },
+        { dayIndex: 9, date: 'Dec 23', pronunciation: 86, accuracy: 89, completeness: 94 },
+        { dayIndex: 11, date: 'Dec 25', pronunciation: 88, accuracy: 90, completeness: 95 },
+        { dayIndex: 12, date: 'Dec 26', pronunciation: 89, accuracy: 92, completeness: 95 },
+        { dayIndex: 14, date: 'Dec 28', pronunciation: 91, accuracy: 93, completeness: 96 }
+      ];
+
+      const METRIC_LABELS = {
+        pronunciation: 'Pronunciation',
+        accuracy: 'Accuracy',
+        completeness: 'Completeness'
+      };
+
+      const X_MIN = 56;
+      const X_MAX = 852;
+      const Y_TOP = 32;   // score = 100
+      const Y_BOT = 222;  // score = 70
+      const SCORE_MIN = 70;
+      const SCORE_MAX = 100;
+
+      function getCoords(pt, metric) {
+        const x = X_MIN + (pt.dayIndex / 14) * (X_MAX - X_MIN);
+        const val = pt[metric];
+        const clamped = Math.max(SCORE_MIN, Math.min(SCORE_MAX, val));
+        const y = Y_BOT - ((clamped - SCORE_MIN) / (SCORE_MAX - SCORE_MIN)) * (Y_BOT - Y_TOP);
+        return { x, y, val, date: pt.date };
+      }
+
+      const linePathEl = document.getElementById('chart-line-path');
+      const pointsLayerEl = document.getElementById('chart-points-layer');
+      const chartSvgEl = document.getElementById('progress-chart-svg');
+      const tooltipEl = document.getElementById('chart-tooltip');
+      const tooltipDateEl = document.getElementById('tooltip-date');
+      const tooltipScoreEl = document.getElementById('tooltip-score');
+      const tooltipMetricEl = document.getElementById('tooltip-metric');
+
+      let activeMetric = 'pronunciation';
+      let currentCoords = ASSESSMENT_POINTS.map((pt) => getCoords(pt, activeMetric));
+
+      function buildPathD(coords) {
+        return coords.map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      }
+
+      function showTooltip(coord) {
+        if (!tooltipEl || !chartSvgEl) return;
+        if (tooltipDateEl) tooltipDateEl.textContent = coord.date.toUpperCase();
+        if (tooltipScoreEl) tooltipScoreEl.textContent = `${coord.val}%`;
+        if (tooltipMetricEl) tooltipMetricEl.textContent = METRIC_LABELS[activeMetric].toUpperCase();
+
+        const xPct = (coord.x / 880) * 100;
+        const yPct = (coord.y / 280) * 100;
+        tooltipEl.style.left = `clamp(12px, calc(${xPct.toFixed(1)}% - 56px), calc(100% - 148px))`;
+        tooltipEl.style.top = `max(0px, calc(${yPct.toFixed(1)}% - 74px))`;
+        tooltipEl.hidden = false;
+      }
+
+      function hideTooltip() {
+        if (tooltipEl) tooltipEl.hidden = true;
+      }
+
+      function renderPoints(coords) {
+        if (!pointsLayerEl) return;
+        pointsLayerEl.innerHTML = '';
+        coords.forEach((coord) => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('role', 'button');
+          g.setAttribute('aria-label', `${coord.date}: ${coord.val}% ${METRIC_LABELS[activeMetric]}`);
+          g.classList.add('chart-point-hit');
+
+          const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          hit.setAttribute('cx', coord.x.toFixed(1));
+          hit.setAttribute('cy', coord.y.toFixed(1));
+          hit.setAttribute('r', '14');
+          hit.setAttribute('fill', 'transparent');
+
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', coord.x.toFixed(1));
+          dot.setAttribute('cy', coord.y.toFixed(1));
+          dot.setAttribute('r', '4.5');
+          dot.setAttribute('fill', '#FEF9EE');
+          dot.setAttribute('stroke', '#1B3B2B');
+          dot.setAttribute('stroke-width', '2');
+          dot.classList.add('chart-point-dot');
+
+          g.addEventListener('mouseenter', () => {
+            dot.setAttribute('r', '6');
+            dot.setAttribute('fill', '#C8EA2B');
+            showTooltip(coord);
+          });
+          g.addEventListener('mouseleave', () => {
+            dot.setAttribute('r', '4.5');
+            dot.setAttribute('fill', '#FEF9EE');
+            hideTooltip();
+          });
+          g.addEventListener('focus', () => {
+            dot.setAttribute('r', '6');
+            dot.setAttribute('fill', '#C8EA2B');
+            showTooltip(coord);
+          });
+          g.addEventListener('blur', () => {
+            dot.setAttribute('r', '4.5');
+            dot.setAttribute('fill', '#FEF9EE');
+            hideTooltip();
+          });
+
+          g.appendChild(hit);
+          g.appendChild(dot);
+          pointsLayerEl.appendChild(g);
+        });
+      }
+
+      if (linePathEl) {
+        linePathEl.setAttribute('d', buildPathD(currentCoords));
+        renderPoints(currentCoords);
+
+        if (!reducedMotionQuery.matches) {
+          const totalLen = linePathEl.getTotalLength();
+          linePathEl.style.strokeDasharray = `${totalLen}`;
+          linePathEl.style.strokeDashoffset = `${totalLen}`;
+          requestAnimationFrame(() => {
+            linePathEl.style.transition = 'stroke-dashoffset 850ms cubic-bezier(0.22, 1, 0.36, 1)';
+            linePathEl.style.strokeDashoffset = '0';
+          });
+        }
+      }
+
+      function transitionChartMetric(nextMetric) {
+        if (nextMetric === activeMetric) return;
+        activeMetric = nextMetric;
+        hideTooltip();
+
+        const fromCoords = currentCoords;
+        const toCoords = ASSESSMENT_POINTS.map((pt) => getCoords(pt, nextMetric));
+
+        if (reducedMotionQuery.matches) {
+          currentCoords = toCoords;
+          if (linePathEl) linePathEl.setAttribute('d', buildPathD(currentCoords));
+          renderPoints(currentCoords);
+          return;
+        }
+
+        if (linePathEl) {
+          linePathEl.style.transition = 'none';
+          linePathEl.style.strokeDasharray = 'none';
+          linePathEl.style.strokeDashoffset = '0';
+        }
+
+        const DURATION = 280;
+        let startTs = null;
+        function animateMorph(ts) {
+          if (startTs === null) startTs = ts;
+          const t = Math.min((ts - startTs) / DURATION, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const interp = toCoords.map((target, idx) => ({
+            x: target.x,
+            y: fromCoords[idx].y + (target.y - fromCoords[idx].y) * eased,
+            val: target.val,
+            date: target.date
+          }));
+          if (linePathEl) linePathEl.setAttribute('d', buildPathD(interp));
+          if (t < 1) {
+            requestAnimationFrame(animateMorph);
+          } else {
+            currentCoords = toCoords;
+            if (linePathEl) linePathEl.setAttribute('d', buildPathD(currentCoords));
+            renderPoints(currentCoords);
+          }
+        }
+        requestAnimationFrame(animateMorph);
+      }
+
+      // --- 4. Animated Metric Selector Tabs ---
+      const metricTabsContainer = document.getElementById('metric-tabs');
+      const metricIndicator = document.getElementById('metric-tab-indicator');
+      const metricButtons = metricTabsContainer ? Array.from(metricTabsContainer.querySelectorAll('.metric-tab-btn')) : [];
+
+      function positionTabIndicator(activeBtn) {
+        if (!activeBtn || !metricIndicator) return;
+        metricIndicator.style.width = `${activeBtn.offsetWidth}px`;
+        metricIndicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      }
+
+      function setMetricTab(metric) {
+        let activeBtn = null;
+        metricButtons.forEach((btn) => {
+          const isMatch = btn.getAttribute('data-metric') === metric;
+          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+          btn.classList.toggle('text-forest-green', isMatch);
+          btn.classList.toggle('text-light-on-surface-variant', !isMatch);
+          if (isMatch) activeBtn = btn;
+        });
+        positionTabIndicator(activeBtn);
+        transitionChartMetric(metric);
+      }
+
+      metricButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-metric');
+          if (m) setMetricTab(m);
+        });
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            const next = metricButtons[(idx + 1) % metricButtons.length];
+            next.focus();
+            setMetricTab(next.getAttribute('data-metric'));
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prev = metricButtons[(idx - 1 + metricButtons.length) % metricButtons.length];
+            prev.focus();
+            setMetricTab(prev.getAttribute('data-metric'));
+          }
+        });
+      });
+
+      requestAnimationFrame(() => {
+        const initialActive = metricButtons.find((b) => b.getAttribute('aria-selected') === 'true');
+        positionTabIndicator(initialActive);
+      });
+      window.addEventListener('resize', () => {
+        const currentActive = metricButtons.find((b) => b.getAttribute('aria-selected') === 'true');
+        positionTabIndicator(currentActive);
+      });
+
+      // --- 5. Words to Work On Detail Interaction ---
+      const weakWordBtns = Array.from(document.querySelectorAll('#weak-words-list .weak-word-btn'));
+      const weakWordTitle = document.getElementById('weak-word-title');
+      const weakWordCount = document.getElementById('weak-word-count');
+      const weakWordIssue = document.getElementById('weak-word-issue');
+
+      function selectWeakWord(btn) {
+        if (!btn) return;
+        weakWordBtns.forEach((b) => {
+          const isSelected = b === btn;
+          b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          b.classList.toggle('border-forest-green', isSelected);
+          b.classList.toggle('bg-light-surface-container-lowest', isSelected);
+          b.classList.toggle('text-forest-green', isSelected);
+          b.classList.toggle('border-light-outline-variant', !isSelected);
+          b.classList.toggle('bg-transparent', !isSelected);
+          b.classList.toggle('text-light-on-surface', !isSelected);
+        });
+        if (weakWordTitle) weakWordTitle.textContent = btn.getAttribute('data-word') || '';
+        if (weakWordCount) weakWordCount.textContent = (btn.getAttribute('data-count') || '').toUpperCase();
+        if (weakWordIssue) weakWordIssue.textContent = btn.getAttribute('data-issue') || '';
+      }
+
+      weakWordBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectWeakWord(btn));
+        btn.addEventListener('mouseenter', () => selectWeakWord(btn));
+        btn.addEventListener('focus', () => selectWeakWord(btn));
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOXTRACE — Onboarding 05 / 07</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-lime': '#C8EA2B',
+        'on-acid-lime': '#181E00',
+        'warm-amber': '#EAB308',
+        'forest-green': '#1B3B2B',
+        'on-forest-green': '#FFFFFF',
+        'paper-cream': '#F4EFE4',
+        'on-paper-cream': '#1D1C15',
+        'success': '#2D5A3F',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#032517',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B3B2B',
+        'light-on-primary-container': '#83A590',
+        'light-secondary': '#506354',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D0E5D2',
+        'light-on-secondary-container': '#546758',
+        'light-tertiary': '#1C2300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#2F3900',
+        'light-on-tertiary-container': '#8EA800',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF9EE',
+        'light-on-background': '#1D1C15',
+        'light-surface': '#FEF9EE',
+        'light-surface-dim': '#DEDACF',
+        'light-surface-bright': '#FEF9EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F3E8',
+        'light-surface-container': '#F2EDE2',
+        'light-surface-container-high': '#EDE8DD',
+        'light-surface-container-highest': '#E7E2D7',
+        'light-on-surface': '#1D1C15',
+        'light-surface-variant': '#DEE4DD',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#323029',
+        'light-inverse-on-surface': '#F5F0E5',
+        'light-inverse-primary': '#ABCFB8',
+        'dark-primary': '#ABCFB8',
+        'dark-on-primary': '#163627',
+        'dark-primary-container': '#1B3B2B',
+        'dark-on-primary-container': '#83A590',
+        'dark-secondary': '#B7CCB9',
+        'dark-on-secondary': '#233427',
+        'dark-secondary-container': '#3B4D3F',
+        'dark-on-secondary-container': '#A9BEAB',
+        'dark-tertiary': '#B3D404',
+        'dark-on-tertiary': '#2B3400',
+        'dark-tertiary-container': '#2F3900',
+        'dark-on-tertiary-container': '#8EA800',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15130D',
+        'dark-on-background': '#E7E2D7',
+        'dark-surface': '#15130D',
+        'dark-surface-dim': '#15130D',
+        'dark-surface-bright': '#3B3932',
+        'dark-surface-container-lowest': '#0F0E08',
+        'dark-surface-container-low': '#1D1C15',
+        'dark-surface-container': '#212019',
+        'dark-surface-container-high': '#2C2A23',
+        'dark-surface-container-highest': '#36352D',
+        'dark-on-surface': '#E7E2D7',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#E7E2D7',
+        'dark-inverse-on-surface': '#323029',
+        'dark-inverse-primary': '#456553',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section-sm': '64px',
+        'section-md': '96px',
+        'section-lg': '128px',
+        'page-margin': '48px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"DM Sans"', 'sans-serif'],
+        'headline': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '76px', letterSpacing: '-1.8px', fontWeight: '300' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '300' }],
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.4px', fontWeight: '300' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.6px', fontWeight: '300' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '300' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0.9px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'globe-focus': '650ms',
+        'section-reveal': '500ms',
+        'menu-overlay': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'globe-focus': '0ms',
+        'section-reveal': '0ms',
+        'menu-overlay': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'globe-focus': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'section-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+        'menu-overlay': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    .answer-option {
+      transition: color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .answer-option[aria-checked="false"] {
+      color: #727973;
+      opacity: 0.82;
+    }
+    .answer-option[aria-checked="false"]:hover,
+    .answer-option[aria-checked="false"]:focus-visible {
+      color: #1D1C15;
+      opacity: 1;
+      transform: translateX(6px);
+    }
+    .answer-option[aria-checked="true"] {
+      color: #032517;
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .answer-dot {
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 200ms ease;
+    }
+    .answer-option[aria-checked="true"] .answer-dot {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* 3D Swing Transition Stage */
+    .swing-viewport {
+      perspective: 1400px;
+      perspective-origin: 50% 60%;
+    }
+    .onboarding-stage {
+      position: relative;
+      z-index: 2;
+      transform-origin: 92% 96%;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: transform 760ms cubic-bezier(0.76, 0, 0.24, 1),
+                  opacity 640ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .onboarding-stage.is-dimming {
+      opacity: 0.86;
+      transform: translate3d(0, 0, -18px) scale(0.992);
+      transition: transform 110ms ease-out, opacity 110ms ease-out;
+    }
+    .onboarding-stage.is-swinging-out {
+      opacity: 0;
+      transform: rotateX(14deg) rotateY(-26deg) rotateZ(-14deg) translate3d(8%, 10%, -240px) scale(0.9);
+      pointer-events: none;
+    }
+
+    .incoming-stage {
+      z-index: 1;
+      opacity: 0;
+      transform: translate3d(0, 24px, -80px) scale(0.96);
+      will-change: transform, opacity;
+      transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+                  opacity 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+    }
+    .incoming-stage.is-entering {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .incoming-stage .incoming-stagger {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) 260ms,
+                  transform 460ms cubic-bezier(0.22, 1, 0.36, 1) 260ms;
+    }
+    .incoming-stage.is-entering .incoming-stagger {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .incoming-progress-fill {
+      transition: width 540ms cubic-bezier(0.22, 1, 0.36, 1) 260ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-acid-lime selection:text-on-acid-lime overflow-x-hidden">
+
+  <div class="relative min-h-[1024px] flex flex-col justify-between bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Editorial Header -->
+    <header class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-lg flex items-center justify-between border-b border-light-outline-variant/60">
+      <a href="../landing-page/VoxTraceLanding.html" class="inline-flex items-center gap-gutter-sm font-mono text-mono-md uppercase tracking-widest text-light-on-surface transition-opacity duration-state-change hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-forest-green" aria-hidden="true"></span>
+        <span data-design-text-token="mono-md">VOXTRACE</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-lg">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+          ONBOARDING · 05 / 07
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Two-Panel Onboarding Stage with 3D Swing Perspective -->
+    <main class="swing-viewport relative flex-1 flex items-center justify-center w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-xl md:py-section-sm">
+
+      <!-- Incoming Stage Preview -->
+      <div id="incoming-stage" hidden aria-hidden="true" class="incoming-stage absolute inset-x-page-margin-mobile md:inset-x-page-margin grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest rounded-sm overflow-hidden">
+        <div class="lg:col-span-7 bg-light-surface-container-lowest px-gutter-xl md:px-gutter-2xl py-gutter-2xl md:py-section-sm flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-light-outline-variant">
+          <div class="incoming-stagger flex flex-col gap-gutter-md">
+            <span class="font-mono text-mono-sm uppercase text-light-on-surface-variant">SELECT LEARNING STYLE</span>
+            <div class="flex flex-col items-start gap-gutter-sm">
+              <span class="font-display text-headline-lg-mobile md:text-display-lg text-light-outline">Conversation-driven</span>
+              <span class="font-display text-headline-lg-mobile md:text-display-lg text-light-outline">Grammar-focused</span>
+              <span class="font-display text-headline-lg-mobile md:text-display-lg text-light-outline">Listening-oriented</span>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-light-surface-container-low px-gutter-xl md:px-gutter-2xl py-gutter-2xl md:py-section-sm flex flex-col justify-between gap-gutter-2xl">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-md text-forest-green tabular-nums">06 / 07</span>
+              <span class="font-mono text-mono-sm uppercase text-light-on-surface-variant">SELECT ONE</span>
+            </div>
+            <div class="w-full h-px bg-light-outline-variant overflow-hidden">
+              <div id="incoming-progress-bar" class="incoming-progress-fill h-full bg-forest-green" style="width: 71.4286%;"></div>
+            </div>
+          </div>
+          <div class="incoming-stagger flex flex-col gap-gutter-lg my-auto">
+            <p class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">Which learning style suits you best?</p>
+          </div>
+          <div class="pt-gutter-lg border-t border-light-outline-variant/70 flex justify-between">
+            <span class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant px-gutter-lg py-gutter-md font-label text-label-lg text-light-on-surface-variant">Back</span>
+            <span class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant px-gutter-xl py-gutter-md font-label text-label-lg">Next</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Question 05 / 07 Stage -->
+      <section id="onboarding-stage" aria-label="Onboarding step 05 of 07" class="onboarding-stage w-full grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest rounded-sm overflow-hidden">
+
+        <!-- LEFT PANEL (58% / 7 cols): Large Typographic Answer-Selection Centerpiece (Multiple Selection) -->
+        <div class="lg:col-span-7 bg-light-surface-container-lowest px-gutter-xl md:px-gutter-2xl py-gutter-2xl md:py-section-sm flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-light-outline-variant">
+          <div class="flex flex-col gap-gutter-lg">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">
+              SELECT ALL THAT APPLY
+            </span>
+
+            <div id="answer-list" role="group" aria-label="What topics are interesting to you?" class="flex flex-col items-start gap-gutter-sm pr-gutter-sm w-full min-w-0">
+              <button type="button" role="checkbox" aria-checked="false" data-value="Everyday life" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Everyday life</span>
+              </button>
+
+              <button type="button" role="checkbox" aria-checked="false" data-value="Business" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Business</span>
+              </button>
+
+              <button type="button" role="checkbox" aria-checked="false" data-value="Traveling" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Traveling</span>
+              </button>
+
+              <button type="button" role="checkbox" aria-checked="false" data-value="Small Talk" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Small Talk</span>
+              </button>
+
+              <button type="button" role="checkbox" aria-checked="false" data-value="Accents" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Accents</span>
+              </button>
+
+              <button type="button" role="checkbox" aria-checked="false" data-value="Slang" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Slang</span>
+              </button>
+
+              <button type="button" role="checkbox" aria-checked="false" data-value="Academia" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Academia</span>
+              </button>
+
+              <button type="button" role="checkbox" aria-checked="false" data-value="Fun vocabulary from TV series" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Fun vocabulary from TV series</span>
+              </button>
+
+              <button type="button" role="checkbox" aria-checked="false" data-value="Culture &amp; Holidays" class="answer-option group inline-flex items-center gap-gutter-md text-left py-gutter-xs min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green rounded-sm">
+                <span class="answer-dot w-2.5 h-2.5 rounded-full bg-acid-lime border border-forest-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg min-w-0 break-words">Culture &amp; Holidays</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL (42% / 5 cols) -->
+        <div class="lg:col-span-5 bg-light-surface-container-low px-gutter-xl md:px-gutter-2xl py-gutter-2xl md:py-section-sm flex flex-col justify-between gap-gutter-2xl">
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-forest-green tabular-nums">
+                05 / 07
+              </span>
+              <span id="selected-summary" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant tabular-nums">
+                0 SELECTED
+              </span>
+            </div>
+
+            <div class="w-full h-px bg-light-outline-variant overflow-hidden" role="progressbar" aria-valuenow="5" aria-valuemin="1" aria-valuemax="7" aria-label="Onboarding progress: step 5 of 7">
+              <div class="h-full bg-forest-green" style="width: 71.4286%;"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-lg my-auto">
+            <h1 data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+              What topics are interesting to you?
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+              Your reading passages and speaking prompts will be curated around the subjects you enjoy most.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-lg border-t border-light-outline-variant/70">
+            <a id="back-btn" href="../onboarding-04/VoxTraceOnboarding04.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center gap-gutter-xs rounded-full border border-light-outline-variant bg-transparent text-light-on-surface-variant px-gutter-lg py-gutter-md font-label text-label-lg transition-colors duration-state-change hover:text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-lg">Back</span>
+            </a>
+
+            <button id="next-btn" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary-disabled" type="button" disabled aria-disabled="true" class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant cursor-not-allowed px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-low">
+              <span data-design-text-token="label-lg">Next</span>
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="w-full max-w-[1360px] mx-auto px-page-margin-mobile md:px-page-margin py-gutter-lg flex items-center justify-between border-t border-light-outline-variant/60">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">VOXTRACE · PERSONALIZED ONBOARDING</span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-light-on-surface-variant">© 2026 VOXTRACE</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'voxtrace_onboarding_step_05';
+      const NEXT_URL = '../onboarding-06/VoxTraceOnboarding06.html';
+      const NEXT_PROGRESS = '85.7143%';
+
+      const answerButtons = Array.from(document.querySelectorAll('#answer-list .answer-option'));
+      const selectedSummaryEl = document.getElementById('selected-summary');
+      const nextBtn = document.getElementById('next-btn');
+      const stageEl = document.getElementById('onboarding-stage');
+      const incomingEl = document.getElementById('incoming-stage');
+      const incomingProgressBar = document.getElementById('incoming-progress-bar');
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const selectedSet = new Set();
+      let isTransitioning = false;
+
+      function syncUI() {
+        const count = selectedSet.size;
+        answerButtons.forEach((item) => {
+          const val = item.getAttribute('data-value');
+          item.setAttribute('aria-checked', selectedSet.has(val) ? 'true' : 'false');
+        });
+        if (selectedSummaryEl) selectedSummaryEl.textContent = `${count} SELECTED`;
+        if (nextBtn) {
+          const enabled = count > 0;
+          nextBtn.disabled = !enabled;
+          nextBtn.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+          nextBtn.className = enabled
+            ? 'inline-flex items-center justify-center gap-gutter-sm rounded-full bg-acid-lime text-on-acid-lime px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-forest-green hover:text-on-forest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-low'
+            : 'inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant cursor-not-allowed px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-low';
+        }
+      }
+
+      function toggleOption(btn) {
+        const val = btn.getAttribute('data-value');
+        if (!val) return;
+        if (selectedSet.has(val)) {
+          selectedSet.delete(val);
+        } else {
+          selectedSet.add(val);
+        }
+        syncUI();
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(selectedSet)));
+        } catch (_) {}
+      }
+
+      try {
+        const saved = sessionStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) parsed.forEach((v) => selectedSet.add(v));
+        }
+      } catch (_) {}
+      syncUI();
+
+      answerButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => toggleOption(btn));
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            answerButtons[(idx + 1) % answerButtons.length].focus();
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            answerButtons[(idx - 1 + answerButtons.length) % answerButtons.length].focus();
+          }
+        });
+      });
+
+      if (nextBtn && stageEl) {
+        nextBtn.addEventListener('click', () => {
+          if (selectedSet.size === 0 || isTransitioning) return;
+          isTransitioning = true;
+
+          if (reducedMotionQuery.matches) {
+            window.location.href = NEXT_URL;
+            return;
+          }
+
+          if (incomingEl) {
+            incomingEl.hidden = false;
+            void incomingEl.offsetHeight;
+          }
+
+          stageEl.classList.add('is-dimming');
+
+          setTimeout(() => {
+            stageEl.classList.remove('is-dimming');
+            stageEl.classList.add('is-swinging-out');
+            if (incomingEl) incomingEl.classList.add('is-entering');
+            if (incomingProgressBar) incomingProgressBar.style.width = NEXT_PROGRESS;
+
+            setTimeout(() => {
+              window.location.href = NEXT_URL;
+            }, 720);
+          }, 110);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
