@@ -73,6 +73,7 @@ export function ProgressPage() {
   const openMenuBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const [data, setData] = useState<ProgressDashboardData | null>(null);
+  const [selectedLocale, setSelectedLocale] = useState<string>('all');
   const [showSamplePreview, setShowSamplePreview] = useState(false);
   const [metric, setMetric] = useState<ProgressMetric>('pronunciation');
   const [selectedWeakIdx, setSelectedWeakIdx] = useState(0);
@@ -80,7 +81,7 @@ export function ProgressPage() {
   useEffect(() => {
     if (authLoading) return;
     let active = true;
-    loadProgressData(effectiveUserId).then((loaded) => {
+    loadProgressData(effectiveUserId, selectedLocale).then((loaded) => {
       if (!active) return;
       setData(loaded);
       setSelectedWeakIdx(0);
@@ -88,7 +89,9 @@ export function ProgressPage() {
     return () => {
       active = false;
     };
-  }, [effectiveUserId, authLoading]);
+  }, [effectiveUserId, authLoading, selectedLocale]);
+
+  const practicedLocales = data?.practicedLocales ?? [];
 
   const activeData = showSamplePreview ? getIllustrativeSampleProgressData() : data;
   const weakWords = activeData?.weakWords ?? [];
@@ -189,9 +192,29 @@ export function ProgressPage() {
                 >
                   Your progress, in perspective.
                 </h1>
-                <p className="font-body text-body-lg text-light-on-surface-variant">
-                  Your speaking journey · Last 15 days
-                </p>
+                <div className="flex flex-wrap items-center gap-gutter-md">
+                  <p className="font-body text-body-lg text-light-on-surface-variant">
+                    Your speaking journey · Last 15 days
+                  </p>
+                  {!showSamplePreview && practicedLocales.length > 0 && (
+                    <label className="inline-flex items-center gap-gutter-xs">
+                      <span className="sr-only">Filter progress by language</span>
+                      <select
+                        id="progress-language-filter"
+                        value={selectedLocale}
+                        onChange={(e) => setSelectedLocale(e.target.value)}
+                        className="rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-1.5 font-mono text-mono-sm uppercase text-light-on-surface focus:border-forest-green focus:ring-0 cursor-pointer"
+                      >
+                        <option value="all">All Languages</option>
+                        {practicedLocales.map((loc) => (
+                          <option key={loc.locale} value={loc.locale}>
+                            {loc.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-gutter-sm md:gap-gutter-2xl border-t lg:border-t-0 pt-gutter-lg lg:pt-0 border-light-outline-variant">

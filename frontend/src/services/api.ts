@@ -344,4 +344,24 @@ export const voxtraceApi = {
       body: JSON.stringify(body),
     });
   },
+  coachChat(
+    userId: string,
+    body: {
+      locale: string;
+      message: string;
+      history: Array<{ role: 'user' | 'assistant'; content: string }>;
+      feedback_id?: string | null;
+    }
+  ) {
+    return apiFetch<{
+      reply: string;
+      turns_used: number;
+      max_turns: number;
+      turn_limit_reached: boolean;
+      memory_updated: boolean;
+    }>('/coach/chat', userId, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
 };

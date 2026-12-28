@@ -114,14 +114,32 @@ export function useUMAConversation(options: {
     return buildContextualStarters(context, isFirstTimeView);
   }, [context, isFirstTimeView]);
 
+  const MAX_TURNS = 5;
+  const activeConversationMessages = history.activeConversation?.messages || [];
+  const turnsUsed = useMemo(
+    () => activeConversationMessages.filter((m) => m.role === 'user').length,
+    [activeConversationMessages]
+  );
+  const turnLimitReached = turnsUsed >= MAX_TURNS;
+
   const sendMessage = useCallback(
     async (rawText: string) => {
       const trimmed = rawText.trim();
       if (!trimmed || isSending || !context) return;
+      if (turnLimitReached) {
+        setErrorBanner(
+          'You have reached the 5-turn limit for this coaching session. Start a new chat to continue.'
+        );
+        return;
+      }
 
       setErrorBanner(null);
       setIsSending(true);
       setComposerText('');
+
+      const priorHistory = activeConversationMessages
+        .filter((m) => (m.role === 'user' || m.role === 'assistant') && m.text.trim())
+        .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.text }));
 
       const activeId =
         !focusResultLanding &&
@@ -166,6 +184,7 @@ export function useUMAConversation(options: {
         const outcome = await sendMessageThroughUmaOrFallback({
           userText: trimmed,
           context,
+          history: priorHistory,
           linkedFeedbackId,
         });
         history.appendMessageToConversation(activeId, outcome.assistantMessage, {
@@ -177,7 +196,7 @@ export function useUMAConversation(options: {
         }
       } catch (err) {
         setErrorBanner(
-          err instanceof Error ? err.message : 'Unable to send message right now.'
+          err instanceof Error ? err.message : 'LLM connection is not working.'
         );
       } finally {
         setIsSending(false);
@@ -186,6 +205,9 @@ export function useUMAConversation(options: {
     [
       isSending,
       context,
+      turnLimitReached,
+      activeConversationMessages,
+      focusResultLanding,
       history,
       realOpeningMessages,
       devModeOverride,
@@ -237,6 +259,9 @@ export function useUMAConversation(options: {
     startNewConversation,
     openSavedConversation,
     sendMessage,
+    turnsUsed,
+    maxTurns: MAX_TURNS,
+    turnLimitReached,
     attachLatestReportPrefix,
     refreshContext,
   };

@@ -14,7 +14,7 @@ import type { AssessmentResultHandoff } from './ReadingAssessmentPage';
 
 export function AiCoachPage() {
   const location = useLocation();
-  const { effectiveUserId, loading: authLoading } = useAuth();
+  const { effectiveUserId, displayName, loading: authLoading } = useAuth();
   const routeState = location.state as
     | { assessmentResult?: AssessmentResultHandoff; fromResults?: boolean }
     | null;
@@ -208,7 +208,7 @@ export function AiCoachPage() {
                       <span>PERSONAL SPEAKING COACH · {uma.context?.languageLabel || 'VOXTRACE'}</span>
                     </span>
                     <h1 className="font-display text-display-lg-mobile md:text-display-lg text-forest-green text-balance">
-                      Welcome back, Anant.
+                      Welcome back, {displayName}.
                     </h1>
                     <p className="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
                       {uma.context?.latestResult
@@ -253,14 +253,14 @@ export function AiCoachPage() {
               value={uma.composerText}
               onChange={uma.setComposerText}
               onSend={(text) => void uma.sendMessage(text)}
-              starters={uma.isFirstTimeView ? [] : uma.starters}
+              starters={uma.isFirstTimeView || uma.turnLimitReached ? [] : uma.starters}
               isSending={uma.isSending}
               latestReportTitle={latestReportTitle}
               onAttachLatestReport={uma.attachLatestReportPrefix}
-              hasLinkedFeedback={Boolean(
-                uma.history.activeConversation?.linkedFeedbackId ||
-                  uma.context?.latestFeedback?.feedback_id
-              )}
+              turnsUsed={uma.turnsUsed}
+              maxTurns={uma.maxTurns}
+              turnLimitReached={uma.turnLimitReached}
+              onNewChat={uma.startNewConversation}
             />
           </main>
 

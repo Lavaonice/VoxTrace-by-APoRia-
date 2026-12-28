@@ -458,10 +458,7 @@ export function PracticeSetupPage() {
                           className="w-1.5 h-1.5 rounded-full bg-acid-lime border border-forest-green"
                           aria-hidden="true"
                         />
-                        <span>
-                          YOUR GENERATED PASSAGE
-                          {generatedPassage?.used_fallback ? ' · FALLBACK' : ''}
-                        </span>
+                        <span>YOUR GENERATED PASSAGE</span>
                       </span>
 
                       <button

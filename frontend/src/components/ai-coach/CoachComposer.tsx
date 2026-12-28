@@ -1,4 +1,5 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import type { CoachStarter } from '../../types/aiCoach';
 
 export interface CoachComposerProps {
@@ -9,7 +10,10 @@ export interface CoachComposerProps {
   isSending: boolean;
   latestReportTitle: string | null;
   onAttachLatestReport: () => void;
-  hasLinkedFeedback: boolean;
+  turnsUsed?: number;
+  maxTurns?: number;
+  turnLimitReached?: boolean;
+  onNewChat?: () => void;
 }
 
 export function CoachComposer({
@@ -20,7 +24,10 @@ export function CoachComposer({
   isSending,
   latestReportTitle,
   onAttachLatestReport,
-  hasLinkedFeedback,
+  turnsUsed = 0,
+  maxTurns = 5,
+  turnLimitReached = false,
+  onNewChat,
 }: CoachComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -86,10 +93,14 @@ export function CoachComposer({
           id="coach-input"
           rows={1}
           value={value}
-          disabled={isSending}
+          disabled={isSending || turnLimitReached}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask UMA anything about your speaking, or share a preference (e.g. 'Explain in Spanish', 'Focus on pronunciation for 7 days')..."
+          placeholder={
+            turnLimitReached
+              ? 'Session limit reached (5 / 5 turns). Start a new chat to continue.'
+              : 'Ask UMA about your speaking, pronunciation, or practice goals...'
+          }
           className="w-full resize-none border-0 bg-transparent p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none leading-relaxed disabled:opacity-60"
         />
 
@@ -98,7 +109,7 @@ export function CoachComposer({
             <button
               id="attach-assessment-btn"
               type="button"
-              disabled={!latestReportTitle || isSending}
+              disabled={!latestReportTitle || isSending || turnLimitReached}
               title={
                 latestReportTitle
                   ? `Reference "${latestReportTitle}"`
@@ -115,11 +126,34 @@ export function CoachComposer({
               </span>
             </button>
 
-            <span className="hidden sm:inline font-mono text-[11px] uppercase text-light-outline truncate">
-              {hasLinkedFeedback
-                ? 'Memory replies → Live UMA · Chat → Demo'
-                : 'Chat → Local Demo Preview'}
+            <span className="font-mono text-[11px] uppercase text-light-on-surface-variant tabular-nums shrink-0">
+              {turnLimitReached
+                ? `${maxTurns} / ${maxTurns} TURNS`
+                : `${turnsUsed} / ${maxTurns} TURNS`}
             </span>
+            {turnLimitReached && onNewChat && (
+              <button
+                type="button"
+                onClick={onNewChat}
+                className="font-mono text-[11px] uppercase underline underline-offset-4 text-forest-green hover:opacity-80 shrink-0"
+              >
+                New chat
+              </button>
+            )}
+            <Link
+              id="coach-back-to-practice-btn"
+              to="/practice"
+              className={`inline-flex items-center gap-1 rounded-full px-gutter-sm py-1 font-mono text-[11px] uppercase transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green ${
+                turnLimitReached
+                  ? 'bg-acid-lime text-on-acid-lime hover:bg-forest-green hover:text-on-forest-green'
+                  : 'border border-light-outline-variant/80 text-forest-green hover:border-forest-green hover:bg-light-surface-container'
+              }`}
+            >
+              <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                arrow_back
+              </span>
+              <span>Practice again</span>
+            </Link>
           </div>
 
           <div className="flex items-center gap-gutter-xs shrink-0">
@@ -138,7 +172,7 @@ export function CoachComposer({
             <button
               id="coach-send-btn"
               type="submit"
-              disabled={!value.trim() || isSending}
+              disabled={!value.trim() || isSending || turnLimitReached}
               aria-label="Send message"
               className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-forest-green text-on-forest-green hover:bg-light-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-lowest"
             >

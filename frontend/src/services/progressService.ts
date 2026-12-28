@@ -62,6 +62,11 @@ export interface RecurringMistakePattern {
   limitation?: string | null;
 }
 
+export interface PracticedLocaleOption {
+  locale: string;
+  label: string;
+}
+
 export interface ProgressDashboardData {
   source: 'real' | 'empty' | 'sample_preview';
   overview: ProgressOverview;
@@ -71,6 +76,7 @@ export interface ProgressDashboardData {
   recentSessions: ProgressSessionItem[];
   weakWords: WeakWordItem[];
   recurringPatterns: RecurringMistakePattern[];
+  practicedLocales?: PracticedLocaleOption[];
 }
 
 function formatShortDate(date: Date): string {
@@ -148,13 +154,17 @@ export function loadLocalAssessmentResults(ownerId?: string): AssessmentResultHa
   return collected;
 }
 
-export async function loadProgressData(userId: string): Promise<ProgressDashboardData> {
+export async function loadProgressData(
+  userId: string,
+  selectedLocale = 'all'
+): Promise<ProgressDashboardData> {
   const calendar = build15DayCalendar();
   const windowStartLabel = calendar[0].label;
   const windowEndLabel = calendar[calendar.length - 1].label;
 
   const localResults = loadLocalAssessmentResults(userId);
-  const hypotheses: MemoryHypothesis[] = [];
+  const hypotheses: Array<MemoryHypothesis & { locale: string }> = [];
+  const localeLabelMap = new Map<string, string>();
   const backendAssessments: Array<{
     assessment_id: string;
     session_id: string;
@@ -165,11 +175,14 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
     created_at: string;
   }> = [];
 
-  // Query backend memory snapshots across active locales (non-fatal if backend offline)
+  // Query backend memory snapshots across all supported locales (non-fatal if backend offline)
   try {
     const { locales } = await voxtraceApi.getLocales(userId);
     const localesToCheck = new Set<string>(localResults.map((r) => r.locale));
-    locales.slice(0, 3).forEach((l) => localesToCheck.add(l.locale));
+    locales.forEach((l) => {
+      localeLabelMap.set(l.locale, l.name);
+      localesToCheck.add(l.locale);
+    });
 
     const snapshots = await Promise.allSettled(
       Array.from(localesToCheck).map((loc) => voxtraceApi.getMemory(userId, loc, false))
@@ -179,7 +192,7 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
       if (res.status !== 'fulfilled') return;
       const snap = res.value;
       snap.hypotheses.forEach((h) => {
-        if (h.status !== 'invalidated') hypotheses.push(h);
+        if (h.status !== 'invalidated') hypotheses.push({ ...h, locale: snap.locale });
       });
       snap.recent_assessments.forEach((a) => {
         backendAssessments.push({
@@ -231,12 +244,13 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
     if (localIds.has(b.assessment_id)) continue;
     const d = new Date(b.created_at);
     if (Number.isNaN(d.getTime())) continue;
+    const friendlyLabel = localeLabelMap.get(b.locale) ?? b.locale;
     allEntries.push({
       id: b.assessment_id,
       date: d,
-      title: `${b.locale} Assessment`,
+      title: `${friendlyLabel} Assessment`,
       locale: b.locale,
-      languageLabel: b.locale,
+      languageLabel: friendlyLabel,
       difficulty: 'session',
       pronunciation: b.pronunciation_score,
       accuracy: b.accuracy_score,
@@ -247,7 +261,34 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
 
   allEntries.sort((a, b) => b.date.getTime() - a.date.getTime());
 
-  if (allEntries.length === 0) {
+  // Collect every language the learner has actually practiced (unfiltered so dropdown stays complete).
+  const practicedMap = new Map<string, string>();
+  for (const e of allEntries) {
+    if (!practicedMap.has(e.locale)) {
+      practicedMap.set(e.locale, localeLabelMap.get(e.locale) ?? e.languageLabel ?? e.locale);
+    }
+  }
+  for (const h of hypotheses) {
+    if (!practicedMap.has(h.locale)) {
+      practicedMap.set(h.locale, localeLabelMap.get(h.locale) ?? h.locale);
+    }
+  }
+  const practicedLocales: PracticedLocaleOption[] = Array.from(practicedMap.entries())
+    .map(([locale, label]) => ({ locale, label }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+  const isFiltered = selectedLocale !== 'all';
+  const scopedEntries = isFiltered
+    ? allEntries.filter((e) => e.locale === selectedLocale)
+    : allEntries;
+  const scopedLocalResults = isFiltered
+    ? localResults.filter((r) => r.locale === selectedLocale)
+    : localResults;
+  const scopedHypotheses = isFiltered
+    ? hypotheses.filter((h) => h.locale === selectedLocale)
+    : hypotheses;
+
+  if (scopedEntries.length === 0) {
     return {
       source: 'empty',
       overview: {
@@ -263,14 +304,15 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
       recentSessions: [],
       weakWords: [],
       recurringPatterns: [],
+      practicedLocales,
     };
   }
 
   const calendarMap = new Map(calendar.map((c) => [c.dateKey, c]));
-  const entriesIn15Days = allEntries.filter((entry) =>
+  const entriesIn15Days = scopedEntries.filter((entry) =>
     calendarMap.has(toLocalDateKey(entry.date))
   );
-  const overviewSource = entriesIn15Days.length > 0 ? entriesIn15Days : allEntries;
+  const overviewSource = entriesIn15Days.length > 0 ? entriesIn15Days : scopedEntries;
 
   const overview: ProgressOverview = {
     period_days: 15,
@@ -304,7 +346,7 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
     });
   }
 
-  const recentSessions: ProgressSessionItem[] = allEntries.slice(0, 5).map((e) => ({
+  const recentSessions: ProgressSessionItem[] = scopedEntries.slice(0, 5).map((e) => ({
     id: e.id,
     date_iso: toLocalDateKey(e.date),
     date_label: formatShortDate(e.date),
@@ -330,7 +372,7 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
     }
   >();
 
-  for (const r of localResults) {
+  for (const r of scopedLocalResults) {
     for (const w of r.assessment.words ?? []) {
       const err = w.error_type && w.error_type !== 'None' ? w.error_type : null;
       const isWeak = Boolean(err) || (w.accuracy !== null && w.accuracy < 75);
@@ -387,7 +429,7 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
     });
 
   // Build recurring patterns from real AMA hypotheses first, then multi-session word patterns
-  const recurringPatterns: RecurringMistakePattern[] = hypotheses.slice(0, 3).map((h) => ({
+  const recurringPatterns: RecurringMistakePattern[] = scopedHypotheses.slice(0, 3).map((h) => ({
     id: h.hypothesis_id,
     headline: h.summary,
     detail: `Status: ${h.status} · Confidence: ${h.confidence}${
@@ -421,6 +463,7 @@ export async function loadProgressData(userId: string): Promise<ProgressDashboar
     recentSessions,
     weakWords,
     recurringPatterns,
+    practicedLocales,
   };
 }
 

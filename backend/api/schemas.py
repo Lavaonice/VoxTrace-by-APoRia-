@@ -70,3 +70,16 @@ class ConsentRequest(BaseModel):
     purpose: str = Field(..., min_length=1, max_length=64)
     granted: bool
     consent_version: str = Field(default="v1", max_length=32)
+
+
+class CoachChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=2000)
+
+
+class CoachChatRequest(BaseModel):
+    locale: str = Field(..., min_length=2, max_length=16)
+    message: str = Field(..., min_length=1, max_length=2000)
+    history: list[CoachChatTurn] = Field(default_factory=list, max_length=12)
+    feedback_id: str | None = Field(default=None, max_length=64)
+    as_of: str | None = Field(default=None)

@@ -23,7 +23,7 @@ Built as a **local-first** full-stack system: a React/Vite frontend talks to a F
 | **Authentication** (`backend/api/auth.py`, `frontend/src/context/AuthContext.tsx`) | Implemented; **Supabase Auth** JWT verification via `/auth/v1/user` (60s SHA-256-keyed cache). Learner memory remains in local SQLite. Dev `X-User-Id` header remains optional for local tests/demo mode |
 | **React + Vite frontend** (`frontend/`) | Implemented and integrated with backend API across `/`, `/sign-in`, `/register`, `/onboarding`, `/dashboard`, `/practice`, `/assess` (16 kHz mono WAV recording), `/results`, `/progress`, `/ai-coach`, and `/legacy-assess` |
 | **Per-user browser isolation** | Implemented; assessment caches and AI Coach conversation histories are scoped per `owner_id` / `userId` |
-| **Automated tests** (`tests/test_backend_api.py`) | **14/14 passing** (mocked speech/LLM/Supabase verification + unit/integration coverage of isolation, CAS, idempotency, tombstones, AMA loop, UMA validation, and model switching) |
+| **Automated tests** (`tests/test_backend_api.py`) | **17/17 passing** (mocked speech/LLM/Supabase verification + unit/integration coverage of isolation, CAS, idempotency, tombstones, blank-env fallback defaults, PG paid fallback retry, UMA 5-turn coach, AMA loop, and model switching) |
 | **Real human learner validation & cloud deployment** | Pending (benchmarks in `docs/benchmarks/` use synthetic Azure Neural TTS; cloud hosting is deferred while running local-first) |
 
 ## Model Allocation (Current Defaults)
@@ -89,7 +89,7 @@ python -X utf8 tests/test_backend_api.py
 
 ## Evaluation & Honesty Notes
 
-- `tests/test_backend_api.py` runs deterministic mocked unit/integration tests covering memory isolation, revision conflicts, tombstones, idempotency, AMA grounding, UMA validation, Supabase JWT verification, and cross-provider model switching.
+- `tests/test_backend_api.py` runs deterministic mocked unit/integration tests covering memory isolation, revision conflicts, tombstones, blank-env defaults, idempotency, AMA grounding, UMA validation, Supabase JWT verification, and cross-provider model switching.
 - `tests/test_scenarios_12lang.py` and `docs/benchmarks/` are **live synthetic-speech API benchmarks** (generated with Azure Neural TTS), **not** validation on real human learners.
 - `tests/run_3user_simulation.py` runs multi-session synthetic simulations across 3 isolated users and 3 locales to test memory persistence, deletion, disputes, and cross-user isolation.
 

@@ -9,10 +9,11 @@ from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Requ
 
 from backend.agents.ama import run_assessment_memory_agent
 from backend.agents.fl import generate_feedback
-from backend.agents.pg import generate_adaptive_passage
-from backend.agents.uma import run_user_memory_agent
+from backend.agents.pg import PassageGenerationError, generate_adaptive_passage
+from backend.agents.uma import CoachLLMError, run_uma_coach_turn, run_user_memory_agent
 from backend.api.auth import get_current_auth_user, get_current_owner
 from backend.api.schemas import (
+    CoachChatRequest,
     CompleteSessionRequest,
     ConsentRequest,
     FeedbackRequest,
@@ -101,16 +102,23 @@ def create_adaptive_passage(
     models = memory.get_model_config(owner_id)
     report = memory.build_compact_report(owner_id, body.locale, as_of=as_of)
 
-    generated = generate_adaptive_passage(
-        llm=request.app.state.llm,
-        locale=body.locale,
-        difficulty=body.difficulty,
-        target_length_words=body.target_length_words,
-        topic=body.topic,
-        provider=models["pg_provider"],
-        model_id=models["pg_model"],
-        historical_report=report,
-    )
+    try:
+        generated = generate_adaptive_passage(
+            llm=request.app.state.llm,
+            locale=body.locale,
+            difficulty=body.difficulty,
+            target_length_words=body.target_length_words,
+            topic=body.topic,
+            provider=models["pg_provider"],
+            model_id=models["pg_model"],
+            paid_fallback_model=request.app.state.settings.pg_paid_fallback_model,
+            historical_report=report,
+        )
+    except PassageGenerationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="LLM connection is not working.",
+        ) from exc
 
     passage_id = _new_id("pg")
     now = utc_now_iso()
@@ -143,6 +151,44 @@ def create_adaptive_passage(
         )
 
     return {"passage_id": passage_id, "created_at": now, **generated}
+
+
+@router.post("/coach/chat")
+def coach_chat(
+    body: CoachChatRequest,
+    request: Request,
+    owner_id: str = Depends(get_current_owner),
+) -> dict[str, Any]:
+    if body.locale not in LOCALE_CAPABILITIES:
+        raise HTTPException(status_code=400, detail=f"Unsupported locale: {body.locale}")
+
+    as_of = _parse_as_of(body.as_of)
+    memory = request.app.state.memory
+    memory.ensure_learner_and_profile(owner_id, body.locale)
+    models = memory.get_model_config(owner_id)
+    message_id = _new_id("coach")
+
+    try:
+        result = run_uma_coach_turn(
+            memory=memory,
+            llm=request.app.state.llm,
+            owner_id=owner_id,
+            locale=body.locale,
+            provider=models["uma_provider"],
+            model_id=models["uma_model"],
+            message_text=body.message.strip(),
+            history=[t.model_dump() for t in body.history],
+            message_id=message_id,
+            feedback_id=body.feedback_id,
+            as_of=as_of,
+        )
+    except CoachLLMError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="LLM connection is not working.",
+        ) from exc
+
+    return result
 
 
 @router.post("/sessions", status_code=status.HTTP_201_CREATED)

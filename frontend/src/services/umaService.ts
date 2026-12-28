@@ -409,273 +409,44 @@ export function buildDevSampleConversation(): CoachMessage[] {
   ];
 }
 
-/**
- * Isolated demo fallback for open-ended coaching questions not handled by UMA's
- * structured memory-extraction endpoint. Never claims to be a live LLM response.
- */
-function generateDemoCoachReply(userText: string, context: UmaCoachContext): CoachMessage {
-  const lower = userText.toLowerCase();
-  const now = new Date().toISOString();
-
-  if (lower.includes('café') || lower.includes('roleplay') || lower.includes('travel') || lower.includes('scenario') || lower.includes('conversation')) {
-    return {
-      id: `demo-${Date.now()}`,
-      role: 'assistant',
-      text: "Let's practice a short real-world exchange (frontend demo fallback — no conversational tutor endpoint exists on the backend yet). Imagine stepping up to the counter:",
-      blocks: [
-        {
-          type: 'real_world_scenario',
-          item: {
-            id: `sc-${Date.now()}`,
-            category: 'REAL-WORLD SCENARIO · EVERYDAY CONVERSATION',
-            promptLine:
-              '“Hi, could I get three oat lattes and a quiet table near the window, please?”',
-            starterPrompt: 'Give me a follow-up customer reply in this café scenario.',
-          },
-        },
-      ],
-      createdAt: now,
-      source: 'frontend_demo',
-      sourceBadge: 'DEMO COACH FALLBACK',
-    };
-  }
-
-  if (
-    lower.includes('assessment') ||
-    lower.includes('report') ||
-    lower.includes('pattern') ||
-    lower.includes('strength') ||
-    lower.includes('recommend') ||
-    lower.includes('feedback')
-  ) {
-    if (context.latestResult) {
-      const r = context.latestResult;
-      const pron = r.assessment?.metrics?.pronunciation;
-      const acc = r.assessment?.metrics?.accuracy;
-      const comp = r.assessment?.metrics?.completeness;
-      const blocks: CoachRichBlock[] = [
-        {
-          type: 'assessment_reference',
-          item: {
-            id: `ref-reply-${Date.now()}`,
-            dateLabel: formatShortDate(r.submittedAt),
-            title: r.title || `${r.languageLabel} Assessment`,
-            pronunciationScore: pron ?? null,
-            accuracyScore: acc ?? null,
-            completenessScore: comp ?? null,
-            locale: r.locale,
-            fullResult: r,
-          },
-        },
-      ];
-      if (context.weakWords.length > 0) {
-        blocks.push({
-          type: 'word_feedback',
-          items: context.weakWords.slice(0, 2).map((w, idx) => ({
-            id: `wf-reply-${idx}-${Date.now()}`,
-            word: w.word,
-            phonetic: w.phonemes.length > 0 ? `/${w.phonemes.join('')}/` : undefined,
-            issueLabel: w.errorTypes[0] || 'FOCUS WORD',
-            explanation:
-              typeof w.accuracy === 'number'
-                ? `Real score: ${Math.round(w.accuracy)}% word accuracy in your last reading.`
-                : 'Flagged during your latest reading assessment.',
-          })),
-        });
-      }
-      const bullets: string[] = [];
-      if (context.strongWords.length > 0) {
-        bullets.push(`Strengths: accurate pronunciation on ${context.strongWords.join(', ')}.`);
-      }
-      if (context.nextSuggestion) {
-        bullets.push(`Assessment recommendation: ${context.nextSuggestion}`);
-      }
-      return {
-        id: `demo-${Date.now()}`,
-        role: 'assistant',
-        text: `Here is your actual recorded assessment summary for "${r.title || r.languageLabel}"${
-          typeof pron === 'number' ? ` (${Math.round(pron)}% pronunciation` : ''
-        }${typeof acc === 'number' ? `, ${Math.round(acc)}% accuracy` : ''}${
-          typeof comp === 'number' ? `, ${Math.round(comp)}% completeness)` : ')'
-        }.`,
-        bullets: bullets.length > 0 ? bullets : undefined,
-        blocks,
-        createdAt: now,
-        source: 'uma_feedback_context',
-        sourceBadge: 'LOCAL ASSESSMENT DATA + DEMO GUIDE',
-      };
-    }
-
-    return {
-      id: `demo-${Date.now()}`,
-      role: 'assistant',
-      text: 'You do not have a completed reading assessment stored yet. Once you finish a reading passage on /assess, I can reference your actual Pronunciation, Accuracy, Completeness, and word-level scores here.',
-      createdAt: now,
-      source: 'frontend_demo',
-      sourceBadge: 'DEMO COACH FALLBACK',
-    };
-  }
-
-  if (lower.includes('sound') || lower.includes('th') || lower.includes('exercise') || lower.includes('warm') || lower.includes('pronunciation')) {
-    const focusWord = context.weakWords[0]?.word || 'three';
-    return {
-      id: `demo-${Date.now()}`,
-      role: 'assistant',
-      text: `Let's practice with a concise articulation breakdown and short reading prompt (demo coaching content):`,
-      blocks: [
-        {
-          type: 'pronunciation_explanation',
-          items: [
-            {
-              id: `pe-${Date.now()}`,
-              word: focusWord,
-              phonetic: focusWord.toLowerCase() === 'three' ? '/θriː/' : undefined,
-              explanation:
-                focusWord.toLowerCase() === 'three'
-                  ? 'Keep airflow steady between your tongue tip and upper teeth before gliding into /r/.'
-                  : `Keep each syllable distinct in "${focusWord}" without rushing unstressed vowels.`,
-              articulationAdvice: 'Relax jaw tension and exhale smoothly on the first consonant.',
-            },
-          ],
-        },
-        {
-          type: 'mini_exercise',
-          item: {
-            id: `ex-${Date.now()}`,
-            label: 'MINI EXERCISE · PACING & CLARITY',
-            phrase: `“Speak ${focusWord} clearly, then let the rest of the phrase flow evenly.”`,
-            instructions: 'Read aloud twice: once slowly, once at natural speaking cadence.',
-            alternatePhrases: [
-              '“Three calm breaths before beginning a complex sentence.”',
-              '“Clear phrasing helps listeners follow every detail effortlessly.”',
-            ],
-            practiced: false,
-          },
-        },
-      ],
-      createdAt: now,
-      source: 'frontend_demo',
-      sourceBadge: 'DEMO COACH FALLBACK',
-    };
-  }
-
-  return {
-    id: `demo-${Date.now()}`,
-    role: 'assistant',
-    text: `Thanks for sharing that. Note: Free-form conversational coaching uses an isolated frontend demo response right now because the backend currently exposes UMA strictly for structured preference/dispute extraction (linked to a session feedback). To update real UMA memory when a session feedback is active, try phrasing preferences like "Explain in Spanish" or "Focus on fluency for 7 days".`,
-    createdAt: now,
-    source: 'frontend_demo',
-    sourceBadge: 'DEMO COACH FALLBACK',
-  };
-}
-
 export interface SendTurnOutcome {
   assistantMessage: CoachMessage;
   memoryMutated: boolean;
   resolvedFeedbackId: string | null;
+  turnsUsed: number;
+  maxTurns: number;
+  turnLimitReached: boolean;
 }
 
 export async function sendMessageThroughUmaOrFallback(params: {
   userText: string;
   context: UmaCoachContext;
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
   linkedFeedbackId?: string | null;
 }): Promise<SendTurnOutcome> {
-  const { userText, context, linkedFeedbackId } = params;
+  const { userText, context, history, linkedFeedbackId } = params;
   const feedbackId = linkedFeedbackId || context.latestFeedback?.feedback_id || null;
 
-  // Use genuine POST /api/v1/feedback/{feedback_id}/reply ONLY when a valid feedback_id exists
-  if (feedbackId) {
-    try {
-      const clientMessageId = `coach-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      const resp = await voxtraceApi.replyToFeedback(
-        context.userId,
-        feedbackId,
-        userText,
-        clientMessageId,
-        true
-      );
-      const jobResult = (resp.job?.result || {}) as Record<string, unknown>;
-      const action = typeof jobResult.action === 'string' ? jobResult.action : 'noop';
-      const reason = typeof jobResult.reason === 'string' ? jobResult.reason : '';
-      const committedRev =
-        typeof jobResult.committed_revision === 'number' ? jobResult.committed_revision : null;
+  const resp = await voxtraceApi.coachChat(context.userId, {
+    locale: context.locale,
+    message: userText,
+    history: history.slice(-10),
+    feedback_id: feedbackId,
+  });
 
-      if (action === 'propose_fact_changes' || action === 'dispute_hypothesis') {
-        const changes = Array.isArray(jobResult.accepted_changes)
-          ? jobResult.accepted_changes
-          : [];
-        return {
-          memoryMutated: true,
-          resolvedFeedbackId: feedbackId,
-          assistantMessage: {
-            id: `uma-${resp.message_id}`,
-            role: 'assistant',
-            text:
-              action === 'dispute_hypothesis'
-                ? `Got it — I recorded your dispute in UMA memory so that pattern is marked as disputed.`
-                : `Got it — I updated your personal UMA learning profile based on what you shared.`,
-            paragraphs: reason ? [reason] : undefined,
-            memoryActionSummary: `UMA Memory Agent (${action}) · ${
-              committedRev !== null ? `Committed revision ${committedRev}` : 'Memory updated'
-            }${changes.length > 0 ? ` · ${changes.length} change(s) applied` : ''}`,
-            createdAt: new Date().toISOString(),
-            source: 'uma_memory_agent',
-            sourceBadge: 'UMA MEMORY AGENT · BACKEND SYNCED',
-            feedbackId,
-          },
-        };
-      }
-
-      if (action === 'clarification') {
-        const question =
-          typeof jobResult.clarification_question === 'string'
-            ? jobResult.clarification_question
-            : 'Could you clarify which preference or observation you would like to update?';
-        return {
-          memoryMutated: false,
-          resolvedFeedbackId: feedbackId,
-          assistantMessage: {
-            id: `uma-${resp.message_id}`,
-            role: 'assistant',
-            text: question,
-            memoryActionSummary:
-              'UMA Memory Agent requested clarification before modifying saved preferences.',
-            createdAt: new Date().toISOString(),
-            source: 'uma_memory_agent',
-            sourceBadge: 'UMA MEMORY AGENT · CLARIFICATION',
-            feedbackId,
-          },
-        };
-      }
-
-      // action === 'noop': UMA inspected the reply and made no memory mutation.
-      // Return isolated demo coaching reply with explicit transparency that backend UMA returned noop.
-      const demoReply = generateDemoCoachReply(userText, context);
-      demoReply.memoryActionSummary =
-        reason ||
-        'UMA Memory Agent inspected this reply (no durable profile mutation extracted; open-ended coaching reply is a frontend demo fallback).';
-      return {
-        memoryMutated: false,
-        resolvedFeedbackId: feedbackId,
-        assistantMessage: demoReply,
-      };
-    } catch {
-      // Backend call failed cleanly -> fall back without pretending server sync succeeded
-      const demoReply = generateDemoCoachReply(userText, context);
-      demoReply.memoryActionSummary =
-        'Backend UMA reply endpoint was unreachable; showing local demo fallback response.';
-      return {
-        memoryMutated: false,
-        resolvedFeedbackId: feedbackId,
-        assistantMessage: demoReply,
-      };
-    }
-  }
-
-  // No feedback_id exists yet -> isolated demo fallback (with subtle latency parity)
   return {
-    memoryMutated: false,
-    resolvedFeedbackId: null,
-    assistantMessage: generateDemoCoachReply(userText, context),
+    memoryMutated: Boolean(resp.memory_updated),
+    resolvedFeedbackId: feedbackId,
+    turnsUsed: resp.turns_used,
+    maxTurns: resp.max_turns,
+    turnLimitReached: Boolean(resp.turn_limit_reached),
+    assistantMessage: {
+      id: `uma-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      role: 'assistant',
+      text: resp.reply,
+      createdAt: new Date().toISOString(),
+      source: 'uma_memory_agent',
+      feedbackId: feedbackId ?? undefined,
+    },
   };
 }
