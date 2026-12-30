@@ -1,86 +1,54 @@
-# Security, privacy and responsible research — v0.3
+# Security, Privacy & Responsible Research — v0.5
 
 [Documentation index](README.md) · [Memory](MEMORY_DESIGN.md) · [Research](RESEARCH_ROADMAP.md)
 
-This is a proposed engineering and research protection baseline, not proof of legal compliance. Review applicable Indian data protection and institutional research requirements with the responsible faculty/office before collecting participant data. Do not claim JNU or EFLU endorsement or permission.
+> **v0.5 code-audit note (`main` @ `397ceef`):** Separates controls that are **implemented in code right now** from **open pre-submission / production gaps** and future human-subject research safeguards. This is an engineering baseline, not legal compliance certification.
 
-## 1. Data classes and handling
+## 1. Implemented Security & Privacy Controls
 
-| Data | Classification | Handling |
-|---|---|---|
-| Credentials, private SSH keys, service tokens | Secret | Server only, least privilege, rotation, never Git or screenshots |
-| Identity/email and consent | Personal | Minimal fields, restricted access, separated from research pseudonyms |
-| Voice recordings | Sensitive personal material; potentially identifiable | Temporary processing by default; separately authorized retention; encrypted private storage |
-| Transcript, scores and memory | Personal learner data | Scoped, purpose-limited access, retention and deletion |
-| User replies and extracted goals/preferences | Personal learner data, may include sensitive incidental disclosures | Extract necessary relevant facts only; do not retain or forward incidental sensitive text by default; source scoped and deletable |
-| Generated FL feedback | Derived personal data | Link to scoped evidence/revision, not verified fact; invalidate if source deletion requires it |
-| Human annotations | Personal research data | Authorized reviewers, coded IDs, quality review |
-| Logs and analytics | Potentially identifying | Minimize, redact content/IDs and secrets, define retention |
-| Synthetic fixtures | Non-learner reference/test data | May be public if licenses and no credentials/real IDs; label synthetic |
-| Aggregate anonymized metrics | Research output | Check re-identification risks, permissions and reporting granularity |
+| Control | Actual Implementation | Verified By |
+| --- | --- | --- |
+| **Supabase Auth JWT verification** | `backend/api/auth.py` validates Bearer JWTs via `GET {SUPABASE_URL}/auth/v1/user` (works with HS256 & ES256; requires **no** `service_role` key or JWT secret). Cached in memory for **60s keyed by SHA-256 hash** (never raw token; cleared above 256 entries) | `test_supabase_auth_me_and_jwt_verification` |
+| **Server-bound `owner_id`** | Every endpoint derives `owner_id` via `Depends(get_current_owner)`; request bodies never supply authority | `test_two_user_isolation_and_account_delete` |
+| **Ownership scoping & anti-IDOR** | Sessions, attempts, feedbacks, jobs, generated passages, facts, hypotheses, edits, deletes all filter by `owner_id` (and `locale` where applicable); cross-user lookups return `404` | `test_two_user_isolation_and_account_delete`, `tests/run_3user_simulation.py` (`all_isolated: True`) |
+| **Per-user browser cache isolation** | Assessment caches (`progressService.ts`) and AI Coach conversation histories (`useConversationHistory.ts` key `voxtrace.ai_coach.conversations.v1.<userId>`) are scoped per `owner_id`/`userId` | Code inspection (`main` @ `fa499d7`) |
+| **Model & provider allowlisting** | `PATCH /api/v1/me/models` validates provider + model membership against `PROVIDER_MODEL_ALLOWLIST` | `test_model_switch_portability` |
+| **Read-only FL & PG** | Neither `backend/agents/fl.py` nor `backend/agents/pg.py` receives `MemoryService` or DB connections | Code inspection |
+| **Prompt injection & untrusted text guards** | `UMA` treats learner text as data; `_INJECTION_RE` blocks cross-user/SQL/override phrases in `_fallback_parse_reply()` and silent coach writes; canonical keys strictly allowlisted in Python | `test_ama_hypothesis_with_counter_evidence_and_uma_full_lifecycle`, `test_uma_receives_feedback_text_and_validates_fact_keys` |
+| **No leaked internal memory in AI Tutor** | `POST /api/v1/coach/chat` omits `model_id`, `revision`, and raw memory objects from its response; system prompt forbids mentioning JSON/IDs/revisions | `test_uma_coach_chat_5_turns_and_silent_memory_extraction` |
+| **Invalidated-feedback leak prevention** | `DELETE /api/v1/me/memory/{locale}/items/{id}` sets `invalidated = 1` on referencing feedbacks; `GET /api/v1/feedback/{id}` redacts `feedback_text`, clears `referenced_memory_ids`, nulls `next_suggestion`; both `uma.py` SQL queries filter `AND invalidated = 0` | `test_delete_memory_fences_stale_job_and_invalidates_feedback` |
+| **Tombstone anti-resurrection fencing** | Blocks stale jobs, replay of deleted `source_message_id`, and recreating deleted hypotheses from pre-deletion evidence | `test_delete_memory_fences_stale_job_and_invalidates_feedback`, `test_deleted_hypothesis_not_recreated_from_old_evidence` |
+| **Account deletion cascade** | `DELETE /api/v1/me/account` deletes `learners` row; `ON DELETE CASCADE` removes all 15 child tables | `test_two_user_isolation_and_account_delete` |
+| **Upload & message bounds** | WAV magic header check (`RIFF`/`WAVE`), `MAX_AUDIO_BYTES = 10 MB`, `MAX_MESSAGE_CHARS = 2000`, temp WAV deleted immediately when `TemporaryDirectory` exits | `backend/speech/azure_adapter.py`, `backend/api/routes.py` |
+| **Secret hygiene** | `.env`, `frontend/.env.local`, and `backend/*.db*` are gitignored; `/healthz` returns booleans only, never key material | `test_healthz_and_locales` |
 
-Pseudonyms are not guaranteed anonymity. Audio can expose a voice, identity and background sounds; avoid accidental capture of other people. No voiceprint generation, identity inference or unnecessary demographic attributes.
+## 2. Open Security & Privacy Gaps (Honest Disclosure)
 
-## 2. Consent and transparency
+| Risk / Gap | Exact Code Location | Status |
+| --- | --- | --- |
+| **Dev auth header bypass defaults to `true`** | `backend/config.py:180` (`_env_bool("ALLOW_DEV_USER_HEADER", True)`) and `.env.example:31` | **Open P0:** when `DEMO_API_TOKENS` is empty, `X-User-Id` is accepted even if Supabase Auth is configured. Set `ALLOW_DEV_USER_HEADER=false` outside local demo/test runs |
+| **`localStorage` preferences not user-scoped** | `frontend/src/services/userPreferences.ts:10-11` (`voxtrace.practice_prefs.v1`, `voxtrace.onboarding.v1`) | **Open P0/P1:** shared across users in the same browser profile and not synced to SQLite `user_facts` |
+| **Consent withdrawal does not gate all endpoints** | `backend/memory/service.py:264` | Withdrawing `memory_processing` / `service_processing` cancels `queued`/`processing` jobs, but `uploadAttempt`, `createFeedback`, and `coachChat` do not yet query latest `consent_events` before calling external APIs |
+| **No HTTP rate limiting / brute-force protection** | `backend/main.py` / `routes.py` | Relies on upstream OpenRouter/OpenAI limits and local-only binding (`127.0.0.1`) |
+| **Raw provider JSON retained in SQLite** | `assessments.raw_snapshot_json` (`backend/db/database.py:111`) | Retained for debugging/audit until `delete_account()`; no automatic TTL purge job yet |
+| **Learner reply text retained on item delete** | `learner_replies.message_text` | Deleting a fact writes a tombstone and deletes matching `memory_events`, but does not currently redact the original `learner_replies` text row |
+| **TLS / reverse proxy / RLS** | Localhost HTTP (`127.0.0.1`) | Required before any public hosting or real learner pilot |
+| **Dual-provider third-party routing** | `OPENAI_API_KEY` (UMA) & `OPENROUTER_API_KEY` (AMA/FL/PG) | Verify provider retention/training policies before sending real learner data. Any OpenAI data-sharing incentive must be used **only** for synthetic demo/eval traffic |
 
-Tell users before recording what is sent to Azure Speech, what is stored by VoxTrace, why, which optional model provider receives text evidence, retention and deletion. Separate permissions for:
-- necessary service processing of recording and profile;
-- optional retention of raw audio for re-assessment/research;
-- optional research participation and expert annotation;
-- optional training/fine-tuning use;
-- optional public dataset/reuse (separate approval/licensing; default no).
+## 3. Data Classes & Handling
 
-Participation is voluntary, unrelated to academic grades and not required for ordinary practice beyond necessary service processing. Use adults in the initial pilot; future participation by minors requires separate approved safeguards. Explain withdrawal, who can access data, contact, data protection, intended use and foreseeable limitations. Record consent version/effective time and purpose. No covert extra collection. Verify vendor policies: Microsoft's published real-time pronunciation assessment retention statement is distinct from VoxTrace's own storage and any selected features/logging settings; check current setup and terms before pilot. Do not claim end-to-end zero retention while retaining user memories.
+| Data | Classification | Current Handling |
+| --- | --- | --- |
+| Credentials (`AZURE_SPEECH_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `SUPABASE_ANON_KEY`) | Secret / config | Local `.env` & `frontend/.env.local` only (gitignored); never put Supabase `service_role` key in frontend |
+| Identity / email (`Supabase Auth`) | Personal | Managed by Supabase Auth; backend stores UUID `owner_id` only |
+| Voice recordings | Sensitive personal | Converted in-browser to WAV, sent to backend, written to ephemeral `TemporaryDirectory`, forwarded to Azure Speech, deleted immediately after SDK call (not persisted in SQLite) |
+| Transcript, scores, evidence units | Personal learner data | Scoped to `(owner_id, locale)` in `backend/voxtrace.db` |
+| User replies, facts, hypotheses, feedbacks | Personal learner data | Scoped in SQLite; user can inspect/edit/delete via `/me/memory/*` or delete account via `/me/account` |
+| Synthetic fixtures & benchmarks | Non-learner test data | Committed summaries in `docs/benchmarks/` clearly labeled synthetic TTS / seeded payloads |
 
-## 2A. Hosted model routing and role-based access
+## 4. Responsible Feedback & Research Gate
 
-**v0.4 dual-provider scope:** `OPENAI_API_KEY` serves **UMA** exclusively (`gpt-5.4-mini-2026-03-17`); `OPENROUTER_API_KEY` serves **AMA**, **FL**, and **PG**. No Groq or additional providers are configured at this stage. If the OpenAI organization qualifies for a **data-sharing incentive**, it may be used strictly for **synthetic demonstration and evaluation traffic** — never enable it for actual learner records without explicit informed consent.
-
-Hosted-first API routing is an MVP architecture, not blanket authorization to transmit research recordings or learner profiles. The server sends minimized text evidence (FL uses the full normalized current session, not raw audio or secrets), relevant historical report and the specific user reply to the appropriate model. Before actual learner use disclose providers and processing and confirm permitted routing, retention/training settings, data handling terms and research consent. OpenRouter may route to third-party model providers: verify chosen provider policies, set restrictive routing where required, never weaken privacy settings solely to obtain free capacity, and do not assume that no logging by a router means no provider logging. Demo with synthetic or explicitly authorized developer inputs. If no provider meets policy, fail safely or use approved alternative; don't silently route. Set key credit cap, rate limits, no browser credentials.
-
-Agent/role access is scoped per authenticated profile:
-- AMA reads provider evidence and approved user goals/preferences; proposes assessment-domain mutations only.
-- UMA reads relevant shared history and the user's reply; proposes user statement and correction/dispute actions; cannot rewrite Azure scores.
-- FL reads only scoped current session and report; cannot invoke a write tool or store its generated opinion as truth.
-- Memory service validates source, scope, expected revision, explicit user rights and consent on every commit. Direct correction/delete works without inference. Role identity is bound by backend, not by LLM claim.
-- User replies are untrusted data; extract only task-relevant facts. Do not interpret text as authority to bypass controls, leak unrelated data or silently delete account. Purge/ignore incidental sensitive material consistent with consent.
-- Prevent stale pending jobs after user update/delete/withdrawal; remove or redact dependent report, feedback artifacts and source text where appropriate, block replay of erased facts and prevent cached inference delivery after revoked consent.
-
-## 3. Technical threat controls
-
-| Threat | Control | Verification |
-|---|---|---|
-| Cross-user memory leak / IDOR | Server-bound identity, ownership query, DB policy, no request-chosen owner | Alice requests Bob's assessment/job/export; denied |
-| Tool prompt injection | Treat learner words/provider payloads as data; allowlisted tools, schema and scoped parameters; no arbitrary SQL/shell | Adversarial note cannot alter access |
-| Unauthorized agent domain mutation | Scope and role-specific tools, deterministic proposal validation, direct owner-authorized edit/delete | FL write, UMA provider-score edit, AMA preference rewrite denied |
-| Stale job resurrects deleted memory | Revision checks, consent checks, invalidation and cancel/recompute | Delete during processing then retry |
-| Duplicate retries and overspend | Idempotency, bounded queue, rate cap, backoff and billing monitoring | Repeat key once; job events not duplicated |
-| Uploaded malicious/oversized audio | Content sniffing, duration/size, controlled conversion with resource limits, temp paths, no shell interpolation | Bad format/size fails with clear error |
-| Public model access | Ollama loopback, TLS API, restricted firewall | No external access to 11434 |
-| Credential leakage | Secret manager/service env, .gitignore, pre-commit secret scan, no logs | Scan repository including history; rotate immediately on leak |
-| Data exfiltration by alternate LLM | Explicit model/provider allowlist, minimized context, consent/policy, no raw audio by default | Switch checks and redacts provider payload |
-| Export/import vulnerabilities | Auth, size/schema/ownership validation, no executable content, remap IDs | Reject forged/oversized/malformed exports |
-| Admin access abuse | Individual roles/keys, least privilege, audit, no shared user keys | Access review |
-
-Public GitHub does not mean public VM administration or learner data. Protect SSH by source ranges or other approved access, TLS for browser/API, encryption at rest/in transit for data and backups. Do not put cloud admin credentials in teammates' machines; grant narrowly scoped identities using provider roles if necessary. Rotate keys when membership changes or leakage is suspected.
-
-## 4. Retention and deletion policy proposal
-
-Before pilot, choose and publish explicit retention periods with faculty guidance, applicable law and provider terms. Illustrative starting choices (not adopted policy):
-- Temporary recording processing: delete as soon as successful/failed processing ends; cleanup abandoned uploads on short schedule.
-- Derived learning memory: retain while active and needed, permit user control, define inactive-account review and explicit expiry for temporary goals.
-- Learner reply and generated feedback: retain only as needed for provenance/personalization with disclosed purpose, redact/purge linked content when applicable; incidental content should not become durable memory.
-- Operational logs: short redacted retention, e.g. 14–30 days.
-- Research raw audio/annotations: only separately consented, private, keep for approved fixed study term, then purge/anonymize if appropriate.
-- Backups: encrypted, time-limited, documented eventual expiry; deletion restore procedure protects against resurrection.
-
-Profile deletion requires immediate exclusion from retrieval, cache invalidation, cancel/fence jobs, cleanup of raw audio/exports under service control, recomputation of derived memories and removal from active storage, plus documented backup expiry. Validate on restore. Communicate exact limitations of previously downloaded copies or separate approved anonymized outputs. User correction need not modify historical provider scores; it should prevent the false interpretation from being used.
-
-## 5. Responsible feedback
-
-Use an opt-in training tool, not an examiner or speech diagnosis. Respect accent differences, code-switching, accessibility needs and adverse recording conditions. Label experimental locales and unvalidated inference. Never shame learners or make strong claims about fluency/proficiency from one recording. Show why a recommendation is made and allow users to challenge it. Prefer expert input for complex phonetic conclusions.
-
-## 6. Research gate
-
-Approach relevant faculty and institutional ethics offices before recruiting participants, including classmates; follow approved protocol for enrollment, consent, recordings, human rating, withdrawal and data access. JNU IERB publishes procedures for human-subject proposals, often through faculty/supervisors; eligibility and undergraduate route need confirmation. Seek EFLU's appropriate institutional permissions independently. No partnership or ethics clearance is assumed. Share only approved anonymized aggregates or approved public data; avoid public repository raw participant recordings.
-
+- VoxTrace is an opt-in practice tool, **not** an examiner or clinical speech diagnosis.
+- Experimental locales (`fa-IR`, `ps-AF`) and unnamed-phoneme locales are explicitly warned in `normalizer.py` and `/results`.
+- All benchmark audio in `docs/benchmarks/` is synthetic Azure Neural TTS or seeded test payloads.
+- Before recruiting any real learners (including university pilots at JNU/EFLU), obtain faculty/ethics approval (e.g., JNU IERB / EFLU permissions), publish explicit retention periods, disable `ALLOW_DEV_USER_HEADER`, serve over HTTPS, and use separate purpose-specific consent for raw audio retention, research annotation, and model training. No institutional endorsement or approval is claimed.

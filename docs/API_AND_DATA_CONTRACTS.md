@@ -1,122 +1,102 @@
-# Proposed API and data contracts — v0.4
+# API and Data Contracts — v0.5
 
 [Index](README.md) · [Architecture](ARCHITECTURE.md) · [Memory](MEMORY_DESIGN.md)
 
-> **v0.4 additions (27 December 2026):**
-> - **Passage Generator endpoint:** `POST /api/v1/passages/generate` — stateless read-only adaptive passage generation taking `locale`, `difficulty`, `target_length` (words/sentences), and committed learner memory (`based_on_revision`). Returns generated passage text, targeted feature keys, `provider`, `model_id`, and `used_fallback`.
-> - **Per-role provider + model configuration:** `GET/PATCH /api/v1/me/models` covers `ama_provider`/`ama_model`, `uma_provider`/`uma_model`, `fl_provider`/`fl_model`, and `pg_provider`/`pg_model`.
-> - **Provider-independent LLM interface:** supports both direct OpenAI API (`OPENAI_API_KEY`) and OpenRouter (`OPENROUTER_API_KEY`) with structured JSON validation, timeouts, bounded retries, token/latency logging, and explicit deterministic fallback.
+> **v0.5 code-verified contract (`main` @ `397ceef`):** Documents every route actually mounted in `backend/main.py` and `backend/api/routes.py`, exact request schemas from `backend/api/schemas.py`, and exact `JobRunner` states from `backend/jobs/runner.py`.
 
-The following are proposed interfaces; inspect actual repository before implementing. Session feedback, assessment background memory, user-reply memory, and passage generation are explicitly separate operations.
+## 1. Conventions & Authentication
 
-## 1. API conventions
+- Base path: `/api/v1` (except `GET /healthz`). Local dev: `http://127.0.0.1:8000` (Vite proxies `/api/v1` or calls backend via CORS `CORS_ORIGINS`).
+- Content type: JSON everywhere except `POST /api/v1/sessions/{session_id}/attempts` (`multipart/form-data` with WAV file field `audio`).
+- Auth resolution (`backend/api/auth.py`):
+  1. `Authorization: Bearer <token>` → matches `DEMO_API_TOKENS` map if configured, else verifies against Supabase `GET {SUPABASE_URL}/auth/v1/user` (60s SHA-256 cache).
+  2. Otherwise `401` if `DEMO_API_TOKENS` is set.
+  3. Otherwise `X-User-Id` header matching `^[a-zA-Z0-9._:@-]{1,128}$` **if** `ALLOW_DEV_USER_HEADER=true` (currently **defaults to `true`** in `backend/config.py:180`).
+  4. Otherwise `401` if Supabase Auth is configured; `"local-demo-user"` only when unconfigured.
+- `owner_id` is **never** accepted from a request body.
+- Size limits (`backend/config.py`): `MAX_AUDIO_BYTES = 10 * 1024 * 1024` (10 MB), `MAX_MESSAGE_CHARS = 2000` chars.
 
-HTTPS, /api/v1; JSON except multipart audio. Validate auth token/session, derive owner server-side, enforce locale/profile scope, reject client-supplied owner as authority. IDs below are illustrative, production UUIDs. Timestamps UTC internally with locale-aware display/expiry. Use bounded upload/message size and request limits. Idempotency for side effects, optimistic expected revision for memory changes. Error codes 400/401/403/404/409/413/422/429/503 as appropriate; provider internals private. Acknowledged request is not necessarily a committed change.
+## 2. Implemented Endpoints (19 total)
 
-## 2. MVP endpoint shortlist
+| Method & Path | Status | Purpose / Notes |
+| --- | :---: | --- |
+| `GET /healthz` | `200` | Liveness + booleans (`azure_speech_configured`, `supabase_auth_configured`, `openai_configured`, `openrouter_configured`), `azure_region`, configured `roles`, `version: "0.4.0-mvp"`, `db_path` filename (no secrets) |
+| `GET /api/v1/auth/me` | `200` | Returns `{ owner_id, email, display_name, auth_provider }` (unauthenticated only when local default active) |
+| `GET /api/v1/locales` | `200` | Returns 12 `LocaleCapability` entries with curated `passages` from `backend/speech/locales.py` |
+| `POST /api/v1/passages/generate` | `200` / `503` | Stateless PG generation (`PassageGenerateRequest`). Retries paid fallback once; returns `503 "LLM connection is not working."` if both fail. Persists row in `generated_passages` |
+| `POST /api/v1/coach/chat` | `200` / `503` | Live 5-turn UMA AI Tutor (`CoachChatRequest`). Returns `{ reply, turns_used, max_turns, turn_limit_reached, memory_updated }`. No raw memory IDs/model IDs leaked. `503` on LLM error |
+| `POST /api/v1/sessions` | `201` | Creates session (`SessionCreateRequest`). Binds either `generated_passage_id` (owner + locale checked) or curated `exercise_id` (default first locale passage). Never trusts client reference text |
+| `POST /api/v1/sessions/{session_id}/attempts` | `200` | Multipart `audio` (valid RIFF/WAVE), query `passage_version` (409 on mismatch), required `Idempotency-Key` header (1–128 chars). Replays cached `assessment/1` without re-calling Azure. Inserts `evidence_units` |
+| `GET /api/v1/sessions/{session_id}` | `200` / `404` | Owner-scoped session + `frozen_assessment_ids` + ordered `attempts` |
+| `POST /api/v1/sessions/{session_id}/complete` | `202` | Freezes `succeeded` assessment IDs, increments `snapshot_version`, enqueues one AMA job (`idempotency_key = ama:{session_id}:v{snapshot_version}`). Body `{ run_sync: bool }` |
+| `POST /api/v1/sessions/{session_id}/feedback` | `200` | Generates read-only FL feedback (`mode: "memory_backed" | "no_memory"`, optional `as_of`), persists in `feedbacks` |
+| `GET /api/v1/feedback/{feedback_id}` | `200` / `404` | Retrieves owner-scoped feedback. **If `invalidated=true`:** redacts `feedback_text` to `"This feedback referenced deleted memory and has been invalidated."`, clears `referenced_memory_ids: []`, sets `next_suggestion: null` |
+| `POST /api/v1/feedback/{feedback_id}/reply` | `202` | Persists `learner_replies` (`client_message_id` idempotent), enqueues UMA job (`uma:{feedback_id}:{client_message_id}`). Body supports `as_of` and `run_sync` |
+| `GET /api/v1/jobs/{job_id}` | `200` / `404` | Owner-scoped job status, `expected_revision`, `committed_revision`, parsed `result`, `error_message` |
+| `GET /api/v1/me/memory/{locale}` | `200` | Snapshot (`facts`, `hypotheses`, `recent_assessments` limit 10, `events` limit 30) + freshly rebuilt `compact_report`. Query: `include_expired`, `include_superseded`, `as_of` |
+| `PATCH /api/v1/me/memory/{locale}/items/{item_id}` | `200` / `400` / `404` / `409` | Direct user correction (`expected_revision`, `value`, `status`, `reason`). Independent of LLM availability |
+| `DELETE /api/v1/me/memory/{locale}/items/{item_id}` | `200` / `404` / `409` | Hard delete with tombstone, report cache clear, feedback invalidation, stale-job cancel, and `memory_events` scrub. Optional query `expected_revision` |
+| `GET /api/v1/me/models` | `200` | Returns owner's `model_configs` row + `provider_allowlist` |
+| `PATCH /api/v1/me/models` | `200` / `400` | Updates allowlisted `{ama,uma,fl,pg}_{provider,model}` pairs (validates provider + model membership) |
+| `POST /api/v1/me/consent` | `200` | Appends `consent_events` row (`purpose`, `granted`, `consent_version`). Withdrawing `memory_processing` or `service_processing` cancels `queued`/`processing` jobs |
+| `DELETE /api/v1/me/account` | `200` | Deletes `learners` row; cascades across all 15 child tables via `ON DELETE CASCADE` |
 
-| Method/path | Purpose |
-|---|---|
-| GET /healthz | Liveness (no secrets) |
-| GET /api/v1/locales | Actual capability labels, experimental flags |
-| POST /api/v1/sessions | Create authorized session, bind passage and locale |
-| POST /api/v1/sessions/{id}/attempts | Upload bounded recording, passage version, Idempotency-Key; store normalized result and return scores |
-| GET /api/v1/sessions/{id} | Session evidence and status |
-| POST /api/v1/sessions/{id}/complete | Freeze current evidence IDs; enqueue one AMA task |
-| POST /api/v1/sessions/{id}/feedback | Read freeze/latest report snapshot, generate FL; returns feedback or pending/fallback state |
-| GET /api/v1/feedback/{id} | Retrieve specific authorized FL result and based_on_revision |
-| POST /api/v1/feedback/{id}/reply | Persist user text tied to feedback ID, start UMA job, return 202 + job ID |
-| GET /api/v1/jobs/{id} | Owner-scoped status, committed revision, changes/clarification or errors |
-| GET /api/v1/me/memory/{locale} | Paginated authorized facts, hypotheses, provenance, report revision |
-| PATCH /api/v1/me/memory/{locale}/items/{id} | Direct validated user correction, expected revision |
-| DELETE /api/v1/me/memory/{locale}/items/{id} | Actual authorized memory deletion; invalidate derived report/caches, respect scope |
-| GET /api/v1/me/progress/{locale} | Comparable anchor metrics (optional simple UI) |
-| GET/PATCH /api/v1/me/models | Allowlisted model selection per role; admin/tester for MVP if necessary |
-| POST /api/v1/me/consent | Purpose-specific consent and withdrawal |
-| DELETE /api/v1/me/account | Authorized profile/account deletion (track complete or pending, do not promise unimplemented purge) |
+> **Not implemented on backend:**
+> - `GET /api/v1/me/progress/{locale}` / `GET /api/v1/progress/*` — frontend `/progress` (`frontend/src/services/progressService.ts`) currently builds trends from owner-scoped `localStorage` caches plus `GET /api/v1/me/memory/{locale}` hypotheses.
+> - Portable memory JSON export/import endpoints (deferred P1).
+> - Pagination on `GET /api/v1/me/memory/{locale}` (uses fixed limits: `recent_assessments` = 10, `events` = 30).
 
-P1: full portable memory export/import with validation, richer jobs/leases, object store/research integration. MVP proof of portability by actual model switch and shared state, not mandatory file export. Keep direct edit/delete routes independent of inference so user control works even if models fail.
+*(Count note: 1 `/healthz` + 19 `/api/v1/*` handlers = 20 routes total in FastAPI.)*
 
-## 3. Session and normalized assessment
+## 3. Exact Request Schemas (`backend/api/schemas.py`)
 
-Example session create request:
-```json
-{"locale":"ko-KR","level":"beginner","exercise_id":"demo-1"}
-```
-The response provides session ID and immutable passage ID/version/text; don't trust reference text that client provides. Upload audio and attempt key, resolve passage and ownership and call Azure. Validate SDK capabilities; persist normalized values with raw snapshot or minimized provider record per retention. Real zero is distinct from missing null. Fields of an illustrative assessment:
-```json
-{
-  "schema_version":"assessment/1",
-  "assessment_id":"demo-1",
-  "session_id":"demo-s61",
-  "locale":"ko-KR",
-  "reference":{"passage_id":"demo-ko-1","version":1},
-  "source":{"provider":"azure_speech","region":"centralindia","config":{"scale":"HundredMark","granularity":"Phoneme","miscue":true,"alphabet":"SAPI"}},
-  "status":"succeeded",
-  "capture_mode":"illustrative_synthetic",
-  "metrics":{"accuracy":84,"fluency":99,"completeness":100,"pronunciation":90.2,"prosody":null},
-  "quality":{"snr_db":44.7,"asr_confidence":0.98,"status":"unvalidated"},
-  "coverage":{"named_phoneme":false,"syllables_key_present":true,"grapheme_labels":false},
-  "words":[{"index":0,"surface":"안녕하세요","normalized":"안녕하세요","accuracy":null,"error_type":null,"offset_ms":null,"duration_ms":null,"phonemes":[{"index":0,"label":null,"label_source":"unlabeled_slot","accuracy":null}]}],
-  "warnings":["Illustrative aggregate scores from reported TTS example; word details are placeholders, not raw measurements."]
-}
-```
-Actual data must include exact normalized returned fields; sample not a raw Azure JSON. Validate passage version, quality and no-speech status before proposals. Completing session captures attempt IDs/order and version; changed session needs explicit new version, not duplicate inference under same idempotency key.
-
-## 4. FL context and response
-
-Context packet:
-```json
-{
-  "schema_version":"feedback-context/1",
-  "session_id":"demo-s61",
-  "session_snapshot_version":1,
-  "current_assessment_ids":["demo-1","demo-2"],
-  "coverage_mode":"full_normalized_session",
-  "historical_report":{"revision":8,"active_fact_refs":["demo-f1"],"pattern_refs":["demo-h1"]},
-  "requested_feedback_language":"hi"
-}
-```
-This abbreviated contract represents references; backend must materialize full normalized session attempts and compact report into actual model context. No raw audio, no unbounded raw history, no hidden truncation. For full coverage record attempt count, number included, and alternative chunk/summary mode if constrained.
-
-Return feedback ID, model/provider ID, actual revision used, assessment refs, text, uncertainty/provenance and status. If AMA is still processing, show prior memory revision used and pending status. In-flight response whose source was deleted/withdrawn is invalid. User reply refers to actual FEEDBACK ID, not merely a random prompt.
-
-## 5. UMA reply and update
-
-```json
-{"message":"Explain in Hindi from now on, and focus on fluency for the next seven days.","client_message_id":"demo-msg-key"}
-```
-Return HTTP 202:
-```json
-{"message_id":"demo-msg-1","job_id":"demo-uma-job","status":"queued"}
+```python
+SessionCreateRequest:      locale (2..16), level ("beginner"), exercise_id?, generated_passage_id?
+PassageGenerateRequest:    locale (2..16), difficulty ("beginner"|"intermediate"|"advanced"),
+                           target_length_words (int, default=18, ge=6, le=80), topic?, as_of?
+FeedbackRequest:           mode ("memory_backed"|"no_memory", default="memory_backed"), as_of?
+ReplyRequest:              message (1..2000), client_message_id (1..128), as_of?, run_sync (bool=False)
+CompleteSessionRequest:    run_sync (bool=False)
+MemoryItemEditRequest:     expected_revision (int >= 0), value?, status?, reason? (<=500)
+ModelConfigUpdateRequest:  {ama,uma,fl,pg}_provider?, {ama,uma,fl,pg}_model?
+ConsentRequest:            purpose (1..64), granted (bool), consent_version ("v1")
+CoachChatTurn:             role ("user"|"assistant"), content (1..2000)
+CoachChatRequest:          locale (2..16), message (1..2000), history (<=12 turns), feedback_id?, as_of?
 ```
 
-The UMA job reads specific feedback refs + authorized latest shared report to interpret the request. Provider-specific credentials aren't in message. It proposes typed changes, validated by memory service. Upon successful commit:
+## 4. `assessment/1` Contract (`backend/speech/normalizer.py`)
+
 ```json
 {
-  "job_id":"demo-uma-job",
-  "status":"succeeded",
-  "role":"UMA",
-  "previous_revision":8,
-  "committed_revision":9,
-  "accepted_changes":[
-    {"fact_id":"demo-f1","type":"preference","key":"explanation_language","value":"hi","source_message_id":"demo-msg-1","status":"active"},
-    {"fact_id":"demo-f2","type":"goal","key":"practice_focus","value":"fluency","duration_days":7,"source_message_id":"demo-msg-1","status":"active"}
-  ]
+  "schema_version": "assessment/1",
+  "assessment_id": "asmt-...",
+  "session_id": "sess-...",
+  "locale": "ko-KR",
+  "reference": {"passage_id": "ko-demo-1", "version": 1},
+  "source": {
+    "provider": "azure_speech",
+    "region": "centralindia",
+    "config": {"scale": "HundredMark", "granularity": "Phoneme", "miscue": true, "alphabet": "SAPI"}
+  },
+  "status": "succeeded",
+  "capture_mode": "live_audio",
+  "recognized_text": "...",
+  "duration_ms": 2670.0,
+  "metrics": {"accuracy": 84.0, "fluency": 99.0, "completeness": 100.0, "pronunciation": 90.2, "prosody": null},
+  "quality": {"snr_db": 44.7, "asr_confidence": 0.98, "status": "ok"},
+  "coverage": {"named_phoneme": false, "syllables_key_present": true, "named_syllable": false, "grapheme_labels": false},
+  "words": [{"index": 0, "surface": "...", "normalized": "...", "accuracy": 92.0, "error_type": "None", "offset_ms": 70.0, "duration_ms": 1090.0, "syllables": [], "phonemes": [{"index": 0, "label": null, "label_source": "unlabeled_slot", "accuracy": 90.0, "offset_ms": 70.0, "duration_ms": 100.0}]}],
+  "transcript_alignment_candidates": [],
+  "warnings": []
 }
 ```
-Actual temporary fact response includes resolved expiry timestamp and scope. Show user what really changed; clarification/no-op/failure distinct. User can cancel/modify/delete memory; re-read report on next feedback. Never infer deletion purely from ambiguous phrasing.
 
-## 6. Common shared state, report and job contracts
+- Missing numeric fields stay `null`; real `0` / `0.0` is preserved via `_num_or_none()`.
+- Empty phoneme labels stay `label: null` with `label_source: "unlabeled_slot"`.
+- Syllable labels distinguish `provider_named`, `written_fragment` (`Grapheme`), and `unlabeled_slot`; an absent `Syllables` key maps to `syllables: null` (distinct from `[]`).
+- `align_transcript_candidates()` runs `difflib.SequenceMatcher` on NFC-normalized, punctuation-stripped whitespace tokens separately from Azure `ErrorType`.
 
-- Profile key (owner_id, locale), revision; optional explicitly scoped global preferences later.
-- Assessment evidence linked to session and passage version with provider-source metadata.
-- Hypothesis keyed by profile and feature; candidate/invalidated in P0, confidence/evidence refs/dispute.
-- User fact key/type/scope, value, source message or direct setting, active/superseded/expiry status.
-- Feedback artifact with actual model, report revision, current session refs, output and status, not fact table.
-- Reply event with feedback_id, owner scope, idempotency key; UMA job inputs point to it.
-- AMA job inputs point to completed session snapshot; both jobs include role, model and expected memory revision.
-- Report snapshot generated from active facts and evidence-backed patterns; stale cache removed or rebuilt on any relevant mutation. The FL cannot propose writes and receives only report data.
+## 5. `JobRunner` States (`backend/jobs/runner.py`)
 
 ```mermaid
 stateDiagram-v2
@@ -127,19 +107,11 @@ stateDiagram-v2
     processing --> noop
     processing --> deferred
     processing --> failed
-    queued --> canceled
     processing --> canceled
-    deferred --> queued: authorized bounded retry
+    queued --> canceled
 ```
-Job status and final result belong to user. Use unique logical operation keys, transaction for final state + memory mutation, safe stale-write handling and recovery of pending jobs. MVP simple DB task record and bounded executor; transactional lease claim (SKIP LOCKED/lease expiry) later if real multi-worker tasks. If no auto recovery implemented, document it and allow safe manual retry using same key. Do not return success on failure or after consent withdrawal.
 
-## 7. Data/SQL invariants and deletion
-
-Composite scope/foreign keys for child rows; unique logical session/attempt/job/reply IDs, one active preference per key/scope, unique monotonic version per profile, and matching role permission. Enforce database RLS where supported, and restrict privileged service functions (worker/service roles may bypass RLS, so explicitly scope every query); test both HTTP and tool authorization. DB writes made only by service code. Short transaction checks expected revision, permission, live sources and consent; refresh or safely reject conflicts.
-
-Deleting a selected fact removes the active content (and any copies under service control, subject to documented retention), invalidates report and generated memory that relied on it, fences stale pending tasks, prevents resurrection via replay of stored learner message, expires caches and handles backup retention. Do not conflate invalidate with purge. For deleting provider assessment, remove dependent evidence and recompute affected patterns. For actual account deletion, follow privacy document. Public export/import not required P0; optional later schema includes version, active facts, evidence references/summaries, hypotheses, intervention history, manifest/checksum, excludes credentials/audio/private unrelated data and respects ownership.
-
-## 8. Frontend integration states
-
-Practice: recording, uploading, immediate assessment, missing field warning, failed/cancelled. Session completion: FL pending, personalized feedback or explicit fallback, report revision and AMA pending/complete. Learner response: "submitted", "processing", "memory updated", "clarification needed", "nothing retained" or "failed/retry"; actual accepted changes. Memory panel: distinct provider, inferred and self-report cards; edit/delete and reload; next session FL uses latest report. Do not present generated suggestions as verified observations or claim sound-level labeling beyond provider evidence.
-
+- Executor: in-process `ThreadPoolExecutor(max_workers=2, thread_name_prefix="voxtrace-job")`.
+- Deduplication: `UNIQUE(owner_id, idempotency_key)` returns the existing row without re-running.
+- Cancellation fence: `_execute()` checks `status == 'canceled'` both before starting and before writing the final outcome, so a deletion or consent withdrawal mid-flight is never overwritten.
+- `run_sync=true` runs inline in the caller thread (used by `ReadingAssessmentPage` and automated tests). No automatic crash-recovery loop exists for orphaned `queued`/`processing` rows after a server restart.

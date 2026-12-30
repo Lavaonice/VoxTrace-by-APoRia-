@@ -1,122 +1,85 @@
-# Speech assessment and multilingual evidence — v0.3
+# Speech Assessment & Multilingual Evidence — v0.5
 
 [Documentation index](README.md) · [Evaluation](EVALUATION.md) · [API](API_AND_DATA_CONTRACTS.md) · [Sources](SOURCES.md)
 
-## 1. Initial integration
+> **v0.5 code-verified reference (`main` @ `397ceef`):** Documents `backend/speech/azure_adapter.py`, `backend/speech/normalizer.py`, `backend/speech/locales.py`, `frontend/src/utils/audioToWav.ts`, and `frontend/src/pages/SpeechAssessmentResultsPage.tsx`.
 
-The team reported successful live Azure Speech tests on a Central India (`centralindia`) Standard S0 resource. Use Azure Speech SDK and scripted/reference-text assessment. The reported settings were HundredMark, Phoneme granularity, enable_miscue=True; default/SAPI alphabet is recommended based on tests. Configure the actual target locale per attempt. Record SDK version, configuration, locale, endpoint/region, test mode, voice and timestamps for reproducibility.
+## 1. Current Integration (`backend/speech/azure_adapter.py`)
 
-The provider measures speech; the deterministic adapter preserves provider results. AMA investigates assessment evidence and historical patterns; FL receives the complete normalized current session (not raw audio/JSON) plus a compact past learner report to communicate understandable feedback. UMA only extracts facts and corrections from the user's natural reply; it does not rescore speech. All three roles use shared scoped knowledge, but FL cannot write and a user statement does not rewrite original scores. No LLM-generated score should be mistaken for provider measurement.
+- Resource: Azure AI Speech Standard S0 (`AZURE_SPEECH_REGION`, default `centralindia`).
+- Input validation (`azure_adapter.py:35`): requires valid RIFF/WAVE header (`>= 44` bytes, `RIFF` + `WAVE`); size cap `MAX_AUDIO_BYTES = 10 MB` (`backend/config.py:150` ≈ ~312 seconds at 16 kHz mono 16-bit PCM).
+- Frontend encoding (`frontend/src/utils/audioToWav.ts`): decodes any browser `MediaRecorder` blob via `AudioContext.decodeAudioData()`, resamples with `OfflineAudioContext` to **16 kHz mono**, encodes **16-bit PCM WAV** with no client-side duration cap.
+- Azure SDK config (`azure_adapter.py:54-65`):
+  - `grading_system = HundredMark`
+  - `granularity = Phoneme`
+  - `enable_miscue = True`
+  - Default alphabet (`SAPI`) — **kept intentionally**, because switching `phonemeAlphabet=IPA` dropped `zh-CN` named phonemes from `8/8` to `0/0` in synthetic testing (see [EVALUATION.md](EVALUATION.md)).
+- Temporary WAV handling: writes to `tempfile.TemporaryDirectory()`, releases `recognizer` and `audio_config` in `finally:` to avoid Windows file-lock errors, then deletes the temp file on exit.
 
-## 2. What the JSON actually represents
+### Known Active Bug: `recognize_once_async()` Truncates Recordings > ~30 s
 
-### Recording / recognition level
+In [azure_adapter.py:76](../backend/speech/azure_adapter.py#L76):
+```python
+result = recognizer.recognize_once_async().get()
+```
+`recognize_once_async()` is Azure's **single-shot utterance recognizer**: it stops after the first end-of-utterance pause or around **~30 seconds**, rather than reading the entire WAV file.
 
-| Field | Meaning | Implementation rule |
-|---|---|---|
-| Id | Provider result ID | Trace/debug; not authoritative user identity |
-| RecognitionStatus | Recognition result state | Accept valid success; cancellation/no-match handled separately |
-| Offset | Start within audio | Convert documented ticks (100 ns) to milliseconds by dividing by 10,000 when SDK returns ticks; preserve original units |
-| Duration | Length of recognized portion | Calculate recognized speech duration; not necessarily full clip length |
-| Channel | Audio channel index if available | Preserve nullable |
-| DisplayText | Formatted recognized output | Show learner what was recognized; punctuation may differ |
-| SNR | Signal-to-noise ratio in dB, if returned | Quality signal, not pronunciation or confidence |
-| NBest | Candidate recognition results | Read selected candidate safely; don't assume present on failure |
+**Verified evidence from `backend/voxtrace.db`:**
 
-### Utterance level (typically NBest[0])
+| Timestamp | Locale | Ref words | Recognized | Azure duration | Completeness | Missing tail |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `2026-12-28 15:36` | `en-US` | 39 | 35 | **30.37 s** | **62.0** | 7 words (`"...treatise regarding obscure 18th-century botanical illustrations."`) |
+| `2026-12-28 13:05` | `hi-IN` | 65 | 54 | **31.10 s** | **77.0** | 13 words (cut off mid-sentence at `"तकनीकी के दास बन?"`) |
+| `2026-12-28 11:14` | `en-US` | 59 | 53 | **30.43 s** | **86.0** | 6 words (`"...the cognitive bias or superficial analysis."`) |
 
-| Field | Meaning | Use |
-|---|---|---|
-| Confidence | ASR recognition confidence if provided | Recognition quality signal; not normalized pronunciation certainty; avoid single global cutoff |
-| Lexical | Lexical representation of recognized words | Candidate for transcript alignment |
-| ITN | Inverse text normalization | Written representation of spoken numbers etc.; may alter text |
-| MaskedITN | Normalized text with masking where applicable | Optional field; avoid unsafe assumptions |
-| Display | Formatted recognized candidate | UI; not necessarily exact lexical tokenization |
-| PronunciationAssessment | Aggregate metric object | Preserve supported fields separately |
+**Planned fix (not yet applied):** migrate `AzureSpeechAdapter` to `start_continuous_recognition_async()` (collecting all `recognized` segments until `session_stopped`/`canceled`) or segment longer passages, and validate `enable_miscue` behavior across segments.
 
-### Aggregate metrics
+## 2. Normalizer Implementation (`backend/speech/normalizer.py`)
 
-| Metric | Meaning |
-|---|---|
-| AccuracyScore | Provider estimate of pronunciation accuracy relative to the expected target |
-| FluencyScore | Provider estimate of fluency, including speech continuity/pauses |
-| CompletenessScore | Extent of the reference text spoken/recognized in scripted assessment |
-| PronScore | Provider aggregate pronunciation score, derived from supported component scores under its scoring policy |
-| ProsodyScore | Prosodic information if available for supported configuration/locale; not reported here |
+`normalize_azure_result()` maps raw Azure JSON into `assessment/1`:
 
-Scores are in the configured HundredMark scale. Do not add/remove penalties or reconstruct PronScore by assuming a universal formula. Missing values are null; real zero is zero. Use bounded heuristic thresholds only after local human calibration.
+- **Tick conversion:** `TICKS_PER_MS = 10_000.0` (100 ns Azure ticks → ms, rounded to 1 decimal).
+- **Null vs. zero:** `_num_or_none()` preserves real `0` / `0.0` while converting missing/boolean/non-numeric values to `None`.
+- **Token normalization:** `normalize_token()` applies Unicode `NFC`, strips punctuation via `_PUNCT_RE`, and `.casefold()`s into a separate `normalized` field (preserving original `surface`).
+- **Subword provenance (`label_source`):**
+  - `Phonemes[]`: non-empty `Phoneme` → `provider_named`; empty → `label: None`, `label_source: "unlabeled_slot"` (counted in `unnamed_phoneme_slots`).
+  - `Syllables[]`: absent key → `syllables: None` (`syllables_key_present: False`); non-empty `Syllable` → `provider_named`; else non-empty `Grapheme` → `written_fragment`; else → `unlabeled_slot`.
+- **Failure statuses:** non-`Success` `RecognitionStatus`, missing `NBest`, canceled, or `NoMatch` return structured `assessment/1` with `metrics.* = None` and explicit `warnings` (no fabricated scores).
+- **Experimental locale warnings:** automatically appended for `ps-AF` (pinned ASR confidence quirk) and `fa-IR` (opening-token clipping observed in baseline TTS test).
+- **Transcript alignment candidates:** `align_transcript_candidates()` runs `difflib.SequenceMatcher` over whitespace-split normalized reference vs. recognized tokens and emits `insert`/`delete`/`replace` spans separately from Azure `ErrorType` flags (does **not** overwrite Azure flags).
+- **Note on non-space-delimited scripts:** whitespace splitting in `align_transcript_candidates()` and `PracticeSetupPage.tsx` `countWords()` is coarse for `zh-CN`/`ja-JP`.
 
-### Word and subword level
+## 3. 12-Locale Capability Matrix (`backend/speech/locales.py`)
 
-| Field | Meaning and limitation |
-|---|---|
-| Words[].Word | Provider word/token; segmentation differs by language; may contain punctuation |
-| Words[].PronunciationAssessment.AccuracyScore | Word-level score, may be absent for omission |
-| Words[].PronunciationAssessment.ErrorType | Provider classification such as None, Mispronunciation, Omission or Insertion; retain original flag, not definitive ground truth |
-| Words[].Offset / Duration | Audio alignment for the recognized word when provided; omitted words may lack offsets |
-| Syllables[] | Optional group entries with timing/score and possibly Syllable/Grapheme labels |
-| Grapheme | Written fragment/orthographic representation, not automatically a phoneme or true syllable |
-| Phonemes[] | Subword assessment slots with score and optional label, timing and index |
-| Phoneme | Provider phoneme name/representation when present; empty string means unavailable, not a silent sound or guessed phoneme |
+Matches `LOCALE_CAPABILITIES` and observed synthetic Azure SAPI benchmark outputs (`docs/benchmarks/baseline_capabilities.csv`). `en-US` and `zh-CN` are the only locales with `named_phonemes=True`.
 
-## 3. Capability matrix (reported SAPI tests)
+| Locale | Name | Experimental | `named_phonemes` | `named_syllables` | `grapheme_labels` | `syllables_key_expected` | `default_voice` | Observed SAPI notes |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | --- | --- |
+| `en-US` | English (US) | No | Yes | Yes | Yes | Yes | `en-US-AvaNeural` | 40/40 named phonemes, 16/16 syllables |
+| `ko-KR` | Korean | No | No | No | No | Yes | `ko-KR-SunHiNeural` | 0/28 named phonemes; unnamed timed slots |
+| `zh-CN` | Chinese (Simplified) | No | Yes | No | Yes | Yes | `zh-CN-XiaoxiaoNeural` | 8/8 tone-numbered pinyin labels (keep default SAPI alphabet) |
+| `ja-JP` | Japanese | No | No | No | No | Yes | `ja-JP-NanamiNeural` | 0/21 named phonemes; segmentation splits kana tokens |
+| `fr-FR` | French | No | No | No | Yes | Yes | `fr-FR-DeniseNeural` | 7/9 written grapheme fragments; 0/27 named phonemes |
+| `de-DE` | German | No | No | No | Yes | Yes | `de-DE-KatjaNeural` | 10/10 written grapheme fragments; 0/26 named phonemes |
+| `es-ES` | Spanish (Spain) | No | No | No | Yes | Yes | `es-ES-ElviraNeural` | 11/11 written grapheme fragments; 0/23 named phonemes |
+| `ru-RU` | Russian | No | No | No | No | No | `ru-RU-SvetlanaNeural` | No `Syllables` key; 0/29 named phonemes |
+| `fa-IR` | Persian | **Yes** | No | No | No | No | `fa-IR-DilaraNeural` | No `Syllables` key; baseline clipped opening word as `Omission` |
+| `ar-SA` | Arabic (Saudi Arabia) | No | No | No | No | Yes | `ar-SA-ZariyahNeural` | Weak mispronunciation flagging; 0/17 named phonemes |
+| `ps-AF` | Pashto | **Yes** | No | No | No | No | `ps-AF-LatifaNeural` | ASR confidence pinned at `0.592`; do not gate on confidence |
+| `hi-IN` | Hindi | No | No | No | No | Yes | `hi-IN-SwaraNeural` | Punctuation may attach to trailing words; 0/24 named phonemes |
 
-Detailed durations/scores/counts are in [EVALUATION.md](EVALUATION.md). This is observed coverage for the supplied examples; it is not a guarantee for every word/configuration.
+All 12 locales have `insertion_flag_reliable = False` in `locales.py` and at least one curated passage in `PASSAGES` (`en-demo-1`, `en-demo-2`, `ko-demo-1`, `ko-demo-2`, plus one `*-demo-1` each for the remaining 10 locales).
 
-| Locale | Word labels | Syllables key | Grapheme labels | Named syllables | Named phoneme labels | UI / memory behavior |
-|---|---|---|---|---|---|---|
-| en-US | Yes | Present | 16/16 | 16/16 | 40/40 | Named phoneme and grouped feedback, when returned |
-| ko-KR | Yes | Present | 0/5 | 0/5 | 0/28 | Word-first, unnamed timed slots |
-| zh-CN | Yes | Present | 7/7 | 0/7 | 8/8 | Preserve tone-numbered provider labels and graphemes, not universal IPA |
-| ja-JP | Yes | Present | 0/11 | 0/11 | 0/21 | Word/token first, unnamed slots, segmentation-aware |
-| fr-FR | Yes | Present | 7/9 | 0/9 | 0/27 | Written-fragment feedback; no named sounds |
-| de-DE | Yes | Present | 10/10 | 0/10 | 0/26 | Written-fragment feedback; no named sounds |
-| es-ES | Yes | Present | 11/11 | 0/11 | 0/23 | Written-fragment feedback; no named sounds |
-| ru-RU | Yes | Missing | N/A | N/A | 0/29 | Word-first, unnamed slots |
-| fa-IR (experimental) | Yes | Missing | N/A | N/A | 0/23 | Guard omission/missing fields; experimental |
-| ar-SA | Yes | Present | 0/3 | 0/3 | 0/17 | Word-first; respect locale/dialect and weak mispronunciation flags |
-| ps-AF (experimental) | Yes | Missing | N/A | N/A | 0/31 | Word-first; confidence quirk; experimental |
-| hi-IN | Yes | Present | 0/9 | 0/9 | 0/24 | Word-first; normalize punctuation carefully |
+## 4. UI Handling of Missing Phoneme Labels
 
-Microsoft's published feature documentation identifies named phonemes for en-US (IPA/SAPI) and zh-CN (SAPI), and named syllable grouping for en-US. The observed grapheme fragments in European-language responses are not proof of full official named phoneme or syllable support. Persian and Pashto produced successful responses in supplied tests despite not being listed in the official pronunciation assessment locale table checked for this document. Mark them experimental, feature-test at runtime, and do not market guaranteed official support.
+- In `frontend/src/pages/SpeechAssessmentResultsPage.tsx`, `classifyWord()` checks whether `word.phonemes` contains any non-empty `label`:
+  - If present: renders `/${namedPhonemes.join(' ')}/`.
+  - If absent: renders `Accuracy XX%` (or `Unscored`) and appends *"Provider returned timed subword slots without named phoneme labels."*
+- Results page also displays a non-named-phoneme notice for Asian/non-Latin/grapheme-only locales so learners never assume missing labels indicate silent or broken speech.
+- Browser live word highlighting (`frontend/src/hooks/useSpeechReadingSession.ts`) uses `SpeechRecognition` / `webkitSpeechRecognition` purely for visual cursor feedback during recording and falls back gracefully if unsupported — **never** used for scoring.
 
-## 4. Normalizer contract
+## 5. Insertion, Omission & Repeated-Word Hypotheses
 
-- Map text, score, start/end, source and coverage to provider-neutral data; keep original JSON or minimized snapshot as policy permits.
-- Separate raw provider glyphs, normalized text, phoneme identity, alphabet and timing units.
-- Preserve absent arrays (capability unknown/not returned), empty arrays (returned no entries), and arrays of unlabeled scored slots as distinct cases.
-- Normalize missing values to null, not zero; distinguish an explicit zero score from an omitted field.
-- Keep original Unicode text; apply NFC for stable comparison, locale-aware punctuation removal only in a separate comparison field.
-- Preserve per-word/timed order and reference mapping. CJK tokenization and Arabic/Persian/Pashto/Hindi punctuation attachment require locale-specific alignment.
-- Store `label_source` (provider_named, written_fragment, unlabeled_slot, expected_from_lexicon, human_annotated); never present expected labels as observed.
-- Persist locale/config/provider/version per assessment. Include response-level capability flags based on actual fields, not a language family assumption.
-- Provide provider errors and explicit canceled/no-speech status without fabricated scores.
-- Synthesize TTS only for testing; real learning sessions use authorized user audio.
-- For longer passages, segment or use a properly tested continuous flow; do not assume single-utterance recognition covers unlimited recording length. Validate miscue behavior in chosen mode.
-
-## 5. Handling insertion and omission
-
-The supplied scenario test detected omissions reliably on the tested synthetic cases but insertion flags were generally absent or inaccurate. Build a parallel **textual alignment check** using reference vs recognized lexical transcript, a locale-aware tokenizer and edit-distance alignment. Store the resulting candidate insertion/deletion/substitution events separately from Azure flags with source `transcript_alignment`, mapping positions where available. Do not claim this detects actual spoken errors perfectly: ASR transcript errors, punctuation and token segmentation also affect alignment. Validate aligner output against human-labeled examples before showing confident insertion labels. If possible, independently recognize without reference bias as an optional calibrated diagnostic; this costs additional API calls and is not P0.
-
-## 6. Can repeated words reveal missing phonetics?
-
-Yes, a hypothesis can be formed statistically from overlapping word features, but repeated low scores alone do not identify the exact sound that was mispronounced or its substitution. Distinguish four levels:
-
-1. **Observed:** Azure returned low scores/timing for a word or unlabeled slot.
-2. **Expected:** a locale-specific lexicon/G2P predicts target phonetic features from the reference; pronunciation variants, sandhi, liaison and context matter.
-3. **Inferred:** repeated comparable observations across words that share a feature, and control words without it, suggest a potential difficulty. Use distinct attempts, account for speed, recording quality, difficulty and co-occurring sounds; report uncertainty.
-4. **Validated:** an appropriate acoustic alignment/model or qualified human annotator confirms a sound-level observation. A forced alignment is not itself proof of correct phoneme identity or substitution; validate its errors.
-
-### Proposed research workflow
-
-- Prepare a linguist-reviewed list of words with target contrasts and anchor phrases.
-- Obtain target pronunciation variants using a reliable, licensed lexicon/G2P tool for the locale; store version and uncertainty.
-- Align expected units to available timing only if a suitable algorithm is validated; if lengths differ or mappings are ambiguous, keep unmapped.
-- Aggregate evidence across distinct sessions and contrasting feature contexts. Consider co-occurrence; a feature present in every low-scoring item may be confounded with another feature.
-- Choose contrastive exercises (including matched controls) to test hypotheses and compare outcomes.
-- Collect expert annotations/audio under consent for independent verification; calibrate model-specific scores and measure false discovery.
-
-Example: for Korean, final consonants and sound-change rules can be expected from a text representation. If many low-scored words contain one feature, that raises a candidate hypothesis, not an observed exact articulation error. AMA can propose further diagnostic examples and FL should qualify the explanation; UMA records learner disputes/preferences without treating them as acoustic ground truth. A text-only LLM cannot replace acoustic observation.
-
-Future research may use forced alignment, phonetic lexicons, acoustic embeddings or fine-tuning a small error predictor where data supports it. Do not add unvalidated guessed labels into the core provider output.
-
+- **Omission:** detected 12/12 in the synthetic scenario suite (`docs/benchmarks/scenarios_12lang_summary.json`).
+- **Insertion:** only 3/12 locales emitted an insertion flag (0/12 cleanly isolated). `align_transcript_candidates()` surfaces lexical diff candidates separately with `source: "transcript_alignment"`.
+- **No fabricated phonetic diagnoses:** `AMA` receives `has_named_phonemes = locale in ("en-US", "zh-CN")` and is explicitly instructed never to invent phoneme names when false. Without a licensed lexicon/G2P + human-validated acoustic alignment, repeated low scores remain **word-level candidate hypotheses** only.

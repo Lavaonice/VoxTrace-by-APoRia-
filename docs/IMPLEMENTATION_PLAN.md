@@ -1,96 +1,47 @@
-# Hackathon MVP, team handoff and demo — v0.3
+# Hackathon MVP Status, Checklist & Next Priorities — v0.5
 
 [Index](README.md) · [Architecture](ARCHITECTURE.md) · [Evaluation](EVALUATION.md)
 
-**Deadline:** official website states 27 December 2026, 11:59 PM IST. Website calls for a 2–3 minute demo; third-party review reported a PDF saying two minutes, not independently inspected here. Aim around 2 minutes, verify submission portal/PDF and official instructions. The MVP must demonstrate the actual PS08 memory features; do not spend remaining hours on the optional Azure VM or future research.
+> **v0.5 status (`main` @ `397ceef`, 29 December 2026):** The core vertical slice is **implemented and running on localhost** (React/Vite + FastAPI + SQLite WAL + Azure Speech + OpenAI + OpenRouter + Supabase Auth), with **17/17** backend tests passing and a live **6-call FL memory comparison benchmark** saved in `docs/benchmarks/`. Below is the honest, code-verified checklist of what is done vs. what still needs work.
 
-## 1. Build one coherent vertical slice
+## 1. Code-Verified Acceptance Checklist
 
-Core story: **assessment evidence → historical feedback → learner reply → two scoped memory agents update shared profile → later feedback uses revised memory → verified correction/deletion and portability**.
+- [x] **Auth, session, attempt persistence & Azure live adapter:** Supabase Auth JWT verification (`/auth/v1/user`, 60s SHA-256 cache), `POST /api/v1/sessions`, idempotent WAV upload, 16 kHz mono PCM conversion (`audioToWav.ts`).
+- [x] **Full normalized session + compact prior report delivered to FL:** `coverage_mode: "full_normalized_session"` in `backend/agents/fl.py` + `no_memory` mode.
+- [x] **FL read-only & grounded:** No `MemoryService` or DB handle in `fl.py`; `based_on_revision` and `referenced_memory_ids` returned; model ID badge hidden on `/results` unless fallback used.
+- [x] **AMA bounded inspect-then-decide loop:** `run_ama_loop` (`max_steps=6`, `get_history` / `get_hypothesis`); rejects uninspected evidence IDs (`test_ama_loop_enforces_inspection_before_citing_evidence`).
+- [x] **Natural reply + 5-turn UMA AI Tutor:** `POST /api/v1/feedback/{id}/reply` (preferences, relative expiry, supersession, disputes, clarifications, no-op) + `POST /api/v1/coach/chat` (`UMA_COACH_MAX_TURNS = 5`, silent extraction, no internal JSON/IDs leaked, `503` on LLM error).
+- [x] **Bidirectional agent sharing:** AMA reads UMA's `active_goals` (`read_user_goal_ids`), UMA reads AMA's `active_hypotheses` (`read_hypothesis_ids`), FL and PG read the combined committed report.
+- [x] **Stateless PG with paid retry & no hardcoded fallback:** Primary `:free` → single retry on `PG_PAID_FALLBACK_MODEL` → HTTP `503 "LLM connection is not working."`.
+- [x] **Direct edit/delete, tombstone fencing & invalidated-feedback leak prevention:** Blocks stale jobs, replay of deleted `source_message_id`, recreating deleted hypotheses from pre-deletion evidence, `GET /api/v1/feedback/{id}` redaction, and `AND invalidated = 0` in both `uma.py` SQL queries.
+- [x] **Restart persistence & two-user isolation:** Verified in `test_persistence_across_restart`, `test_two_user_isolation_and_account_delete`, and `tests/run_3user_simulation.py` (`all_isolated: True`).
+- [x] **Per-user browser cache isolation:** Assessment caches (`progressService.ts`) and AI Coach history (`useConversationHistory.ts`) scoped per `owner_id`/`userId`.
+- [x] **Live FL `memory_backed` vs `no_memory` benchmark:** `docs/benchmarks/memory_vs_nomemory.md` & `.json` (`nvidia/nemotron-3.5-super-vl:free`, 6 calls, `$0`).
+- [x] **Synthetic 12-language benchmarks & honest disclosures:** Preserved in `docs/benchmarks/`; experimental `fa-IR`/`ps-AF` warned; non-named-phoneme notice shown on `/results`.
+- [x] **Blank env var hardening & repo hygiene:** `_env_*` helpers in `backend/config.py`; `.env`, `frontend/.env.local`, and `backend/*.db*` gitignored; `README.md` and `docs/` synced with code.
 
-1. Inspect working repo, keep synthetic data and Azure adapter, no credentials in Git. Freeze normalized parser shared across languages; demo English/Korean (one if time). Actual supported locales can stay available without building custom UI for each.
-2. Create database schema/migrations for profile, attempts, assessment observations, facts, hypotheses, feedback, replies and task state. Auth ownership and idempotency from start.
-3. Save assessment and return immediate provider metrics; freeze complete session evidence.
-4. FL hosted adapter reads full normalized current session + compact historical report and produces understandable personalized feedback; show exact used revision. Provide a no-memory run on identical current session for later comparison.
-5. AMA bounded model actions retrieve old evidence and propose candidate pattern or defer, validated writes update same database.
-6. Add natural-language reply input tied to feedback ID. UMA reads existing profile, extracts durable/temporary fact, resolves conflict, proposes validated update, returns actual change or clarification.
-7. In subsequent feedback show both agents' contributions. Actually switch model ID for at least one role, preserve same memory state; test two different agent scopes and traces.
-8. User inspects/corrects/deletes memory; test next retrieval/feedback after delete and stale job. Build minimal status, no need full chatbot or complex queue.
-9. Run persistence restart, two-user isolation, no-memory vs history, scope/provenance, quota and fallback checks; document outcomes.
-10. Record demo and submit with verified public repo links and truthful AI disclosure.
+### Still Open / Needs Fixing
 
-**Do not require** full export/import, durable multi-worker leases, 8-state hypotheses, cloud VM, model fine-tuning, all 12 specialized UIs, or actual JNU/EFLU research approval for submission. Keep them documented as later. P0 simple candidate/invalidated, fact active/superseded/expiry, minimal persisted task status and bounded retries. Values proposed, not verified code.
+- [ ] **Fix Azure Speech >~30s truncation bug (`backend/speech/azure_adapter.py:76`):** Migrate from single-shot `recognize_once_async()` to `start_continuous_recognition_async()` (or audio segmentation) so longer passages are not cut off mid-sentence with bogus trailing omissions.
+- [ ] **Fix PG short-passage & repetition issue (`backend/agents/pg.py`):** Tighten prompt with explicit word-count bounds and anti-repetition rules, increase `max_tokens` (currently `500`), add post-generation word-count check + retry (falling back to `PG_PAID_FALLBACK_MODEL` when output is way too short).
+- [ ] **Disable `ALLOW_DEV_USER_HEADER` outside local demo mode (P0):** Currently defaults to `true` in `backend/config.py:180` and `.env.example:31`.
+- [ ] **Sync frontend onboarding/practice preferences to shared SQLite memory (P0):** `frontend/src/services/userPreferences.ts` stores `voxtrace.practice_prefs.v1` and `voxtrace.onboarding.v1` in global `localStorage` (not per-`userId` and not synced to `user_facts`).
+- [ ] **Capture a reproducible live model-switch artifact (P0):** Cross-provider switching is tested with mocked LLMs (`test_model_switch_portability`), not yet recorded as a live two-model JSON/markdown artifact.
+- [ ] **Judge-facing memory provenance & revisions view (P1):** Surface evidence IDs, `source_message_id`, and `memory_events` audit log in the UI.
+- [ ] **Retrieval precision/recall + aggregated token/latency evaluation script (P1):** Measure `precision@k`, `recall@k`, and per-role token/latency rollups.
+- [ ] **Consent enforcement on live API endpoints (P1):** Gate `uploadAttempt`, `createFeedback`, and `coachChat` on latest `consent_events` status.
+- [ ] **Backend progress API / rich multi-sentence advanced exercises (P1):** Optional replacement for `localStorage`-backed `/progress` aggregations.
+- [ ] **Minor code-drift cleanup:** Update stale OpenAPI description in `backend/main.py:40-42` and legacy migration default in `backend/db/database.py:311`.
+- [ ] **Real human microphone validation & cloud deployment (P2):** Deferred beyond localhost MVP.
 
-## 2. Parallel workstreams (actual teammates assign responsibilities)
+## 2. Compact Demo Flow (~2 minutes)
 
-| Workstream | Deliverable | Definition of done |
-|---|---|---|
-| Architecture/integration | Freeze role contract, evidence policy and shared model adapters | Working slice with truthful status and role/model separation |
-| Speech/backend | Azure wrapper, normalized results, session snapshot, immediate scores | Missing fields handled, no false scores, reference fixed |
-| Shared memory / persistence | Scoped DB tables, revision, report, retrieval and direct edits/deletion | Reopen/restart, old evidence retrieved, no cross-user leakage or stale resurrection |
-| AMA | Bounded assessment read/action/proposal loop | Candidate vs defer based on evidence, can read active user goals, approved update |
-| UMA | Reply parse, stored facts, conflict resolution and correction requests | Durable/temporary/conflict/no-op examples, can read AMA observation, real validated updates |
-| FL/frontend | Fast hosted feedback, current + report, reply and memory UI | Correct source values, revision displayed, preference change changes response, no FL writes |
-| QA/deployment | Hosted adapter checks, smoke and memory tests, repo hygiene and demo | Actual run/time/roles, no claims of untested scale |
+1. **Problem & architecture:** Two scoped memory agents (**AMA**, **UMA**), read-only **FL** & **PG**, sole-writer SQLite WAL memory, Supabase Auth.
+2. **Practice & assessment:** Configure language/difficulty/length on `/practice` → record 16 kHz mono WAV on `/assess` → Azure Speech scores + non-named-phoneme transparency on `/results`.
+3. **FL + AMA + UMA loop:** Show `memory_backed` vs. `no_memory` FL benchmark, AMA inspect-then-decide trace, and natural preference/goal extraction via reply or 5-turn AI Tutor (`/ai-coach`).
+4. **Control & isolation:** Delete a memory item → show feedback invalidation/redaction, tombstone blocking stale replay/resurrection, and separate Supabase user isolation.
+5. **Honest limitations:** Synthetic TTS benchmarks, `fa-IR`/`ps-AF` experimental flags, and current single-shot Azure / PG length follow-ups.
 
-One member may own multiple roles. Assign actual people and record PRs/testing/design contributions, not generic claims of equal contribution. Each change must be reviewed; use feature branches + PRs and verified protections if plan permits. No shared cloud keys. Do not copy old unrelated projects if hackathon rules prohibit reuse.
+## 3. Contributions & AI Disclosure
 
-## 3. Suggested deadline timeboxes (relative)
-
-| Timebox | Integration checkpoint |
-|---|---|
-| First 1–2 h | Freeze scope/contracts, inspect Azure, DB and hosted model quota, test actual models; split team ownership |
-| Next 2–4 h | Auth/assess/persist + FL on frozen session + prior report, front-end read/feedback |
-| Next 2–4 h | AMA and UMA structured actions, natural reply flow, revision commits, simple status |
-| Next 2–3 h | Direct memory control, actual model switch, both directions of sharing, restart and isolation |
-| Reserve 2 h | Run tests and fix only critical bugs; freeze, record video, verify links/deadline |
-
-These are rough targets, not effort guarantees. In remaining time, prioritize working persistence, both agent roles and reply flow, user control and model switch over polished UI. If a feature is incomplete, demonstrate honest subset. A local working demo may be sufficient if rules don't require a live URL; confirm submission instructions.
-
-## 4. Proposed compact demo (~2 minutes)
-
-| Time | Show |
-|---|---|
-| 0:00–0:12 | PS08: two memory agents, one read-only feedback LLM, shared DB |
-| 0:12–0:30 | Actual assessment or labeled synthetic fixture, full normalized session + historical report → personalized FL |
-| 0:30–0:48 | AMA role trace, old evidence retrieved, candidate pattern and version committed |
-| 0:48–1:08 | User replies to feedback: "Hindi from now on; fluency for seven days"; UMA reads AMA memory, extracts and commits facts |
-| 1:08–1:27 | New session/actual alternate model reads same shared report; show FL respects new facts, AMA sees user goal |
-| 1:27–1:45 | Change or delete preference/hypothesis with verification, old value absent; show no-memory comparator or test result |
-| 1:45–1:58 | 12 synthetic-language test summary and explicit limitations; link docs and public repo |
-
-Exact duration ~118 seconds; trim if stricter rules. Use actual recorded run or time-lapse for slow inference and label it. Do not fabricate tool traces/history or claim synthetic test is real student cohort. Show genuine role separation; model A and B can use same memory without supplying one long chat. No secrets or sensitive user data on video.
-
-## 5. Acceptance checklist (mark only after verification)
-
-- [ ] Auth/session/attempt persistence and Azure live or transparently labeled fixture.
-- [ ] Full normalized session + compact prior report actually delivered to FL.
-- [ ] FL output grounded, actual model/version and report revision shown; no write capability.
-- [ ] AMA retrieves relevant older evidence and updates candidate or defers.
-- [ ] User can reply naturally to feedback; UMA extracts meaningful facts, expiry, changed preferences and safe clarifications.
-- [ ] Agent 1 reads Agent 2's fact and Agent 2 reads Agent 1's relevant evidence (scope/trace); shared report updates for FL.
-- [ ] Two actual model configurations access unchanged memory snapshot.
-- [ ] Direct correction/invalidation and actual deletion with next feedback/retrieval verification; no stale resurrection.
-- [ ] Restart recovery of persisted memory; task status/failure honest.
-- [ ] No-memory comparison and small labeled retrieval/decision/update evaluation; exact denominators.
-- [ ] Two-user negative authorization and model role/writes tested.
-- [ ] OpenRouter actual quota verified, safe errors and caps; no cloud key leaked.
-- [ ] Benchmark claims remain synthetic; experimental languages labeled.
-- [ ] Root README matches implemented state; all AI tools actually used disclosed; no old-project code prohibited by organizer.
-- [ ] Public GitHub, verified team membership and video/deadline submission.
-
-## 6. Contributions and AI disclosure
-
-Document actual contribution categories: idea/concept, system design, implementation, data/test generation, testing/debugging, review, deployment, docs. Collaborator invitation alone is not contribution; commit counts alone not proof either. Suggested record:
-
-| Member (fill confirmed) | Concept/design | Coding | Validation/review | Evidence |
-|---|---|---|---|---|
-| Team member | Confirm | Confirm | Confirm | PR/issues/notes |
-| Team member | Confirm | Confirm | Confirm | PR/issues/notes |
-
-ChatGPT helped refine the architecture, parse benchmark reports, generate and revise docs. Claude reviewed the earlier docs as reported and identified the conversation/shared-agent/scope gaps. Disclose actual development coding assistants and actual nature/extent of use (not invented names/work). Runtime Azure Speech and LLM providers are parts of the system, not necessarily coding assistance. Team validates code, claims, security and licenses. Review official rules.
-
-## 7. After the hackathon
-
-Tag genuine submitted commit and preserve evaluation evidence/model IDs. Move from single server hosted MVP to measured scaling, optionally local AMA, durable workers, exports, human validation, privacy-approved research at relevant institutions. Preserve architecture without making future ambition a requirement for submission.
-
+See root [CONTRIBUTORS.md](../CONTRIBUTORS.md) and [AI_DISCLOSURE.md](../AI_DISCLOSURE.md) for current author credits and AI coding-assistant disclosures.

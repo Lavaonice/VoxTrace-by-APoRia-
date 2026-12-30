@@ -1,6 +1,8 @@
-# Post-hackathon ambition: longitudinal multilingual learner study — v0.3
+# Post-hackathon ambition: longitudinal multilingual learner study — v0.5
 
 [Documentation index](README.md) · [Evaluation](EVALUATION.md) · [Security and privacy](SECURITY_AND_PRIVACY.md)
+
+> **v0.5 status note (29 December 2026):** VoxTrace's MVP (`main` @ `397ceef`) is live on localhost with Azure Speech (`centralindia`), SQLite WAL memory, Supabase Auth, and dual-provider LLMs (`OpenAI` + `OpenRouter`). Real human-learner collection remains **not started**; note that before recording passages longer than ~30 seconds, `backend/speech/azure_adapter.py` must migrate off single-shot `recognize_once_async()` (see [SPEECH_ASSESSMENT.md](SPEECH_ASSESSMENT.md)).
 
 ## 1. Why this matters
 

@@ -1,49 +1,62 @@
-# Architecture Decision Log — v0.4
+# Architecture & Implementation Changelog — v0.5
 
 [Index](README.md)
 
+## v0.5 — 29 December 2026 (Code-Verified Documentation Audit + Sprint Commits)
+
+Aligns the entire `docs/` suite line-by-line with `main` (`397ceef`) and records what was implemented across commits `fa499d7` → `397ceef`. No application code was changed in the docs audit.
+
+### Key Shipped Changes (`fa499d7` → `397ceef`)
+- **`fa499d7`** — Integrated **Supabase Auth** across backend (`backend/api/auth.py`, `/auth/v1/user` JWT verification with 60s SHA-256 cache, `GET /api/v1/auth/me`) and frontend (`AuthContext.tsx`, `supabase.ts`, Bearer header in `api.ts`). Scoped browser caches per `owner_id`/`userId` (`progressService.ts`, `umaService.ts`, `useConversationHistory.ts`). Learner memory remains in local SQLite.
+- **`e8237ee`** — Added `disable_reasoning=True` (`reasoning: {"enabled": false}`) to `pg.py`, `fl.py`, and `ama.py` (`adapter.py`) so OpenRouter Nemotron 3.5 models return JSON instead of exhausting tokens on hidden reasoning. Allowlisted `nvidia/nemotron-3.5-super-vl:free` and `nvidia/nemotron-3.5-lightning:free` in `backend/config.py`.
+- **`89a8db4`** — Blocked deleted-hypothesis resurrection from pre-deletion evidence in `backend/memory/service.py` (requires at least one `support_evidence_ids` record strictly newer than the latest tombstone). Removed raw `feedback.model_id` badge on `/results` (shown only on fallback). Rewrote root `README.md`.
+- **`eb61df0`** — Hardened `backend/config.py` with `_env_str`/`_env_int`/`_env_float`/`_env_bool` so blank env vars safely fall back to defaults. Synced defaults across `config.py`, `.env.example`, and `README.md`. Removed hardcoded fallback passages from `pg.py` (primary → single retry on `PG_PAID_FALLBACK_MODEL` → HTTP `503`). Added live **5-turn UMA AI Tutor** (`POST /api/v1/coach/chat`, `run_uma_coach_turn`) with silent extraction, zero internal JSON/model IDs leaked, `503` on LLM error, `X / 5 TURNS` UI, `New chat`, and `← Practice again`. Added `All Languages` + practiced-language filter (`#progress-language-filter`) on `/progress`.
+- **`397ceef`** — Blocked invalidated-feedback leaks (`AND invalidated = 0` in both `uma.py` SQL queries + redaction in `GET /api/v1/feedback/{id}` and `/results`). Added live 6-call FL benchmark (`tests/benchmark_memory_vs_nomemory.py` → `docs/benchmarks/memory_vs_nomemory.{md,json}`). Fixed `Practice Again` to retry the exact same passage, added non-named-phoneme notice on `/results`, dynamic `SESSION`/`PASSAGE` counters on `/assess`, `STEP 02 OF 02 · PREVIEW` footer on `/practice`, `6H`/`24H`/`7D`/`15D` timeframe selector on `/progress`, landing-page language persistence (`GLOBE_ID_TO_LOCALE`), and routed `Start Practice` CTAs to `/practice`.
+
+### Known Active Bugs Recorded in v0.5 Docs
+- **Azure single-shot cutoff:** `backend/speech/azure_adapter.py:76` uses `recognize_once_async()`, truncating recordings past ~30s (confirmed in DB at `30.37s`, `31.10s`, `30.43s`).
+- **PG short passages:** `nvidia/nemotron-3.5-lightning:free` under-generates word counts (avg `15.8` words in DB) and repeats target hypothesis clauses; `pg.py` has no length validation/retry.
+- **Minor code/doc drift:** `backend/main.py:40-42` OpenAPI description still mentions Gemma 4 for FL/PG; `backend/db/database.py:311` migration default still references `google/gemma-4-26b-a4b-it:free`; `ALLOW_DEV_USER_HEADER` still defaults to `true`.
+
+---
+
 ## v0.4 — 27 December 2026 (Dual-Provider Localhost Sprint + Passage Generator)
 
-Supersedes v0.3's OpenRouter-only model plan and postpones cloud deployment until the complete localhost system is demonstrated and verified.
+Superseded v0.3's OpenRouter-only model plan and postponed cloud deployment until the complete localhost system was integrated.
 
 | Area | v0.3 | v0.4 Decision | Rationale |
 | --- | --- | --- | --- |
-| LLM providers | OpenRouter for all roles | **Two providers:** OpenAI direct (**UMA**) + OpenRouter (**AMA**, **FL**, **PG**); no Groq or extra providers | Strong semantic reasoning for UMA + intentional cross-provider PS08 portability demo |
-| Model defaults | TBD OpenRouter models | `AMA`: lightweight Qwen (OpenRouter), `UMA`: `gpt-5.4-mini-2026-03-17` (OpenAI direct), `FL`: capable multilingual (OpenRouter), `PG`: lightweight multilingual (OpenRouter) | Matches task complexity to model capability; all IDs remain independently configurable |
+| LLM providers | OpenRouter for all roles | **Two providers:** OpenAI direct (**UMA**) + OpenRouter (**AMA**, **FL**, **PG**) | Strong semantic reasoning for UMA + cross-provider PS08 portability |
 | Passage generation | Not separated | Added **PG — Passage Generator** (stateless, read-only LLM service; **not** an autonomous memory agent) | Generates adaptive reading passages from AMA weaknesses + UMA preferences/goals |
-| Infrastructure | FastAPI + Postgres/Supabase target | **Localhost-first:** FastAPI + SQLite + React/Vite on localhost; defer Hugging Face Spaces, Supabase Auth, Cloudflare Pages, and R2 | Finish and verify the complete working loop before adding deployment complexity |
-| Privacy (OpenAI) | Not specified | OpenAI data-sharing incentive permitted **only** for synthetic demo/eval traffic if org qualifies — never for real learner records without consent | Prevents accidental exposure of participant data |
+| Infrastructure | FastAPI + Postgres/Supabase target | **Localhost-first:** FastAPI + SQLite WAL + React/Vite | Finish and verify the complete working loop before cloud deployment |
+| Privacy (OpenAI) | Not specified | OpenAI data-sharing incentive permitted **only** for synthetic demo/eval traffic | Prevents accidental exposure of real learner data |
 
 ---
 
 ## v0.3 — 26 December 2026 (Initial Multi-Role Architecture)
 
-This log records the key architectural decisions adopted in **v0.3** and supersedes earlier draft plans. These entries describe design decisions, not completed implementation.
+Initial design decisions establishing VoxTrace's architecture:
 
 | Area | Earlier Draft | v0.3 Decision | Rationale |
 | --- | --- | --- | --- |
-| Role separation | Single combined memory/feedback/planning agent | Two memory agents (**AMA**, **UMA**) + one read-only **Feedback LLM (FL)** | Separates background evidence consolidation, reply extraction, and foreground learner feedback |
-| Feedback generation | Agent-driven loop per response | Single fast **FL** call with full normalized current session + compact committed historical report | Keeps user-facing feedback fast while background memory updates asynchronously |
-| Second agent scope | Exercise planner | **UMA** extracts preferences, goals, corrections, and disputes from natural-language learner replies | Directly addresses natural-language extraction and bidirectional inter-agent memory sharing (PS08) |
-| Model hosting | Local Qwen on Azure VM before submission | **OpenRouter** hosted models first; 8 GiB Azure VM + Qwen evaluated later for AMA only | Avoids VM provisioning overhead and CPU tool-loop latency during the hackathon sprint |
-| MVP scope | Durable multi-worker queue, 8-state hypothesis machine, full export/import, 12 custom UIs | Simple persisted task status, `candidate`/`invalidated` hypotheses, explicit fact update/expiry/delete | Matches remaining timeline while keeping core PS08 guarantees intact |
-| Context strategy | Raw history vs. fixed small window | Full normalized current session for **FL**; compact report + bounded evidence retrieval for agents | Preserves session fidelity without loading unbounded historical JSON |
-| Future research | Bundled alongside MVP scope | Isolated in [RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md) | Keeps unbuilt research clearly separated from hackathon deliverables |
-| Demo length | Up to 2:50 | Target ~2:00 (official site lists 2–3 min; verify submission portal rules) | Conservative compliance |
-| Evaluation artifacts | Unstructured test notes | Preserved synthetic Azure benchmark summaries & CSVs in `docs/benchmarks/` + planned memory test matrix | Keeps measured synthetic benchmarks distinct from planned PS08 tests |
+| Role separation | Single combined agent | Two memory agents (**AMA**, **UMA**) + read-only **FL** | Separates background consolidation, reply extraction, and foreground feedback |
+| Feedback generation | Agent loop per response | Single fast **FL** call with full normalized session + compact report | Keeps user-facing feedback fast while AMA updates in background |
+| Second agent scope | Exercise planner | **UMA** extracts preferences, goals, corrections, and disputes from replies | Demonstrates bidirectional inter-agent memory sharing (PS08) |
+| Model hosting | Local Qwen on Azure VM | Hosted APIs first; 8 GiB Azure VM + Qwen deferred | Avoids VM provisioning overhead during sprint |
+| MVP scope | Multi-worker queue, 8-state hypotheses, full export/import | Simple persisted jobs, `candidate`/`invalidated`, fact supersession/expiry/delete | Matches deadline while keeping core PS08 guarantees |
+| Evaluation artifacts | Unstructured notes | Synthetic Azure benchmark CSVs/JSONs in `docs/benchmarks/` | Preserves reproducible synthetic measurements |
 
 ## Definition of "Agent" in VoxTrace
 
-Calling an LLM does not make a component an agent:
-- **FL** is intentionally a single bounded, read-only generation call.
-- **AMA** and **UMA** make bounded choices over allowlisted read/proposal tools (retrieve, compare, upsert, dispute, clarify, or no-op).
-- Deterministic backend code handles authentication, statistics, schema/revision validation, and atomic commits.
-- Both agents may share a provider or model, but run with distinct roles, permissions, and traces. Model portability is verified by running two different configured model IDs against the same unchanged memory snapshot.
+- **FL** and **PG** are strictly read-only single-call services (not autonomous agents).
+- **AMA** runs a bounded inspect-then-decide loop (`get_history` / `get_hypothesis`) and must cite only inspected evidence IDs.
+- **UMA** chooses among structured actions (`propose_fact_changes`, `dispute_hypothesis`, `clarification`, `noop`) and silently extracts validated facts/disputes during 5-turn tutoring.
+- Deterministic backend code (`MemoryService`) handles auth, statistics, CAS revisions, tombstones, and atomic commits.
 
 ## Evidence Integrity Rules
 
-- User self-reports do not overwrite provider acoustic measurements.
+- User self-reports never overwrite provider acoustic measurements.
 - Generated feedback text is never stored as authoritative evidence.
 - Aggregate scores are not treated as definitive phonetic diagnoses.
-- Temporary goals expire automatically and do not overwrite unrelated durable preferences.
-- Empty provider phoneme/syllable labels remain unnamed (`null`/empty), never fabricated.
+- Temporary goals expire via `as_of` clock evaluation and do not overwrite unrelated durable preferences.
+- Empty provider phoneme/syllable labels remain `null` (`unlabeled_slot`), never fabricated.

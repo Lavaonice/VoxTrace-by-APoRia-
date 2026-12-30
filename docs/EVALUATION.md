@@ -1,8 +1,12 @@
-# Evaluation: reported results and revised v0.3 validation plan
+# Evaluation: Benchmarks, Automated Tests & Validation Status — v0.5
 
 [Documentation index](README.md) · [Speech assessment](SPEECH_ASSESSMENT.md) · [Sources](SOURCES.md)
 
-**Evidence status:** These results were produced from live calls against the Azure Speech resource in Central India (`centralindia`). Runnable scripts are committed in `tests/`, and compact JSON summaries plus benchmark CSVs are committed in `docs/benchmarks/` (all 60 rows of `scenario_scores.csv` match `scenarios_12lang_summary.json` with zero mismatches). Per-locale raw JSON outputs are gitignored locally and can be regenerated with the test scripts. All audio here was synthesized using Azure Neural TTS or manipulated/altered synthetic input, NOT real learner microphone speech.
+**Evidence status (29 December 2026, `main` @ `397ceef`):** This repo contains **four** distinct verification layers — keep them separate:
+1. **Live Azure Speech 12-language synthetic benchmarks** (`centralindia`, Azure Neural TTS / SSML audio — **not** real human learner speech), preserved in [benchmarks/](benchmarks/).
+2. **Live FL `memory_backed` vs. `no_memory` OpenRouter benchmark** (`tests/benchmark_memory_vs_nomemory.py` → [benchmarks/memory_vs_nomemory.md](benchmarks/memory_vs_nomemory.md) & `.json`, 6 live calls on `nvidia/nemotron-3.5-super-vl:free`, isolated temp DB, `$0` cost).
+3. **3-user synthetic end-to-end simulation** (`tests/run_3user_simulation.py` → `tests/sim_outputs/report.json`, 402.7s across `en-US`, `ko-KR`, `es-ES`, `all_isolated: True`).
+4. **Automated deterministic backend suite** (`tests/test_backend_api.py`, **17/17 passing**, mocked speech/LLM/Supabase verification).
 
 ## 1. Test configuration and artifacts
 
@@ -154,78 +158,68 @@ Different baseline values in capability vs scenario suite include Japanese (92.6
 - Persian clipping/VAD explanation is a hypothesis, not confirmed. Pashto confidence behavior may vary.
 - Reported outputs may include transcription/segmentation errors; no raw file inspection here.
 
-## 8. Existing validation plan (still relevant; see revised MVP tests below)
+## 8. Implemented Automated Tests & Live Benchmarks (v0.5)
 
-| ID | Test | Pass criterion (proposed) | Status |
-|---|---|---|---|
-| S01 | Synthetic happy path across selected locales | Correct success parse; score/label coverage recorded | Reported live tests |
-| S02 | Missing NBest, empty/no speech, omission fields, malformed JSON | No crash or fabricated metric | To implement |
-| S03 | Insertion alignment | Compare reference and transcript, report candidate and uncertainty; test against labeled synthetic cases | Proposed |
-| S04 | Human mic and recorded file | Successful authorized attempts on real devices; no clipping or crash | Not yet done |
-| M01 | Persistence and long history | Restart API, recover expected older evidence by feature | Proposed |
-| M02 | Two users concurrently | Exact ownership for DB, API, tool results and exports; zero cross-user leaks | Proposed |
-| M03 | Conflict and duplicates | Repeated identical key doesn't duplicate records; stale write cannot overwrite correction | Proposed |
-| M04 | Portability | Same authorized snapshot visible after actual model change; no lost valid events | Not implemented per supplied report |
-| M05 | Memory correction/deletion | Invalidated item excluded immediately; pending jobs and derived caches cannot resurrect it | Not implemented per supplied report |
-| M06 | Old and contradictory retrieval | Hand-labeled relevant old + refuting items returned under context cap | Proposed |
-| A01 | Agent quality and valid tools | Different actions for different evidence; unsupported claim/tool rejected | Proposed |
-| A02 | Failover | Speech assessment remains visible; fallback explicitly labeled | Proposed |
-| L01 | Concurrency & load | No crash, OOM, leaks or silent errors at tested loads; record P50/P95 and queue time | Proposed |
-| C01 | Cost and usage | Measured actual VM hours and Speech minutes; compare budget | Proposed |
-| R01 | Authorized human validation | Independent expert ratings, speaker-disjoint evaluation and consent | Future |
+### 8A. Automated Backend Suite (`tests/test_backend_api.py`) — **17/17 Passing**
+Run via `python -X utf8 tests/test_backend_api.py` (deterministic mocked speech, LLM, and Supabase HTTP verification on isolated temp SQLite DBs):
+1. `test_healthz_and_locales` — `/healthz` leaks no secrets; 12 locales with `experimental`/`named_phonemes` flags.
+2. `test_normalizer_null_vs_zero_omission_and_alignment` — `None` vs `0.0`, unnamed slots, malformed status, `difflib` insertion alignment.
+3. `test_persistence_across_restart` — fresh FastAPI app on same SQLite DB retains `explanation_language` and assessments.
+4. `test_idempotency` — duplicate `Idempotency-Key` replays cached assessment without re-calling Azure.
+5. `test_ama_hypothesis_with_counter_evidence_and_uma_full_lifecycle` — support + refute evidence, `memory_backed` vs `no_memory` FL, bidirectional sharing, +8d expiry, supersession, dispute, chatter no-op, ambiguous forget clarification, prompt injection rejection.
+6. `test_model_switch_portability` — allowlist enforcement, cross-model & cross-provider FL switch over unchanged revision, PG generation & cross-user isolation.
+7. `test_delete_memory_fences_stale_job_and_invalidates_feedback` — hard delete, feedback invalidation & redaction, UMA `AND invalidated = 0` leak guard, tombstone replay fence.
+8. `test_optimistic_concurrency_conflict` — stale `expected_revision` raises `RevisionConflictError`.
+9. `test_two_user_isolation_and_account_delete` — cross-user `404`s and cascading `DELETE /api/v1/me/account`.
+10. `test_ama_loop_enforces_inspection_before_citing_evidence` — rejects uninspected IDs until `get_history` runs; aggregates token usage.
+11. `test_uma_receives_feedback_text_and_validates_fact_keys` — rejects unlisted canonical keys with `clarification`.
+12. `test_uma_fallback_dispute_clarifies_when_multiple_hypotheses` — single-target dispute vs multi-target clarification.
+13. `test_supabase_auth_me_and_jwt_verification` — dev header, `401` missing/invalid, valid Bearer overrides `X-User-Id`, 60s SHA-256 cache (`mock_get.call_count == 1`).
+14. `test_deleted_hypothesis_not_recreated_from_old_evidence` — blocks pre-deletion evidence resurrection; allows genuinely new post-deletion evidence.
+15. `test_blank_env_vars_fall_back_to_defaults` — blank/whitespace env vars fall back safely via `_env_*` helpers.
+16. `test_pg_retries_paid_fallback_then_returns_503_without_hardcoded_passage` — single paid retry on primary failure; HTTP `503` if both fail.
+17. `test_uma_coach_chat_5_turns_and_silent_memory_extraction` — silent persistence, no `model_id`/`revision` leaked, 5-turn hard cap with zero extra LLM calls, `503` when unconfigured.
 
-Measure evidence retrieval precision@k and recall@k using hand-identified relevant items; factual grounding as proportion of verifiable claims supported by referenced evidence; agent schema-validity and tool-success/fallback rates; p50/p95 latency, tokens, queue delays and costs. For adaptive usefulness, compare memory-driven and stateless plans on matched examples blinded to reviewer; for learning outcomes use controlled longitudinal comparison (see research roadmap). Publish measured results with denominators and failure cases; don't label a proposed target achieved.
+### 8B. Live FL Memory-Backed vs. Memory-Free Benchmark
+Full output: [benchmarks/memory_vs_nomemory.md](benchmarks/memory_vs_nomemory.md) & [benchmarks/memory_vs_nomemory.json](benchmarks/memory_vs_nomemory.json) (`tests/benchmark_memory_vs_nomemory.py`, generated `2026-12-28`, OpenRouter `nvidia/nemotron-3.5-super-vl:free`, `$0` cost, isolated temp DB, **seeded synthetic assessment payloads**).
 
+| Scenario | Locale | Mode | Refs | Honors Lang (heuristic) | Mentions Goal | Mentions History | Tokens | Latency (ms) |
+| --- | --- | --- | ---: | :---: | :---: | :---: | ---: | ---: |
+| `en_integrity_hindi_goal` | `en-US` | `memory_backed` | 3 | yes | yes | yes | 1591 | 7353.2 |
+| `en_integrity_hindi_goal` | `en-US` | `no_memory` | 0 | no | yes | no | 888 | 5119.1 |
+| `ko_mannaseo_pacing_goal` | `ko-KR` | `memory_backed` | 3 | yes | yes | yes | 1328 | 4138.2 |
+| `ko_mannaseo_pacing_goal` | `ko-KR` | `no_memory` | 0 | yes | no | no | 734 | 8850.4 |
+| `hi_ucharan_pronunciation_goal` | `hi-IN` | `memory_backed` | 3 | no* | yes | yes | 1515 | 4348.4 |
+| `hi_ucharan_pronunciation_goal` | `hi-IN` | `no_memory` | 0 | no* | yes | no | 1013 | 5339.6 |
 
-## 9. Revised evaluation matrix: three roles and PS08
+\* **Heuristic note:** In `hi_ucharan_pronunciation_goal`, the automated Devanagari script check flagged `memory_backed` as `no` solely because the English reply quoted the Hindi target word `'उच्चारण'`. Manual inspection confirms **3/3 `memory_backed` replies honored `explanation_language`** (vs. 0/3 `no_memory` replies matching the requested override).
 
-These are proposed tests, not completed results. Keep synthetic benchmark tables/CSVs above unchanged and report the actually tested version of new functionality. Use synthetic histories and clearly labeled seeded records; live human data not required for core controlled memory tests.
+### 8C. 3-User Synthetic Simulation (`tests/run_3user_simulation.py`)
+Ran across 3 isolated users (`en-US`, `ko-KR`, `es-ES`) in `402.7s` (`tests/sim_outputs/report.json`):
+- Models during that run: `AMA=openrouter/nvidia/nemotron-3-ultra-550b-a55b`, `UMA=openai/gpt-5.4-mini-2026-03-17`, `FL=openrouter/google/gemma-4-31b-it`, `PG=openrouter/google/gemma-4-26b-a4b-it`.
+- `isolation_audit`: all cross-user session reads returned `404`, `carlos_reads_alice_en_memory_facts: 0`, **`all_isolated: True`**.
 
-| ID | Scenario | Expected outcome | Status |
-|---|---|---|---|
-| R01 | Build profile with 5+ historical assessments; close/restart backend | Current session and older relevant records persisted, retrievable | Proposed |
-| R02 | FL receives session with 3 valid attempts and compact earlier report | All 3 normalized attempts included/coverage verified, used revision and actual source refs, no fabricated score | Proposed |
-| R03 | AMA sees repeated word pattern + contradictory older record | Retrieves relevant support/refute; proposes candidate or defers based on evidence, no guessed phoneme | Proposed |
-| R04 | User reply "Explain in Hindi from now on" | UMA extracts one durable preference from message; validated active fact and revision | Proposed |
-| R05 | "Focus on fluency for seven days" using fixed test clock | UMA stores goal with correct expiry; expires on time and drops from report, unrelated goal unaffected | Proposed |
-| R06 | "Actually explain in English instead" | UMA retrieves Hindi, supersedes active preference, English in next report only | Proposed |
-| R07 | "I don't agree that I struggle with that sound" | UMA reads AMA hypothesis, records dispute or asks clarification; original Azure score unchanged | Proposed |
-| R08 | "Thanks" or irrelevant conversational text | UMA no-op, no durable fact | Proposed |
-| R09 | Sharing both directions | UMA sees relevant AMA observation when processing reply; AMA sees new user fact when next prioritizing evidence; FL consumes both in same committed report | Proposed |
-| R10 | Different real model adapter/ID | Same authorized memory preserved and relevant evidence used; model-specific wording may differ | Proposed |
-| R11 | Direct edit/delete, pending stale AMA/UMA jobs | User-visible change and correct revision, subsequent tools/FL exclude deleted facts; replay cannot resurrect | Proposed |
-| R12 | Cross-user access / malicious user text / wrong-role write | Deny, no cross-profile data, FL has no write interface; UMA cannot update score, AMA cannot overwrite explicit preference | Proposed |
-| R13 | No-memory vs memory-backed FL, same normalized session and same model/options | Feedback reflects only relevant historical/explicit user facts, scores stay exact, compare reviewer preference with defined rubric | Proposed |
-| R14 | Simultaneous AMA/UMA update from same revision | One atomic commit; stale other must reload and re-evaluate or fail visibly; no lost update | Proposed |
-| R15 | Hosted rate limit, model timeout, malformed output, long session | Immediate scores stay valid; explicit pending/fallback, no silent truncation or invalid write; count attempted calls | Proposed |
-| R16 | User feedback disagreement, ambiguity, forget requests | Exact authorized target or clarification; no guessed destructive edit; confirmed deletion verified | Proposed |
-| R17 | Multiple feedback requests before/after agent completion | In-flight FL uses recorded valid snapshot; later FL sees latest committed revision; deleted/revoked source invalidates stale response | Proposed |
+### 8D. Live Observed Defects (28–29 Dec 2026)
+- **Azure single-shot >~30s truncation:** In `backend/voxtrace.db`, recordings past ~30s hit `recognize_once_async()`'s single-shot cutoff (`30.37s`, `31.10s`, `30.43s`), causing trailing `Omission` flags and lowered completeness (`62.0`, `77.0`, `86.0`). See [SPEECH_ASSESSMENT.md](SPEECH_ASSESSMENT.md).
+- **PG word-count under-generation:** `nvidia/nemotron-3.5-lightning:free` averaged `15.8` words in DB (`n=12`, min `9`, max `39`) and returned `18` words for a `target=36` clean live test. See [AGENT_DESIGN.md](AGENT_DESIGN.md).
 
-### Controlled benchmark design (small and doable)
+## 9. Updated Validation Matrix (Status as of v0.5)
 
-Prepare a synthetic profile with 5–10 known historical assessment events and 4–8 user-memory cases; explicitly label old relevant, recent relevant, refuting and distractor evidence. Add a second distinct learner with similar words and different preferences. For each case record expected select/update/delete/no-op/clarification and scope. Seed fixtures explicitly (not presented as live users), run actual AMA/UMA tool requests and FL on same authorized snapshot, and record before/after revisions, actual model IDs, retrieval IDs, validated decisions and outcome. Include cases where no update is correct. Use zero tolerance for unauthorized reads/writes and deleted data resurrection. No fabricated evaluation values.
-
-| Metric | How to measure |
-|---|---|
-| Retrieval precision@k | Relevant retrieved items / retrieved items, with hand-labeled truth |
-| Recall@k | Relevant retrieved items / total labeled relevant items in scoped case |
-| Extraction accuracy | Correct typed fact/key/value/scope/expiry vs expected case; report denominator and precision/recall if multi-fact |
-| Contradiction/update accuracy | Expected active fact/state after each revision compared to actual; count no-op and clarification separately |
-| Deletion correctness | Correct removal from active store/retrieval/report/future FL and stale job rejected, confirm actual purge scope; not just a UI hide |
-| Inter-agent sharing | Recorded scoped read of other role's committed fact/evidence and changed subsequent action/feedback; exact pass count |
-| Factual grounding | Verifiable claims with valid supporting evidence or explicit uncertainty / verifiable claims; no unaudited claims |
-| Personalized usefulness | Same model/current evidence, history vs no history; blinded rubric (relevance, correct goal, clarity, no false inference), label small test |
-| Context efficiency | Actual input tokens: full current normalized session + compact past vs same current + full past, plus retrieval coverage; don't claim token reduction by dropping evidence |
-| Latency/cost | FL p50/p95, AMA/UMA whole-job and queue delay separately, model calls and retries/session, actual provider cost |
-
-A demo comparison with memory is not causal evidence of learning gain. Research study requires independent human measurements. For this hackathon prioritize actual PS08 retrieval precision/recall, long-term factual consistency, personalization, compact context and update/deletion correctness.
-
-### Example trace for a meaningful demo
-
-- Seed earlier synthetic session records, authorize current student.
-- FL receives all normalized current attempts and prior committed report R1, gives personalized feedback.
-- AMA reads relevant old evidence and commits candidate pattern R2.
-- User replies "explain in Hindi and focus on fluency for seven days"; UMA reads R2, commits R3 with two active user facts and source message ID.
-- AMA next session can retrieve R3's goal; FL actual alternate model reads R3 and uses Hindi/fluency without inventing scores.
-- User replaces or deletes preference, commit R4; rerun feedback and preserve history only within deletion rules. Record actual event/role/ID and compare no-memory baseline.
+| ID | Test / Scenario | Current Status (`main` @ `397ceef`) |
+| --- | --- | --- |
+| S01 | Synthetic happy path across 12 locales | **Verified live (synthetic TTS)** in `docs/benchmarks/` |
+| S02 | Missing `NBest`, no speech, omission fields, malformed JSON | **Automated pass** (`test_normalizer_null_vs_zero_omission_and_alignment`) |
+| S03 | Insertion alignment (`transcript_alignment`) | **Automated pass** (`difflib` unit check); human-labeled FP/FN eval pending |
+| S04 | Real human mic & >30s passages | **Partial / active bug:** works for <~30s; `recognize_once_async()` truncates >~30s |
+| M01 / R01 | Persistence across backend restart | **Automated pass** (`test_persistence_across_restart`) |
+| M02 / R12 | Two-user isolation & negative auth | **Automated pass** (`test_two_user_isolation_and_account_delete`) + 3-user sim (`all_isolated: True`) |
+| M03 / R14 | Idempotency & optimistic revision CAS conflict | **Automated pass** (`test_idempotency`, `test_optimistic_concurrency_conflict`) |
+| M04 / R10 | Model/provider switch portability | **Mock-tested** (`test_model_switch_portability`); **reproducible live 2-model artifact pending** |
+| M05 / R11 | Deletion, invalidated feedback redaction, anti-resurrection | **Automated pass** (tests #7 & #14) |
+| M06 | Retrieval precision@k / recall@k benchmark | **Pending** (evaluation script not yet written) |
+| R02–R09, R16 | AMA inspect loop, UMA lifecycle, bidirectional sharing, disputes | **Automated pass** (mocked/scripted tests #5, #10, #11, #12, #17) + live smoke checks |
+| R13 | `memory_backed` vs `no_memory` FL comparison | **Live benchmarked** ([benchmarks/memory_vs_nomemory.md](benchmarks/memory_vs_nomemory.md), 6 calls) |
+| R15 | LLM failures / paid fallback / `503` behavior | **Automated pass** (tests #16 & #17); session chunking for very large sessions not built |
+| L01 / C01 | Multi-client concurrency load & billing benchmark | **Pending** |
+| R01 (Research) | Ethics-approved human learner validation | **Future (not started)** |
 

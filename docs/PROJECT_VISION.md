@@ -1,67 +1,47 @@
-# Project vision and scope — v0.3
+# Project Vision & Scope — v0.5
 
 [Index](README.md) · [Architecture](ARCHITECTURE.md) · [Implementation](IMPLEMENTATION_PLAN.md)
 
-## 1. Executive summary
+## 1. Executive Summary
 
-VoxTrace is an adaptive read-aloud language practice system powered by a model-independent, evidence-driven persistent learner memory. Unlike single-session scoring systems, it preserves meaningful information about a learner over time and shares that authorized information between distinct AI roles. Two memory agents build a common understanding from different inputs: assessed speech evidence, and the user's own natural-language statements. A fast feedback LLM consumes current session results and past memory to communicate useful, understandable feedback.
+VoxTrace by APoRia is an adaptive read-aloud language practice system powered by a **model-independent, evidence-driven persistent learner memory**. Unlike single-session pronunciation scorers, it preserves meaningful learner knowledge over time and shares that authorized state across distinct AI roles and two independent LLM providers (**OpenAI direct** + **OpenRouter**).
 
-The intellectual contribution for PS08 is how knowledge is selected, represented, retrieved, updated, shared and forgotten across agents, sessions and providers. Pronunciation practice is an authentic application with measured evidence, learning goals and natural feedback messages. It should demonstrate more than just an LLM rephrasing Azure scores.
+The core contribution for **PS08 (LearningPanda National AI Agents Hackathon 2026)** is how knowledge is selected, represented, retrieved, updated, shared, disputed, and forgotten across agents, sessions, and models — demonstrated on real Azure AI Speech evidence rather than a generic chatbot.
 
-### The learner experience
+### Implemented Learner Experience (`main` @ `397ceef`)
+1. Sign in via **Supabase Auth** (or browse in isolated local demo mode as `"Learner"`).
+2. Choose language, difficulty, topic, and length on `/practice`; **PG** generates an adaptive passage from committed memory (no hardcoded fallback).
+3. Read aloud on `/assess` (16 kHz mono PCM WAV) for **Azure AI Speech** scoring + browser-only live cursor tracking.
+4. Review scores, word-level accuracy, non-named-phoneme transparency, and personalized **FL** feedback on `/results`; retry the **exact same passage** or generate a new one.
+5. Chat up to **5 turns** with **UMA** in `/ai-coach` (natural conversation with silent extraction of durable preferences, temporary goals, and disputes — no raw JSON or internal IDs shown) or reply directly to feedback.
+6. Track trends on `/progress` (`All Languages` + practiced-language filter, `6H`/`24H`/`7D`/`15D` timeframes).
+7. **AMA** runs asynchronously on session completion to inspect recurring word evidence (supporting + refuting) and update candidate hypotheses over the same shared SQLite profile.
 
-A learner selects a target language, reads several assigned sentences or a passage, receives feedback from Azure-derived measurements and a fast LLM that also sees the stored learner report. They then respond in their own words: for example, "Explain the mistakes in Hindi from now on, and focus on fluency this week. I still want challenging Korean passages." Agent 2 extracts and updates the relevant goal/preference while respecting existing history, and Agent 1 continues to collect and consolidate future speech evidence. A later feedback request — perhaps through another underlying model — uses these same authorized memories. No need for an open-ended chatbot.
+## 2. PS08 Mapping (Current Implementation Status)
 
-A student may say "I don't think final consonants are my difficulty." The User Memory Agent records the dispute or requests confirmation of a correction. It must not delete actual provider scores simply because a learner disagrees. The Assessment Memory Agent can examine new evidence and revise a candidate hypothesis. Word-level recurring patterns and actual phonetic observations are different.
+| PS08 Objective | VoxTrace Mechanism | Current Proof / Status |
+| --- | --- | --- |
+| Learn meaningful facts from conversation | `UMA` reply job + 5-turn `/api/v1/coach/chat` silent extraction | Implemented (`uma.py`); tested in `test_backend_api.py` (17/17) + live OpenAI smoke |
+| Distinguish session state vs. durable facts | `fact_type`, `duration_kind`, `expires_at` (`as_of` clock) | Implemented (`service.py`); expiry tested with +8 day clock advance |
+| Retain goals, preferences & history | Versioned SQLite WAL `language_profiles`, `user_facts`, `hypotheses`, `assessments` | Persists across backend restart (`test_persistence_across_restart`) |
+| Retrieve useful memories | Deterministic SQL retrieval (`retrieve_evidence`, `find_recurring_word_patterns`, `build_compact_report`) | Implemented; formal precision@k/recall@k eval script still pending |
+| Reconcile contradictions | Preference/goal supersession (`supersedes_fact_id`); AMA counter-evidence (`refute_evidence_ids`) | Implemented & tested |
+| User control | Direct `PATCH`/`DELETE /me/memory/{locale}/items/{id}`, tombstones, invalidated-feedback redaction, `DELETE /me/account` | Implemented & tested (blocks stale replay & pre-deletion resurrection) |
+| Authorized cross-agent sharing | `AMA` reads `UMA` goals, `UMA` reads `AMA` hypotheses, `FL` & `PG` read combined compact report | Implemented & trace-verified |
+| Compact context | Full normalized current session + compact `shared-report/1` (last 10 assessments + active facts/hypotheses) | Implemented; live FL comparison in `docs/benchmarks/memory_vs_nomemory.md` |
+| Model portability | Per-role `{ama,uma,fl,pg}_{provider,model}` allowlist over one SQLite schema | Mock-tested across OpenRouter & OpenAI (`test_model_switch_portability`); live two-model artifact still pending |
 
-## 2. PS08 mapping
+## 3. Where AI Belongs — and Where Deterministic Code Is Better
 
-The organizer's official PS08 expected capabilities were checked against the public hackathon page. The following mapping is our proposed implementation; it is NOT a claim of organizer approval or completed functionality.
+| Deterministic code | Reasoning / semantic model |
+| --- | --- |
+| Auth JWT verification, `(owner_id, locale)` scope, CAS revisions, tombstones | **FL** turns measurements + history into clear multilingual learner feedback |
+| WAV validation, Azure SDK, `assessment/1` normalization, `difflib` alignment | **AMA** chooses which recurring word histories to inspect & proposes grounded candidates |
+| Expiry timestamps, preference supersession, stats/counts, deletion cascade | **UMA** extracts context-sensitive facts/goals/disputes & coaches naturally (5 turns) |
+| Reference scoring (no LLM acoustic re-scoring) | **PG** drafts adaptive read-aloud passages from goals/weaknesses |
 
-| Objective | Mechanism in revised VoxTrace | Proof to demonstrate |
-|---|---|---|
-| Learn meaningful facts from conversation | UMA parses natural-language reply to personalized feedback; identifies user-stated goal/preference/correction | Send real message; show stored extracted items with source and scope |
-| Distinguish session state and durable facts | Fact type/duration; discard incidental info or mark expiry | "For this week" expires; permanent preference survives |
-| Retain user goals, preferences, history | Versioned shared profile with statement and assessment domains | Return to profile after closing/restarting app; see prior memory |
-| Retrieve useful memories | Scoped exact/feature/recency and compact historical report | Show relevant old record and latest user preference included in feedback |
-| Reconcile contradictions | UMA handles preference conflicts; AMA handles evidence contradictions; service enforces ownership/provenance | User changes explanation language; new value replaces previous active preference, preserves appropriate history |
-| User control | Inspect, correct, invalidate and actually delete selected items; fence stale writes | Delete a fact; check absence in subsequent feedback/retrieval |
-| Authorized sharing across agents | Both agents read and propose updates to one model-neutral memory service with bounded permissions | AMA's speech pattern is read by UMA; UMA's new goal is read by AMA; FL consumes combined report |
-| Compact context | Full normalized current session + compressed/retrieved past evidence for FL; bounded slices for agents | Compare historical prompt bytes/tokens with naive raw history; show old evidence still retrievable |
+## 4. Non-Goals & Priorities
 
-Actual model-switch portability requires running two model IDs on a valid snapshot rather than simply displaying a dropdown. Sharing between distinct agent roles matters even when the same provider is used.
-
-## 3. Where AI belongs — and where code is better
-
-| Deterministic code | Reasoning/semantic model |
-|---|---|
-| Audio validation, Azure SDK, parsing missing/optional fields | FL explains measurements understandable to the learner |
-| SQL queries, scope enforcement, counts/means/trends and comparison | AMA chooses evidence to investigate, proposes hypotheses and assesses uncertainty |
-| Known expiry, conflict/version checks, authorization, record writes | UMA extracts context-sensitive facts, changes and contradictions from text |
-| Delete/invalidate, recompute aggregates, test runner | Agent proposes which action to call based on ambiguity |
-| Reference read-aloud scoring | No LLM acoustic re-scoring |
-
-There is nothing wrong with reliable classification functions; do not artificially automate a deterministic database command through an LLM. An actual agent demonstrates bounded tool choices or meaningful branching based on goal/evidence, not merely a fixed response. FL is deliberately not such an agent.
-
-## 4. Non-goals and priorities
-
-**P0:** English + Korean demo (or one if real mic integration needs simplification); shared API parser retains other tested locales where valid. Persist assessments; two agents with meaningful bounded read/proposal choices; FL with current session + history; accept natural user response; update goal/preference; another session uses updated report; show correction/deletion, scoped sharing, provider switch if actually working and no-memory comparison. Use hosted models; judge real memory quality not count of models.
-
-**P1:** improve UI, more languages, validated export/import, rich lifecycle, sustained queues, larger concurrency, deeper tests, better phonetic hypotheses and adaptive exercise library.
-
-**P2:** post-hackathon research with consenting adults and experts; Azure self-hosting, calibration, custom acoustic models, longitudinal evaluation, potentially a research paper.
-
-Avoid building a whole chatbot, continuously training model weights, extra agents, all specialized UI variants, unsupported full phonetic diagnosis, or a whole multi-service cloud infrastructure for the deadline.
-
-## 5. Design principles
-
-1. Provider observations, user statements and inferred hypotheses are separate types, with source.
-2. No generated feedback-as-fact loop. Only validated proposals are committed to memory.
-3. Learner owns and can modify/delete authorized data; deletion and consent override stale jobs.
-4. Two agent roles plus one read-only FL share committed, scoped state; each role can be switched separately.
-5. Feedback should be quick; background memory can lag without hiding staleness.
-6. Full normalized current session is useful for explanation; historical context is compact and retrievable, not all raw JSON.
-7. No false claims about unlabeled phoneme scores. Independent expertise needed for validated sound-level inference.
-8. Synthetic benchmarks demonstrate integration and controlled input behavior, not human learning efficacy.
-9. Architecture scales by separating the foreground and two background workloads; do not overengineer before measuring.
-10. Research goals and implementation status are explicit. See [Research roadmap](RESEARCH_ROADMAP.md).
+- **Done (P0 core):** 12-locale Azure adapter/normalizer, 16-table SQLite WAL memory, AMA loop, UMA reply + 5-turn tutor, read-only FL (`no_memory` mode), stateless PG (paid fallback + `503`), Supabase Auth, React/Vite UI, 17/17 tests, live FL benchmark.
+- **Immediate fixes / remaining P0–P1:** Azure `recognize_once_async()` >30s cutoff, PG short-passage adherence, `ALLOW_DEV_USER_HEADER` default, `localStorage` pref sync to SQLite, live model-switch artifact, provenance/revision UI, retrieval P/R evaluation script.
+- **Post-hackathon (P2):** Cloud deployment (Postgres/RLS, HF Spaces, Cloudflare Pages/R2), JSON export/import, richer hypothesis lifecycle, optional local Qwen AMA VM, and ethics-approved human learner research (see [RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md)).
