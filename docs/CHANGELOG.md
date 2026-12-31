@@ -2,6 +2,22 @@
 
 [Index](README.md)
 
+## v0.6 — 30 December 2026 (Continuous Azure Assessment, Bigger Passages & 3 English Varieties)
+
+- **Continuous Azure Speech assessment (applied from uploaded patch `VoxTrace_continuous_assessment_(1).patch`):**
+  - Replaced single-shot `recognize_once_async()` with `start_continuous_recognition_async()` in `backend/speech/azure_adapter.py` (`enable_miscue=False`, `wave.open()` integrity validation, bounded wait, Windows handle release in `finally:`).
+  - Added `backend/speech/aggregation.py` (`azure-continuous/1`) and `backend/speech/alignment.py` (deterministic NFC/casefold alignment, `autojunk=False`, CJK character fallback).
+  - Updated `normalizer.py`, `routes.py` (`run_in_threadpool` + post-recognition idempotency check + `memory_eligible` gating), `retrieval.py`, `memory/service.py` (separate `azure_speech` vs. `voxtrace_derived` cohorts), `ama.py`, `fl.py`, `uma.py`, `api.ts`, `progressService.ts`, `umaService.ts`, `ProgressPage.tsx`, and `SpeechAssessmentResultsPage.tsx`.
+  - Added `tests/test_continuous_assessment.py` (11/11 passing).
+- **Upgraded Passage Generator (`backend/agents/pg.py`, `backend/api/schemas.py`, `PracticeSetupPage.tsx`):**
+  - Raised `target_length_words` cap from `80` → `200` (`default=24`), frontend presets to `Short: 24 / Medium: 55 / Long: 95`, and `max_tokens` from `500` → `1200`.
+  - Added explicit `min_words`/`max_words`, `target_sentences`, anti-repetition, and regional-English prompts plus `_quality_issue()` check triggering paid fallback retry with `length_warning` (no hardcoded fallback passages).
+- **Synced 3 English varieties (`en-US`, `en-GB`, `en-IN` → 14 locales total):**
+  - Added `en-GB` (`English (UK)`) and `en-IN` (`English (India)`) to `backend/speech/locales.py` (with curated starter passages and live-verified `named_phonemes=False`, `grapheme_labels=True`), `userPreferences.ts`, `LandingPage.tsx`, `PracticeSetupPage.tsx`, `ReadingAssessmentPage.tsx`, `LegacyAssessmentTestPage.tsx`, and `SlideOutDrawer.tsx`.
+- **Merged earlier on `origin/main`:** PR #6 (`34b90f3` — `ProtectedRoute.tsx`, auth/nav fixes, untracked `frontend/reference/`).
+
+---
+
 ## v0.5 — 29 December 2026 (Code-Verified Documentation Audit + Sprint Commits)
 
 Aligns the entire `docs/` suite line-by-line with `main` (`397ceef`) and records what was implemented across commits `fa499d7` → `397ceef`. No application code was changed in the docs audit.

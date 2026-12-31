@@ -30,6 +30,7 @@ def retrieve_evidence(
                 FROM evidence_units e
                 JOIN assessments a ON a.assessment_id = e.assessment_id
                 WHERE e.owner_id = ? AND e.locale = ? AND e.feature_key = ?
+                  AND a.status = 'succeeded' AND (e.error_type IS NULL OR e.error_type NOT IN ('Omission', 'Insertion'))
                 ORDER BY e.created_at DESC
                 LIMIT ?
                 """,
@@ -44,6 +45,7 @@ def retrieve_evidence(
                 FROM evidence_units e
                 JOIN assessments a ON a.assessment_id = e.assessment_id
                 WHERE e.owner_id = ? AND e.locale = ?
+                  AND a.status = 'succeeded' AND (e.error_type IS NULL OR e.error_type NOT IN ('Omission', 'Insertion'))
                   AND (e.error_type IS NOT NULL AND e.error_type != 'None'
                        OR e.accuracy_score < ?)
                 ORDER BY e.created_at DESC
@@ -103,6 +105,7 @@ def find_recurring_word_patterns(
             FROM evidence_units e
             JOIN assessments a ON a.assessment_id = e.assessment_id
             WHERE e.owner_id = ? AND e.locale = ? AND e.unit_kind = 'word'
+              AND a.status = 'succeeded' AND (e.error_type IS NULL OR e.error_type NOT IN ('Omission', 'Insertion'))
             ORDER BY e.created_at DESC
             """,
             (owner_id, locale),

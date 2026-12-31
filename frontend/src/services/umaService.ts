@@ -59,6 +59,7 @@ export async function loadUmaCoachContext(
     latestResult.assessment.words
       .filter(
         (w) =>
+          w.memory_eligible !== false &&
           (!w.error_type || w.error_type === 'None') &&
           typeof w.accuracy === 'number' &&
           w.accuracy >= 75
@@ -72,8 +73,10 @@ export async function loadUmaCoachContext(
     latestResult.assessment.words
       .filter(
         (w) =>
-          (w.error_type && w.error_type !== 'None') ||
-          (typeof w.accuracy === 'number' && w.accuracy < 75)
+          w.memory_eligible !== false &&
+          w.error_type !== 'Omission' && w.error_type !== 'Insertion' &&
+          ((w.error_type && w.error_type !== 'None') ||
+          (typeof w.accuracy === 'number' && w.accuracy < 75))
       )
       .sort((a, b) => (a.accuracy ?? 100) - (b.accuracy ?? 100))
       .slice(0, 4)

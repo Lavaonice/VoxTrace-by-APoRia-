@@ -22,8 +22,8 @@
 
 ### Still Open / Needs Fixing
 
-- [ ] **Fix Azure Speech >~30s truncation bug (`backend/speech/azure_adapter.py:76`):** Migrate from single-shot `recognize_once_async()` to `start_continuous_recognition_async()` (or audio segmentation) so longer passages are not cut off mid-sentence with bogus trailing omissions.
-- [ ] **Fix PG short-passage & repetition issue (`backend/agents/pg.py`):** Tighten prompt with explicit word-count bounds and anti-repetition rules, increase `max_tokens` (currently `500`), add post-generation word-count check + retry (falling back to `PG_PAID_FALLBACK_MODEL` when output is way too short).
+- [x] **Continuous Azure Speech assessment (fixes >~30s cutoff):** `start_continuous_recognition_async()` (`azure-continuous/1`), `aggregation.py`, `alignment.py`, `memory_eligible` filtering, separate `azure_speech`/`voxtrace_derived` cohorts (`tests/test_continuous_assessment.py` **11/11 OK**).
+- [x] **Bigger & quality-gated PG passages + 3 English varieties (`en-US`, `en-GB`, `en-IN`):** Raised `target_length_words` cap to `200` (`Short=24`, `Medium=55`, `Long=95`), `max_tokens=1200`, added `_quality_issue()` paid retry with `length_warning`, and synced 14 locales across backend & frontend.
 - [ ] **Disable `ALLOW_DEV_USER_HEADER` outside local demo mode (P0):** Currently defaults to `true` in `backend/config.py:180` and `.env.example:31`.
 - [ ] **Sync frontend onboarding/practice preferences to shared SQLite memory (P0):** `frontend/src/services/userPreferences.ts` stores `voxtrace.practice_prefs.v1` and `voxtrace.onboarding.v1` in global `localStorage` (not per-`userId` and not synced to `user_facts`).
 - [ ] **Capture a reproducible live model-switch artifact (P0):** Cross-provider switching is tested with mocked LLMs (`test_model_switch_portability`), not yet recorded as a live two-model JSON/markdown artifact.

@@ -305,7 +305,7 @@ export function SlideOutDrawer({
 
       <div className="menu-stagger menu-stagger-6 flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-on-primary-container/30 pt-gutter-lg">
         <span className="font-mono text-mono-sm uppercase text-light-on-primary-container">
-          12 Languages · Acoustic Assessment · Persistent Memory
+          14 Locales · Acoustic Assessment · Persistent Memory
         </span>
         <span className="font-mono text-mono-sm uppercase text-light-on-primary-container">
           VOXTRACE STUDIO

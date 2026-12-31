@@ -41,7 +41,9 @@ function classifyWord(word: NormalizedWord): ClassifiedWord {
 
   let status: WordStatus = 'neutral';
   let badgeLabel = 'NEUTRAL';
-  if (err || (acc !== null && acc < 75)) {
+  if (word.memory_eligible === false) {
+    badgeLabel = 'REVIEW TRANSCRIPT';
+  } else if (err || (acc !== null && acc < 75)) {
     status = 'improve';
     badgeLabel = 'NEEDS IMPROVEMENT';
   } else if (acc !== null && acc >= 75) {
@@ -61,6 +63,9 @@ function classifyWord(word: NormalizedWord): ClassifiedWord {
         : 'Unscored';
 
   const noteParts: string[] = [];
+  if (word.memory_eligible === false) {
+    noteParts.push('Not eligible for persistent pronunciation memory; check the transcript and audio.');
+  }
   if (err) {
     noteParts.push(`Flagged as ${err.toLowerCase()}.`);
   }
@@ -216,6 +221,9 @@ export function SpeechAssessmentResultsPage() {
   }
 
   const { assessment, feedback, amaJob } = result;
+  const estimated = assessment.source?.config?.recognition_mode === 'continuous' ||
+    Object.values(assessment.metric_sources ?? {}).includes('voxtrace_derived');
+  const alignmentCandidates = assessment.transcript_alignment_candidates ?? [];
   const pronScore = assessment.metrics.pronunciation;
   const accScore = assessment.metrics.accuracy;
   const compScore = assessment.metrics.completeness;
@@ -381,6 +389,12 @@ export function SpeechAssessmentResultsPage() {
             </div>
 
             <PronunciationRing score={pronScore} />
+            {estimated && (
+              <p className="font-body text-body-sm text-light-on-surface-variant max-w-lg">
+                Estimated whole-recording scores from Azure segment data. Accuracy covers aligned scored words;
+                completeness is reference transcript coverage, and fluency estimates speech continuity.
+              </p>
+            )}
 
             {/* Supporting Metrics: Accuracy & Completeness ONLY */}
             <motion.div
@@ -414,7 +428,7 @@ export function SpeechAssessmentResultsPage() {
               <div className="flex flex-col items-center gap-gutter-sm">
                 <div className="flex items-baseline gap-gutter-sm">
                   <span className="font-mono text-mono-sm uppercase text-light-on-surface-variant">
-                    COMPLETENESS
+                    {estimated ? 'REFERENCE COVERAGE' : 'COMPLETENESS'}
                   </span>
                   <span className="font-headline text-headline-sm text-light-on-surface tabular-nums">
                     {compScore !== null ? `${completenessPct}%` : 'N/A'}
@@ -657,7 +671,9 @@ export function SpeechAssessmentResultsPage() {
                         02
                       </span>
                       <p className="font-body text-body-md text-light-on-surface text-pretty">
-                        Passage completeness measured at {completenessPct}% across the target reference.
+                        {compScore === null ? 'Reference coverage unavailable.' : estimated
+                          ? `Estimated transcript reference coverage: ${completenessPct}%.`
+                          : `Passage completeness measured at ${completenessPct}% across the target reference.`}
                       </p>
                     </li>
                   )}
@@ -708,6 +724,26 @@ export function SpeechAssessmentResultsPage() {
               </div>
             </div>
           </motion.section>
+
+          {alignmentCandidates.length > 0 && (
+            <section className="rounded-xl border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md"
+              aria-label="Possible transcript differences">
+              <h2 className="font-headline text-headline-sm text-forest-green">Possible transcript differences</h2>
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                These are alignment findings, not confirmed pronunciation errors. Check the transcript against your recording.
+                {assessment.alignment_summary?.unit === 'character' && ' Alignment uses character-level coverage.'}
+              </p>
+              <ul className="flex flex-col gap-gutter-sm">
+                {alignmentCandidates.map((candidate, index) => (
+                  <li key={index} className="font-body text-body-md">
+                    <span className="font-medium">{candidate.op === 'delete' ? 'Possible omission' :
+                      candidate.op === 'insert' ? 'Possible insertion' : 'Possible substitution'}</span>
+                    {' — '}{candidate.reference_tokens.join(' ') || '∅'} → {candidate.recognized_tokens.join(' ') || '∅'}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* 4B. AI COACH INVITATION */}
           <motion.section

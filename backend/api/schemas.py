@@ -15,8 +15,9 @@ class SessionCreateRequest(BaseModel):
 class PassageGenerateRequest(BaseModel):
     locale: str = Field(..., min_length=2, max_length=16)
     difficulty: Literal["beginner", "intermediate", "advanced"] = "beginner"
-    target_length_words: int = Field(default=18, ge=6, le=80)
+    target_length_words: int = Field(default=24, ge=6, le=200)
     topic: str | None = Field(default=None, max_length=120)
+    style: Literal["passage", "tongue_twister"] = "passage"
     as_of: str | None = Field(default=None)
 
 

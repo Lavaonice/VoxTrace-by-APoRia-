@@ -10,16 +10,40 @@ import {
 
 const LANGUAGES: GlobeLanguage[] = [
   {
-    id: 'english',
-    name: 'English',
-    endonym: 'ENGLISH · INDO-EUROPEAN',
-    region: 'British Isles & North Atlantic',
-    focus: 'Stress timing & vowel reduction',
+    id: 'english-us',
+    name: 'English (US)',
+    endonym: 'AMERICAN ENGLISH · INDO-EUROPEAN',
+    region: 'United States & North America',
+    focus: 'Rhotic vowels, flap T & stress timing',
     description:
-      'Rooted in the British Isles and carried across continents, spoken English rewards clear syllable stress and natural connected rhythm.',
+      'Spoken across North America, American English highlights rhotic vowels, crisp sentence stress, and smooth connected rhythm.',
+    lat: 39.8,
+    lon: -98.6,
+    highlightRadius: 15,
+  },
+  {
+    id: 'english-uk',
+    name: 'English (UK)',
+    endonym: 'BRITISH ENGLISH · INDO-EUROPEAN',
+    region: 'British Isles & United Kingdom',
+    focus: 'Non-rhotic cadence & vowel clarity',
+    description:
+      'Rooted in the British Isles, British English emphasizes distinct long and short vowels, clear alveolar stops, and measured intonation.',
     lat: 53.5,
     lon: -2.5,
-    highlightRadius: 11,
+    highlightRadius: 10,
+  },
+  {
+    id: 'english-india',
+    name: 'English (India)',
+    endonym: 'INDIAN ENGLISH · INDO-EUROPEAN',
+    region: 'South Asia & Indian Subcontinent',
+    focus: 'Syllable rhythm & crisp consonants',
+    description:
+      'Widely spoken across India, Indian English blends steady syllable-timed clarity with clear consonant articulation and expressive pacing.',
+    lat: 22.6,
+    lon: 79.0,
+    highlightRadius: 13,
   },
   {
     id: 'hindi',

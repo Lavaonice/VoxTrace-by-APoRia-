@@ -320,7 +320,9 @@ class MemoryService:
                 """
                 SELECT assessment_id, session_id, passage_id, status,
                        accuracy_score, fluency_score, completeness_score,
-                       pronunciation_score, asr_confidence, created_at
+                       pronunciation_score, asr_confidence, created_at,
+                       CASE WHEN json_extract(normalized_json, '$.source.config.recognition_mode') = 'continuous'
+                            THEN 'voxtrace_derived' ELSE 'azure_speech' END AS score_method
                 FROM assessments
                 WHERE owner_id = ? AND locale = ? AND status = 'succeeded'
                 ORDER BY created_at DESC
@@ -393,16 +395,22 @@ class MemoryService:
         ]
         recent = snap["recent_assessments"]
 
-        avg_metrics: dict[str, float | None] = {}
-        for col in (
-            "accuracy_score",
-            "fluency_score",
-            "completeness_score",
-            "pronunciation_score",
-        ):
-            vals = [r[col] for r in recent if r.get(col) is not None]
-            key = col.replace("_score", "")
-            avg_metrics[key] = round(sum(vals) / len(vals), 1) if vals else None
+        # Native utterance scores and continuous whole-recording estimates use
+        # different methods. Preserve the legacy averages key using only the
+        # newest method; explicitly expose the method and separate cohorts.
+        latest_method = recent[0]["score_method"] if recent else None
+        averages_by_method: dict[str, dict[str, Any]] = {}
+        for method in ("azure_speech", "voxtrace_derived"):
+            readings = [r for r in recent if r["score_method"] == method]
+            if not readings:
+                continue
+            method_metrics: dict[str, float | None] = {}
+            for col in ("accuracy_score", "fluency_score", "completeness_score", "pronunciation_score"):
+                vals = [r[col] for r in readings if r.get(col) is not None]
+                method_metrics[col.replace("_score", "")] = round(sum(vals) / len(vals), 1) if vals else None
+            averages_by_method[method] = {"count": len(readings), "metrics": method_metrics}
+        avg_metrics = (averages_by_method[latest_method]["metrics"] if latest_method else
+                       {k: None for k in ("accuracy", "fluency", "completeness", "pronunciation")})
 
         # Extract active explanation language if explicitly set.
         explanation_language = None
@@ -463,6 +471,8 @@ class MemoryService:
             ],
             "historical_assessment_count": len(recent),
             "historical_averages": avg_metrics,
+            "historical_average_method": latest_method,
+            "historical_averages_by_method": averages_by_method,
             "referenced_memory_ids": [f["fact_id"] for f in active_facts]
             + [h["hypothesis_id"] for h in active_hypotheses],
         }

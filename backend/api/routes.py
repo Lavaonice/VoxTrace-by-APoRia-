@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile, status
+from starlette.concurrency import run_in_threadpool
 
 from backend.agents.ama import run_assessment_memory_agent
 from backend.agents.fl import generate_feedback
@@ -109,6 +110,7 @@ def create_adaptive_passage(
             difficulty=body.difficulty,
             target_length_words=body.target_length_words,
             topic=body.topic,
+            style=body.style,
             provider=models["pg_provider"],
             model_id=models["pg_model"],
             paid_fallback_model=request.app.state.settings.pg_paid_fallback_model,
@@ -314,7 +316,8 @@ async def upload_attempt(
 
     assessment_id = _new_id("asmt")
     try:
-        provider_resp = request.app.state.speech.assess_wav_bytes(
+        provider_resp = await run_in_threadpool(
+            request.app.state.speech.assess_wav_bytes,
             audio_bytes=audio_bytes,
             locale=session["locale"],
             reference_text=session["reference_text"],
@@ -341,6 +344,13 @@ async def upload_attempt(
     quality = normalized["quality"]
 
     with request.app.state.db.transaction() as conn:
+        # The SDK now runs in a worker thread; recheck after recognition before insertion.
+        existing = conn.execute(
+            "SELECT normalized_json FROM assessments WHERE owner_id=? AND session_id=? AND attempt_key=?",
+            (owner_id, session_id, idempotency_key),
+        ).fetchone()
+        if existing is not None:
+            return {"idempotent_replay": True, "assessment": json.loads(existing["normalized_json"])}
         order_row = conn.execute(
             "SELECT COALESCE(MAX(attempt_order), 0) + 1 AS next_order FROM assessments WHERE session_id = ?",
             (session_id,),
@@ -392,6 +402,9 @@ async def upload_attempt(
 
         # Store word-level evidence units for deterministic cross-session retrieval.
         for w in normalized.get("words", []):
+            # A transcript mismatch is not evidence of a persistent pronunciation weakness.
+            if normalized["status"] != "succeeded" or not w.get("memory_eligible", True):
+                continue
             norm_word = w["normalized"] or w["surface"]
             feature_key = f"{session['locale']}:word:{norm_word}"
             conn.execute(

@@ -15,7 +15,8 @@ To finish:
  "support_evidence_ids": [], "refute_evidence_ids": [],
  "limitation": null, "reason": "..."}
 Inspect 1-2 top candidates via get_history, then emit your final action JSON promptly. Look for counter-evidence.
-Never invent phoneme names when has_named_phonemes is false. Never modify user preferences or raw scores."""
+Never invent phoneme names when has_named_phonemes is false. Never modify user preferences or raw scores.
+Only use persisted provider-observed evidence. Transcript-derived omissions, insertions and substitutions are not proof of a pronunciation weakness."""
 
 
 def run_ama_loop(
@@ -102,9 +103,11 @@ def run_ama_loop(
             elif tool == "get_history":
                 with memory.db.read() as conn:
                     rows = conn.execute(
-                        "SELECT evidence_id, accuracy_score, error_type, created_at "
-                        "FROM evidence_units WHERE owner_id=? AND locale=? "
-                        "AND feature_key=? ORDER BY created_at DESC LIMIT 20",
+                        "SELECT e.evidence_id, e.accuracy_score, e.error_type, e.created_at "
+                        "FROM evidence_units e JOIN assessments a ON a.assessment_id=e.assessment_id "
+                        "WHERE e.owner_id=? AND e.locale=? AND a.status='succeeded' "
+                        "AND (e.error_type IS NULL OR e.error_type NOT IN ('Omission','Insertion')) "
+                        "AND e.feature_key=? ORDER BY e.created_at DESC LIMIT 20",
                         (owner_id, locale, key),
                     ).fetchall()
                 result = [dict(r) for r in rows]

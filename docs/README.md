@@ -44,16 +44,16 @@ VoxTrace runs **local-first**: a React + Vite + TypeScript frontend (`http://127
 
 | Work item | Status | Verified evidence / caveat |
 | --- | --- | --- |
-| Azure Speech S0 (`centralindia`) adapter & normalizer | **Implemented (with known ~30s single-shot bug)** | Uses `recognize_once_async()` ([azure_adapter.py:76](../backend/speech/azure_adapter.py#L76)), which truncates recordings past ~30s / first pause |
+| Azure Speech S0 (`centralindia`) continuous adapter & normalizer | **Implemented & unit-tested** | Uses `start_continuous_recognition_async()` (`azure-continuous/1`) + `aggregation.py` + `alignment.py` across **14 locales** (`en-US`, `en-GB`, `en-IN` + 11 others) |
 | 12-locale synthetic Azure benchmarks | **Verified live (synthetic TTS)** | Summaries & CSVs in [benchmarks/](benchmarks/); not real human learner audio |
 | Deterministic SQLite WAL Memory Service (16 tables) | **Implemented & unit/integration tested** | Sole writer, CAS, expiry, preference supersession, tombstone fencing against stale jobs **and** pre-deletion evidence resurrection |
 | AMA bounded inspect-then-decide loop | **Implemented & mocked-tested** | `run_ama_loop` enforces `get_history` inspection before citing evidence IDs; live runs observed in local DB & `tests/sim_outputs/` |
 | UMA post-feedback reply + 5-turn AI Tutor | **Implemented & live-tested** | Both check `AND invalidated = 0`; `/api/v1/coach/chat` enforces `UMA_COACH_MAX_TURNS = 5`, silent extraction, `503` on LLM error |
 | FL read-only feedback + `no_memory` mode | **Implemented & live-benchmarked** | 6-call live OpenRouter benchmark in [benchmarks/memory_vs_nomemory.md](benchmarks/memory_vs_nomemory.md) |
-| PG stateless passage generator | **Implemented (known short-passage issue)** | Primary `:free` → single paid fallback → HTTP `503`; no hardcoded passages; `nemotron-3.5-lightning:free` under-generates word counts (avg `15.8` words in DB) |
+| PG stateless passage generator | **Implemented (upgraded v0.6)** | `target_length_words` `[6, 200]` (`Short=24 / Medium=55 / Long=95`), `max_tokens=1200`, length/repetition check + single paid fallback retry → HTTP `503`; no hardcoded passages |
 | Supabase Auth JWT verification | **Implemented & mocked-tested** | Verified via `/auth/v1/user` with 60s SHA-256 cache; dev `X-User-Id` header still defaults `ALLOW_DEV_USER_HEADER=true` |
 | React + Vite frontend (11 routes) | **Implemented (`tsc --noEmit` clean)** | Per-user cache isolation for assessments & AI Coach chats; `localStorage` practice/onboarding prefs are **not** yet user-scoped or synced to SQLite |
-| Automated backend test suite | **17/17 passing** | `python -X utf8 tests/test_backend_api.py` (mocked speech/LLM/Supabase) |
+| Automated backend test suites | **28/28 passing** | `test_backend_api.py` (**17/17**) + `test_continuous_assessment.py` (**11/11**) |
 | 3-user synthetic simulation | **Run completed (`all_isolated: True`)** | `tests/run_3user_simulation.py` (402.7s across `en-US`, `ko-KR`, `es-ES`) |
 | Reproducible live model-switch artifact, retrieval P/R eval, human mic validation, cloud deploy | **Pending** | Not yet implemented or run |
 

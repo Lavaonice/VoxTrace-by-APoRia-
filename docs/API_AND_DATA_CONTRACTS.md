@@ -53,7 +53,7 @@
 ```python
 SessionCreateRequest:      locale (2..16), level ("beginner"), exercise_id?, generated_passage_id?
 PassageGenerateRequest:    locale (2..16), difficulty ("beginner"|"intermediate"|"advanced"),
-                           target_length_words (int, default=18, ge=6, le=80), topic?, as_of?
+                           target_length_words (int, default=24, ge=6, le=200), topic?, as_of?
 FeedbackRequest:           mode ("memory_backed"|"no_memory", default="memory_backed"), as_of?
 ReplyRequest:              message (1..2000), client_message_id (1..128), as_of?, run_sync (bool=False)
 CompleteSessionRequest:    run_sync (bool=False)

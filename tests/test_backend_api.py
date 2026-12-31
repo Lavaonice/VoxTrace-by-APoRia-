@@ -174,11 +174,15 @@ class VoxTraceBackendTests(unittest.TestCase):
         loc_resp = self.client.get("/api/v1/locales")
         self.assertEqual(loc_resp.status_code, 200)
         locales = {x["locale"]: x for x in loc_resp.json()["locales"]}
-        self.assertEqual(len(locales), 12)
+        self.assertEqual(len(locales), 14)
         self.assertTrue(locales["fa-IR"]["experimental"])
         self.assertTrue(locales["ps-AF"]["experimental"])
         self.assertTrue(locales["en-US"]["named_phonemes"])
         self.assertTrue(locales["zh-CN"]["named_phonemes"])
+        self.assertFalse(locales["en-GB"]["named_phonemes"])
+        self.assertTrue(locales["en-GB"]["grapheme_labels"])
+        self.assertFalse(locales["en-IN"]["named_phonemes"])
+        self.assertTrue(locales["en-IN"]["grapheme_labels"])
         self.assertFalse(locales["ko-KR"]["named_phonemes"])
 
     def test_normalizer_null_vs_zero_omission_and_alignment(self) -> None:
@@ -1049,6 +1053,65 @@ class VoxTraceBackendTests(unittest.TestCase):
         self.assertEqual(r_fail.status_code, 503)
         self.assertEqual(r_fail.json()["detail"], "LLM connection is not working.")
 
+        # Short/undersized primary draft triggers paid fallback retry with length_warning.
+        seen_payloads: list[tuple[str, dict[str, Any]]] = []
+
+        class TooShortPrimaryLLM:
+            def is_provider_configured(self, provider: str) -> bool:
+                return True
+
+            def complete_json(self, *, model_id: str, user_payload: dict[str, Any], **kwargs: Any) -> LLMResponse:
+                seen_payloads.append((model_id, user_payload))
+                if model_id == "google/gemma-4-26b-a4b-it":
+                    long_text = " ".join(
+                        [
+                            "We boarded the morning train from Paddington while drizzle swept across the glass roof.",
+                            "Every passenger checked the departure board calmly before finding a quiet window seat.",
+                            "Across the carriage two students discussed how clear pacing improves spoken confidence during debates.",
+                            "By the time Oxford appeared beyond the fields, the journey felt surprisingly peaceful and productive.",
+                        ]
+                    )
+                    return LLMResponse(
+                        content=json.dumps({
+                            "text": long_text,
+                            "meaning_en": long_text,
+                            "target_features": ["pacing"],
+                            "rationale": "Full-length British English passage.",
+                        }),
+                        model_id=model_id,
+                        provider="openrouter",
+                        latency_ms=12.0,
+                    )
+                return LLMResponse(
+                    content=json.dumps({
+                        "text": "The train arrived late today.",
+                        "meaning_en": "The train arrived late today.",
+                        "target_features": ["train"],
+                        "rationale": "Too short draft.",
+                    }),
+                    model_id=model_id,
+                    provider="openrouter",
+                    latency_ms=5.0,
+                )
+
+        pg_db3 = Path(self._tmp.name) / "pg_short.db"
+        app_short = create_app(
+            settings=Settings(db_path=pg_db3, pg_paid_fallback_model="google/gemma-4-26b-a4b-it"),
+            speech_adapter=self.speech,
+            llm_adapter=TooShortPrimaryLLM(),
+        )
+        r_short = TestClient(app_short).post(
+            "/api/v1/passages/generate",
+            headers=self.alice,
+            json={"locale": "en-GB", "difficulty": "intermediate", "target_length_words": 55},
+        )
+        self.assertEqual(r_short.status_code, 200)
+        b_short = r_short.json()
+        self.assertTrue(b_short["used_paid_fallback"])
+        self.assertGreaterEqual(len(b_short["text"].split()), 40)
+        self.assertEqual(len(seen_payloads), 2)
+        self.assertIn("length_warning", seen_payloads[1][1])
+
     def test_uma_coach_chat_5_turns_and_silent_memory_extraction(self) -> None:
         from backend.llm.adapter import LLMResponse
 
@@ -1132,6 +1195,86 @@ class VoxTraceBackendTests(unittest.TestCase):
         )
         self.assertEqual(r_err.status_code, 503)
         self.assertEqual(r_err.json()["detail"], "LLM connection is not working.")
+
+    def test_pg_tongue_twister_syncs_difficulty_and_length(self) -> None:
+        from backend.llm.adapter import LLMResponse
+
+        captured: list[tuple[str, dict[str, Any]]] = []
+
+        class ScriptedTwisterLLM:
+            def is_provider_configured(self, provider: str) -> bool:
+                return True
+
+            def complete_json(
+                self, *, system_prompt: str, user_payload: dict[str, Any], model_id: str, **kwargs: Any
+            ) -> LLMResponse:
+                captured.append((system_prompt, user_payload))
+                twister = (
+                    "Six small seals swiftly splashed shiny silver shells beside sunny sandy shores "
+                    "while smiling sailors sang simple songs softly."
+                )
+                if user_payload["target_length_words"] >= 50:
+                    twister = (
+                        "Brisk bakers baked bright brown breads beside busy blue bridges before breakfast. "
+                        "Cheery children chased charming chickens carefully across clean cobblestone corners. "
+                        "Daring drummers drummed deep double beats during drowsy drizzling dawn deliveries. "
+                        "Eager engineers examined every eccentric engine element effortlessly every evening."
+                    )
+                return LLMResponse(
+                    content=json.dumps({
+                        "text": twister,
+                        "meaning_en": twister,
+                        "target_features": ["alliteration"],
+                        "rationale": f"Tongue twister for {user_payload['difficulty']}.",
+                    }),
+                    model_id=model_id,
+                    provider="openrouter",
+                    latency_ms=8.0,
+                )
+
+        tw_db = Path(self._tmp.name) / "twister.db"
+        app_tw = create_app(
+            settings=Settings(db_path=tw_db),
+            speech_adapter=self.speech,
+            llm_adapter=ScriptedTwisterLLM(),
+        )
+        client = TestClient(app_tw)
+
+        for diff, length_words, expected_marker in (
+            ("beginner", 24, "Simple everyday words"),
+            ("intermediate", 55, "minimal-pair"),
+            ("advanced", 55, "overlapping phonetic twists"),
+        ):
+            resp = client.post(
+                "/api/v1/passages/generate",
+                headers=self.alice,
+                json={
+                    "locale": "en-GB",
+                    "difficulty": diff,
+                    "target_length_words": length_words,
+                    "style": "tongue_twister",
+                },
+            )
+            self.assertEqual(resp.status_code, 200, resp.text)
+            body = resp.json()
+            self.assertEqual(body["style"], "tongue_twister")
+            self.assertEqual(body["difficulty"], diff)
+            self.assertEqual(body["target_length_words"], length_words)
+            sys_prompt, payload = captured[-1]
+            self.assertIn("TONGUE TWISTER", sys_prompt)
+            self.assertEqual(payload["style"], "tongue_twister")
+            self.assertEqual(payload["difficulty"], diff)
+            self.assertIn(expected_marker, payload["tongue_twister_difficulty_guide"])
+
+        # Default (omitted style) stays regular passage mode.
+        def_resp = client.post(
+            "/api/v1/passages/generate",
+            headers=self.alice,
+            json={"locale": "en-US", "difficulty": "intermediate", "target_length_words": 24},
+        )
+        self.assertEqual(def_resp.status_code, 200)
+        self.assertEqual(def_resp.json()["style"], "passage")
+        self.assertNotIn("TONGUE TWISTER", captured[-1][0])
 
 
 if __name__ == "__main__":

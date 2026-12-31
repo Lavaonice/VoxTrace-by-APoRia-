@@ -12,7 +12,7 @@
 | **UMA** (reply job) | `backend/agents/uma.py` (`run_user_memory_agent`) | `openai` | `gpt-5.4-mini-2026-03-17` | `700` | `False` | Scoped read (`report`, non-invalidated `feedback_text`); commits facts/disputes | `_fallback_parse_reply()` (regex extractor + clarification/noop) |
 | **UMA** (AI Tutor) | `backend/agents/uma.py` (`run_uma_coach_turn`) | `openai` | `gpt-5.4-mini-2026-03-17` | `700` | `False` | Scoped read (`report`, non-invalidated `feedback_text`); silently commits facts/disputes | **None** — raises `CoachLLMError` → HTTP `503 "LLM connection is not working."` |
 | **FL** | `backend/agents/fl.py` | `openrouter` | `nvidia/nemotron-3.5-super-vl:free` | `900` | `True` | Read-only (no `MemoryService` or DB handle) | `_deterministic_feedback()` |
-| **PG** | `backend/agents/pg.py` | `openrouter` | `nvidia/nemotron-3.5-lightning:free` (paid retry: `google/gemma-4-26b-a4b-it`) | `500` | `True` | Read-only stateless (no `MemoryService` or DB handle) | Single retry on `PG_PAID_FALLBACK_MODEL`; **no hardcoded passage** → HTTP `503 "LLM connection is not working."` |
+| **PG** | `backend/agents/pg.py` | `openrouter` | `nvidia/nemotron-3.5-lightning:free` (paid retry: `google/gemma-4-26b-a4b-it`) | `1200` | `True` | Read-only stateless (no `MemoryService` or DB handle) | Single retry on `PG_PAID_FALLBACK_MODEL` on failure **or** short/repetitive draft (`length_warning`); **no hardcoded passage** → HTTP `503 "LLM connection is not working."` |
 
 > **Allowlisted models (`PROVIDER_MODEL_ALLOWLIST` in `backend/config.py:14-35`):**
 > - `openrouter`: `nvidia/nemotron-3.5-super-vl:free`, `nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `google/gemma-4-31b-it`, `google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it`, `google/gemma-4-26b-a4b-it:free`, `nvidia/nemotron-3-super-120b-a12b`, `openai/gpt-4o-mini`, `google/gemini-2.0-flash-001`
@@ -97,16 +97,11 @@ UMA serves **two endpoints** over the same shared `MemoryService`:
 ## 4. PG — Passage Generator (`backend/agents/pg.py`)
 
 - Strictly read-only stateless content generator: receives `llm`, `locale`, `difficulty`, `target_length_words`, `topic`, `provider`, `model_id`, `paid_fallback_model`, and `historical_report`.
-- Clamps `target_length_words` to **`[6, 80]`** (`pg.py:89`).
-- Calls `_try_generate()` with `max_tokens=500`, `temperature=0.4`, `disable_reasoning=True`.
-- **Retry policy (no hardcoded passages):**
-  1. Try primary `(provider, model_id)` (`nvidia/nemotron-3.5-lightning:free`).
-  2. If that fails (unconfigured, `used_fallback`, invalid JSON, or empty `text`) and `paid_fallback_model` differs from `model_id`, retry **once** with `paid_fallback_model` (`google/gemma-4-26b-a4b-it`).
-  3. If both fail, raise `PassageGenerationError("LLM connection is not working.")` → FastAPI returns HTTP `503`.
+- Clamps `target_length_words` to **`[6, 200]`** (`pg.py`, `schemas.py`; frontend `PracticeSetupPage.tsx` maps `Short: 24`, `Medium: 55`, `Long: 95`).
+- Calls `_try_generate()` with `max_tokens=1200`, `temperature=0.55`, `disable_reasoning=True`.
+- Sends explicit `min_words` / `max_words` (`±20%`), `target_sentences` (`1-2`, `3-4`, or `5-7 connected sentences`), anti-repetition rules, and regional-English variety rules (`en-US`, `en-GB`, `en-IN`).
+- **Quality-gated retry policy (no hardcoded passages):**
+  1. Try primary `(provider, model_id)`.
+  2. `_quality_issue()` checks minimum word count (`>= 65%` of target for space-delimited locales; character-density threshold for `zh-CN`/`ja-JP`) and duplicate-sentence repetition.
+  3. If primary fails **or** trips `_quality_issue()`, retry **once** with `paid_fallback_model` (adding `length_warning` when primary returned a short/repetitive draft). Keep the best valid live passage if both return text; raise `PassageGenerationError("LLM connection is not working.")` → HTTP `503` only if neither produces valid text.
 - Returns `generated-passage/1` including `used_fallback: False` and `used_paid_fallback: bool`.
-
-### Known Issue Observed in Live Testing (`2026-12-29`)
-- `PG_SYSTEM_PROMPT` (`pg.py:12`) only gives weak guidance (*"Match the requested target length (approximate number of words or sentences)."*), and `pg.py` performs **no post-generation word-count validation or retry**.
-- In `backend/voxtrace.db`, `nvidia/nemotron-3.5-lightning:free` (`n=12`) averaged **`15.8` words** (min `9`, max `39`) vs. `google/gemma-4-26b-a4b-it` (`n=19`, avg `23.3`, max `65`), and collapsed into short single sentences repeating committed hypothesis words (e.g., 5/6 `en-US` passages starting with `"The integrity of the structure..."` and short repetitive Hindi clauses).
-- In a clean live test without memory hypotheses, `nemotron-3.5-lightning:free` returned `14` words for `target=18`, `18` words for `target=36`, and `62` words for `target=64`.
-- `max_tokens=500` is also tight when generating longer passages in non-Latin scripts alongside `meaning_en`, `target_features`, and `rationale` JSON.

@@ -20,6 +20,9 @@ const RESULT_STORAGE_KEY = 'voxtrace_assessment_result';
 
 const LANG_NAME_TO_LOCALE: Record<string, { locale: string; label: string }> = {
   english: { locale: 'en-US', label: 'English (US)' },
+  'english-us': { locale: 'en-US', label: 'English (US)' },
+  'english-uk': { locale: 'en-GB', label: 'English (UK)' },
+  'english-india': { locale: 'en-IN', label: 'English (India)' },
   spanish: { locale: 'es-ES', label: 'Spanish (Spain)' },
   french: { locale: 'fr-FR', label: 'French' },
   german: { locale: 'de-DE', label: 'German' },
@@ -55,6 +58,28 @@ const FALLBACK_CONTEXTS: Record<string, ActiveReadingContext> = {
     passageId: null,
     passageSource: 'fallback',
     text: 'The morning light moved steadily across the valley, warming the stone walls before the first travelers arrived at the station. Every conversation carries subtle rhythm, clear pauses, and deliberate emphasis that help listeners follow complex ideas without effort.',
+    meaningEn: null,
+  },
+  'en-GB': {
+    locale: 'en-GB',
+    languageLabel: 'English (UK)',
+    difficulty: 'intermediate',
+    topic: null,
+    title: null,
+    passageId: null,
+    passageSource: 'fallback',
+    text: 'The morning light moved steadily across the square, warming the brick terrace before the first commuters gathered near the platform. Clear phrasing, unhurried pauses, and natural rhythm help listeners follow every detail with ease.',
+    meaningEn: null,
+  },
+  'en-IN': {
+    locale: 'en-IN',
+    languageLabel: 'English (India)',
+    difficulty: 'intermediate',
+    topic: null,
+    title: null,
+    passageId: null,
+    passageSource: 'fallback',
+    text: 'Each morning the campus wakes gently as colleagues gather over tea to review the schedule before the briefing begins. Speaking steadily with crisp consonants and natural pauses keeps every conversation clear and confident.',
     meaningEn: null,
   },
   'es-ES': {

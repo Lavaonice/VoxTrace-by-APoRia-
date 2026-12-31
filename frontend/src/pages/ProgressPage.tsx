@@ -247,6 +247,15 @@ export function ProgressPage() {
               </div>
             </div>
 
+            {!showSamplePreview && (activeData?.scoreMethod === 'voxtrace_derived' || activeData?.hasMixedScoreMethods) && (
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                {activeData?.scoreMethod === 'voxtrace_derived'
+                  ? 'Scores and trends use VoxTrace whole-recording estimates; completeness is transcript reference coverage.'
+                  : 'Scores and trends use native Azure utterance scores.'}
+                {activeData?.hasMixedScoreMethods && ' Earlier results using a different scoring method remain in session history but are excluded from these averages and trends.'}
+              </p>
+            )}
+
             {activeData?.source === 'empty' && (
               <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
                 <div className="flex flex-col gap-gutter-xs">

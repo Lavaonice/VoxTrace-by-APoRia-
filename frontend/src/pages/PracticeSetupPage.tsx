@@ -21,10 +21,13 @@ import {
 
 type DifficultyValue = 'beginner' | 'intermediate' | 'advanced';
 type LengthLabel = 'Short' | 'Medium' | 'Long';
+type PassageStyle = 'passage' | 'tongue_twister';
 type ViewState = 'setup' | 'preview';
 
 const FALLBACK_LOCALES: LanguageOption[] = [
   { locale: 'en-US', label: 'English (US)' },
+  { locale: 'en-GB', label: 'English (UK)' },
+  { locale: 'en-IN', label: 'English (India)' },
   { locale: 'es-ES', label: 'Spanish (Spain)' },
   { locale: 'fr-FR', label: 'French' },
   { locale: 'de-DE', label: 'German' },
@@ -51,9 +54,9 @@ const LENGTH_OPTIONS: ReadonlyArray<SegmentedOption<LengthLabel>> = [
 ];
 
 const LENGTH_TO_WORDS: Record<LengthLabel, number> = {
-  Short: 18,
-  Medium: 36,
-  Long: 64,
+  Short: 24,
+  Medium: 55,
+  Long: 95,
 };
 
 const TOPICS: ReadonlyArray<string> = [
@@ -111,6 +114,7 @@ export interface PracticeHandoffPayload {
   difficulty: DifficultyValue;
   topic: string | null;
   length: LengthLabel;
+  style?: PassageStyle;
   target_length_words: number;
   title: string;
   generatedPassage: GeneratedPassageResponse;
@@ -135,6 +139,7 @@ export function PracticeSetupPage() {
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [resolvedTopic, setResolvedTopic] = useState<string | null>(null);
   const [lengthLabel, setLengthLabel] = useState<LengthLabel>('Medium');
+  const [passageStyle, setPassageStyle] = useState<PassageStyle>('passage');
 
   const [viewState, setViewState] = useState<ViewState>('setup');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -220,11 +225,17 @@ export function PracticeSetupPage() {
         locale: selectedLocale,
         difficulty,
         target_length_words: targetWords,
+        style: passageStyle,
         ...(effectiveTopic ? { topic: effectiveTopic } : {}),
       });
       setResolvedTopic(effectiveTopic);
       setGeneratedPassage(response);
-      setPreviewTitle(buildPassageTitle(effectiveTopic, selectedLanguageLabel, difficulty));
+      const baseTitle = buildPassageTitle(effectiveTopic, selectedLanguageLabel, difficulty);
+      setPreviewTitle(
+        passageStyle === 'tongue_twister'
+          ? `${selectedLanguageLabel} · ${difficultyDisplay} Tongue Twister`
+          : baseTitle
+      );
       setViewState('preview');
     } catch (err) {
       const msg =
@@ -246,6 +257,7 @@ export function PracticeSetupPage() {
       difficulty,
       topic: resolvedTopic,
       length: lengthLabel,
+      style: passageStyle,
       target_length_words: LENGTH_TO_WORDS[lengthLabel],
       title: previewTitle,
       generatedPassage,
@@ -276,6 +288,7 @@ export function PracticeSetupPage() {
     difficulty.toUpperCase(),
     ...(selectedTopic ? [selectedTopic.toUpperCase()] : []),
     lengthLabel.toUpperCase(),
+    ...(passageStyle === 'tongue_twister' ? ['TONGUE TWISTER'] : []),
   ];
 
   const wordCount = generatedPassage ? countWords(generatedPassage.text) : 0;
@@ -399,7 +412,7 @@ export function PracticeSetupPage() {
                     />
 
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-end">
-                      <div className="md:col-span-7 flex flex-col gap-gutter-sm">
+                      <div className="md:col-span-5 flex flex-col gap-gutter-sm">
                         <span
                           id="length-label"
                           className="font-mono text-mono-sm uppercase text-light-on-surface-variant"
@@ -416,7 +429,40 @@ export function PracticeSetupPage() {
                         />
                       </div>
 
-                      <div className="md:col-span-5 flex md:justify-end">
+                      <div className="md:col-span-3 flex flex-col gap-gutter-sm">
+                        <span
+                          id="style-label"
+                          className="font-mono text-mono-sm uppercase text-light-on-surface-variant"
+                        >
+                          MODE
+                        </span>
+                        <button
+                          id="tongue-twister-toggle"
+                          type="button"
+                          aria-pressed={passageStyle === 'tongue_twister'}
+                          aria-describedby="style-label"
+                          onClick={() =>
+                            setPassageStyle((prev) =>
+                              prev === 'tongue_twister' ? 'passage' : 'tongue_twister'
+                            )
+                          }
+                          className={`w-full inline-flex items-center justify-center gap-gutter-xs rounded-full border px-gutter-md py-gutter-sm min-h-[44px] font-mono text-mono-sm uppercase transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface ${
+                            passageStyle === 'tongue_twister'
+                              ? 'border-forest-green bg-acid-lime/45 text-forest-green font-medium'
+                              : 'border-light-outline-variant bg-transparent text-light-on-surface-variant hover:border-forest-green/60 hover:text-light-on-surface'
+                          }`}
+                        >
+                          {passageStyle === 'tongue_twister' && (
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-forest-green shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span>Tongue Twister</span>
+                        </button>
+                      </div>
+
+                      <div className="md:col-span-4 flex md:justify-end">
                         <motion.button
                           id="generate-btn"
                           type="button"
@@ -436,7 +482,13 @@ export function PracticeSetupPage() {
                             />
                           )}
                           <span>
-                            {isGenerating ? 'Preparing your passage...' : 'Generate Passage'}
+                            {isGenerating
+                              ? passageStyle === 'tongue_twister'
+                                ? 'Twisting your exercise...'
+                                : 'Preparing your passage...'
+                              : passageStyle === 'tongue_twister'
+                                ? 'Generate Twister'
+                                : 'Generate Passage'}
                           </span>
                           {!isGenerating && (
                             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
@@ -477,7 +529,11 @@ export function PracticeSetupPage() {
                           className="w-1.5 h-1.5 rounded-full bg-acid-lime border border-forest-green"
                           aria-hidden="true"
                         />
-                        <span>YOUR GENERATED PASSAGE</span>
+                        <span>
+                          {generatedPassage?.style === 'tongue_twister'
+                            ? 'YOUR GENERATED TONGUE TWISTER'
+                            : 'YOUR GENERATED PASSAGE'}
+                        </span>
                       </span>
 
                       <button

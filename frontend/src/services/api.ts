@@ -40,6 +40,8 @@ export interface NormalizedWord {
   normalized: string;
   accuracy: number | null;
   error_type: string | null;
+  memory_eligible?: boolean;
+  evidence_kind?: string;
   offset_ms: number | null;
   duration_ms: number | null;
   phonemes: Array<{ index: number; label: string | null; label_source: string; accuracy: number | null }>;
@@ -51,6 +53,11 @@ export interface NormalizedAssessment {
   locale: string;
   status: string;
   error?: string | null;
+  source?: { config?: { recognition_mode?: string; miscue?: boolean; miscue_source?: string } };
+  metric_sources?: Record<string, string>;
+  alignment_summary?: { unit: string; reference_count: number; recognized_count: number; matched_count: number } | null;
+  audio_duration_ms?: number | null;
+  segment_count?: number;
   recognized_text: string | null;
   duration_ms: number | null;
   metrics: {
@@ -70,6 +77,8 @@ export interface NormalizedAssessment {
   words: NormalizedWord[];
   transcript_alignment_candidates: Array<{
     op: string;
+    unit?: string;
+    source?: string;
     reference_tokens: string[];
     recognized_tokens: string[];
   }>;
@@ -155,6 +164,7 @@ export interface MemorySnapshot {
     fluency_score: number | null;
     completeness_score: number | null;
     pronunciation_score: number | null;
+    score_method?: 'azure_speech' | 'voxtrace_derived';
     created_at: string;
   }>;
   compact_report: {
@@ -180,6 +190,7 @@ export interface ModelConfig {
 
 export interface GeneratedPassageResponse {
   passage_id: string;
+  style?: 'passage' | 'tongue_twister';
   locale: string;
   difficulty: string;
   text: string;
@@ -338,7 +349,13 @@ export const voxtraceApi = {
   },
   generatePassage(
     userId: string,
-    body: { locale: string; difficulty: 'beginner' | 'intermediate' | 'advanced'; target_length_words: number; topic?: string }
+    body: {
+      locale: string;
+      difficulty: 'beginner' | 'intermediate' | 'advanced';
+      target_length_words: number;
+      topic?: string;
+      style?: 'passage' | 'tongue_twister';
+    }
   ) {
     return apiFetch<GeneratedPassageResponse>('/passages/generate', userId, {
       method: 'POST',

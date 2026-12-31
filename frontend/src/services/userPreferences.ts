@@ -12,6 +12,8 @@ const ONBOARDING_STORAGE_KEY = 'voxtrace.onboarding.v1';
 
 export const FALLBACK_SUPPORTED_LOCALES: LanguageOption[] = [
   { locale: 'en-US', label: 'English (US)' },
+  { locale: 'en-GB', label: 'English (UK)' },
+  { locale: 'en-IN', label: 'English (India)' },
   { locale: 'es-ES', label: 'Spanish (Spain)' },
   { locale: 'fr-FR', label: 'French' },
   { locale: 'de-DE', label: 'German' },
@@ -28,6 +30,9 @@ export const FALLBACK_SUPPORTED_LOCALES: LanguageOption[] = [
 /** Maps LandingPage globe language IDs to supported backend BCP-47 locales. */
 export const GLOBE_LANG_TO_LOCALE: Record<string, string> = {
   english: 'en-US',
+  'english-us': 'en-US',
+  'english-uk': 'en-GB',
+  'english-india': 'en-IN',
   hindi: 'hi-IN',
   spanish: 'es-ES',
   french: 'fr-FR',

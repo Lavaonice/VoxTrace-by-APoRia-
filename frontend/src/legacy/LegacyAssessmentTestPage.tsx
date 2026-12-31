@@ -19,6 +19,9 @@ import { convertBlobToWav16kMono } from '../utils/audioToWav';
 
 const LANG_NAME_TO_LOCALE: Record<string, string> = {
   english: 'en-US',
+  'english-us': 'en-US',
+  'english-uk': 'en-GB',
+  'english-india': 'en-IN',
   korean: 'ko-KR',
   chinese: 'zh-CN',
   japanese: 'ja-JP',

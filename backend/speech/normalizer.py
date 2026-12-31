@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-import difflib
+import math
 import re
 import unicodedata
 from typing import Any
+
+from backend.speech.aggregation import CONTINUOUS_SCHEMA, aggregate_continuous
+from backend.speech.alignment import align_transcript
 
 # Azure ticks are 100-nanosecond intervals: 10,000 ticks = 1 ms.
 TICKS_PER_MS = 10_000.0
@@ -32,45 +35,19 @@ def _num_or_none(value: Any) -> float | None:
     if value is None or isinstance(value, bool):
         return None
     try:
-        return float(value)
+        number = float(value)
+        return number if math.isfinite(number) else None
     except (TypeError, ValueError):
         return None
 
 
 def align_transcript_candidates(
-    reference_text: str, recognized_text: str | None
+    reference_text: str, recognized_text: str | None, locale: str = "en-US",
 ) -> list[dict[str, Any]]:
-    """
-    Deterministic reference-vs-transcript alignment to surface candidate
-    insertions/deletions/substitutions separately from Azure ErrorType flags.
-    """
+    """Comparison-only findings, never provider ErrorType or acoustic evidence."""
     if not recognized_text:
         return []
-    ref_tokens = [
-        normalize_token(t) for t in reference_text.split() if normalize_token(t)
-    ]
-    rec_tokens = [
-        normalize_token(t) for t in recognized_text.split() if normalize_token(t)
-    ]
-    if not ref_tokens or not rec_tokens:
-        return []
-
-    matcher = difflib.SequenceMatcher(a=ref_tokens, b=rec_tokens)
-    candidates: list[dict[str, Any]] = []
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-        if tag == "equal":
-            continue
-        candidates.append(
-            {
-                "op": tag,
-                "source": "transcript_alignment",
-                "reference_tokens": ref_tokens[i1:i2],
-                "recognized_tokens": rec_tokens[j1:j2],
-                "ref_span": [i1, i2],
-                "rec_span": [j1, j2],
-            }
-        )
-    return candidates
+    return align_transcript(reference_text, recognized_text, locale)["candidates"]
 
 
 def normalize_azure_result(
@@ -95,6 +72,25 @@ def normalize_azure_result(
     missing fields (e.g., omitted words) into zero scores.
     """
     warnings: list[str] = []
+    continuous = isinstance(raw_json, dict) and raw_json.get("schema_version") == CONTINUOUS_SCHEMA
+    aggregate: dict[str, Any] | None = None
+    if continuous and (not status_override or status_override == "succeeded"):
+        try:
+            aggregate = aggregate_continuous(raw_json, reference_text, locale)
+        except ValueError as exc:
+            status_override, error_message = "malformed", str(exc)
+
+    source = {
+        "provider": "azure_speech",
+        "region": provider_region,
+        "config": {
+            "scale": "HundredMark", "granularity": "Phoneme",
+            "miscue": not continuous, "alphabet": "SAPI",
+            "recognition_mode": "continuous" if continuous else "single_shot",
+        },
+    }
+    if continuous:
+        source["config"]["miscue_source"] = "transcript_alignment"
 
     if status_override and status_override != "succeeded":
         return {
@@ -103,16 +99,9 @@ def normalize_azure_result(
             "session_id": session_id,
             "locale": locale,
             "reference": {"passage_id": passage_id, "version": passage_version},
-            "source": {
-                "provider": "azure_speech",
-                "region": provider_region,
-                "config": {
-                    "scale": "HundredMark",
-                    "granularity": "Phoneme",
-                    "miscue": True,
-                    "alphabet": "SAPI",
-                },
-            },
+            "source": source,
+            "metric_sources": {},
+            "audio_duration_ms": raw_json.get("audio_duration_ms") if continuous else None,
             "status": status_override,
             "error": error_message,
             "capture_mode": capture_mode,
@@ -152,8 +141,24 @@ def normalize_azure_result(
             error_message="Provider response was missing or not a JSON object.",
         )
 
-    rec_status = raw_json.get("RecognitionStatus")
-    nbest = raw_json.get("NBest")
+    # This is an in-memory normalization view only. The raw continuous envelope
+    # (including all provider segments) is stored unchanged by the API route.
+    view = raw_json
+    if aggregate is not None:
+        view = {
+            "RecognitionStatus": "Success",
+            "DisplayText": aggregate["display_text"],
+            "Duration": aggregate["duration_ticks"],
+            "NBest": [{"Words": aggregate["words"], "PronunciationAssessment": {}}],
+        }
+        warnings.append("Whole-recording metrics are VoxTrace estimates, not native Azure aggregate scores. Completeness is transcript reference coverage; fluency is a timing-based speech-continuity estimate.")
+        if aggregate["no_match_count"]:
+            warnings.append("Azure reported one or more unrecognized intervals; transcript differences may reflect recognition failure.")
+        if aggregate["alignment_summary"]["unit"] == "character":
+            warnings.append("Chinese/Japanese alignment uses character coverage, not validated word segmentation.")
+
+    rec_status = view.get("RecognitionStatus")
+    nbest = view.get("NBest")
     if rec_status != "Success" or not isinstance(nbest, list) or not nbest:
         return normalize_azure_result(
             raw_json=None,
@@ -173,7 +178,7 @@ def normalize_azure_result(
     pa = best.get("PronunciationAssessment")
     pa = pa if isinstance(pa, dict) else {}
 
-    recognized_text = raw_json.get("DisplayText") or best.get("Display")
+    recognized_text = view.get("DisplayText") or best.get("Display")
     raw_words = best.get("Words")
     raw_words = raw_words if isinstance(raw_words, list) else []
 
@@ -253,13 +258,20 @@ def normalize_azure_result(
                     }
                 )
 
+        error_type = wpa.get("ErrorType")
+        memory_eligible = (
+            aggregate["memory_eligible"][idx] if aggregate is not None
+            else error_type not in ("Omission", "Insertion")
+        )
         normalized_words.append(
             {
                 "index": idx,
                 "surface": surface,
                 "normalized": normalize_token(surface),
                 "accuracy": _num_or_none(wpa.get("AccuracyScore")),
-                "error_type": wpa.get("ErrorType"),
+                "error_type": (None if continuous and error_type in ("Omission", "Insertion") else error_type),
+                "evidence_kind": "provider_observed",
+                "memory_eligible": memory_eligible,
                 "offset_ms": _ticks_to_ms(w.get("Offset")),
                 "duration_ms": _ticks_to_ms(w.get("Duration")),
                 "syllables": syllables_out,
@@ -283,41 +295,53 @@ def normalize_azure_result(
             "Experimental locale (fa-IR): verify opening word capture; baseline synthetic test clipped initial token."
         )
 
-    alignment = align_transcript_candidates(reference_text, recognized_text)
+    alignment = (aggregate["alignment_candidates"] if aggregate is not None else
+                 align_transcript_candidates(reference_text, best.get("Lexical") or recognized_text, locale))
     if alignment:
         warnings.append(
             "Transcript alignment detected difference(s) from reference text; check separately from Azure ErrorType flags."
         )
 
+    metrics = aggregate["metrics"] if aggregate is not None else {
+        "accuracy": _num_or_none(pa.get("AccuracyScore")),
+        "fluency": _num_or_none(pa.get("FluencyScore")),
+        "completeness": _num_or_none(pa.get("CompletenessScore")),
+        "pronunciation": _num_or_none(pa.get("PronScore")),
+        "prosody": _num_or_none(pa.get("ProsodyScore")),
+    }
     return {
         "schema_version": "assessment/1",
         "assessment_id": assessment_id,
         "session_id": session_id,
         "locale": locale,
         "reference": {"passage_id": passage_id, "version": passage_version},
-        "source": {
-            "provider": "azure_speech",
-            "region": provider_region,
-            "config": {
-                "scale": "HundredMark",
-                "granularity": "Phoneme",
-                "miscue": True,
-                "alphabet": "SAPI",
-            },
+        "source": source,
+        "metric_sources": {
+            k: ("voxtrace_derived" if continuous else "azure_speech")
+            for k, value in metrics.items() if value is not None
         },
+        "audio_duration_ms": aggregate["audio_duration_ms"] if aggregate is not None else None,
+        "segment_count": aggregate["segment_count"] if aggregate is not None else 1,
+        "alignment_summary": aggregate["alignment_summary"] if aggregate is not None else None,
+        "lexical_text": aggregate["lexical_text"] if aggregate is not None else best.get("Lexical"),
+        "metric_methods": ({
+            "accuracy": "mean_reference_aligned_provider_word_accuracy",
+            "completeness": "exact_reference_transcript_coverage",
+            "fluency": "timed_word_union_over_speech_span",
+            "pronunciation": "weighted_sorted_component_estimates",
+            "prosody": "duration_weighted_segment_prosody",
+        } if aggregate is not None else {}),
+        "accuracy_coverage": ({
+            "eligible_scored_word_count": aggregate["eligible_scored_word_count"],
+            "provider_word_count": aggregate["provider_word_count"],
+        } if aggregate is not None else None),
         "status": "succeeded",
         "capture_mode": capture_mode,
         "recognized_text": recognized_text,
-        "duration_ms": _ticks_to_ms(raw_json.get("Duration")),
-        "metrics": {
-            "accuracy": _num_or_none(pa.get("AccuracyScore")),
-            "fluency": _num_or_none(pa.get("FluencyScore")),
-            "completeness": _num_or_none(pa.get("CompletenessScore")),
-            "pronunciation": _num_or_none(pa.get("PronScore")),
-            "prosody": _num_or_none(pa.get("ProsodyScore")),
-        },
+        "duration_ms": _ticks_to_ms(view.get("Duration")),
+        "metrics": metrics,
         "quality": {
-            "snr_db": _num_or_none(raw_json.get("SNR")),
+            "snr_db": _num_or_none(view.get("SNR")),
             "asr_confidence": _num_or_none(best.get("Confidence")),
             "status": "unvalidated",
         },

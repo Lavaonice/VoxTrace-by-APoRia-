@@ -86,6 +86,8 @@ export interface ProgressDashboardData {
   weakWords: WeakWordItem[];
   recurringPatterns: RecurringMistakePattern[];
   practicedLocales?: PracticedLocaleOption[];
+  scoreMethod?: 'azure_speech' | 'voxtrace_derived';
+  hasMixedScoreMethods?: boolean;
 }
 
 function formatShortDate(date: Date): string {
@@ -201,6 +203,7 @@ export async function loadProgressData(
     accuracy_score: number | null;
     completeness_score: number | null;
     pronunciation_score: number | null;
+    score_method?: 'azure_speech' | 'voxtrace_derived';
     created_at: string;
   }> = [];
 
@@ -247,6 +250,7 @@ export async function loadProgressData(
     accuracy: number | null;
     completeness: number | null;
     fullResult: AssessmentResultHandoff | null;
+    scoreMethod: 'azure_speech' | 'voxtrace_derived';
   }
 
   const allEntries: NormalizedEntry[] = [];
@@ -266,6 +270,9 @@ export async function loadProgressData(
       accuracy: r.assessment.metrics.accuracy,
       completeness: r.assessment.metrics.completeness,
       fullResult: r,
+      scoreMethod: r.assessment.source?.config?.recognition_mode === 'continuous' ||
+        Object.values(r.assessment.metric_sources ?? {}).includes('voxtrace_derived')
+        ? 'voxtrace_derived' : 'azure_speech',
     });
   }
 
@@ -285,6 +292,7 @@ export async function loadProgressData(
       accuracy: b.accuracy_score,
       completeness: b.completeness_score,
       fullResult: null,
+      scoreMethod: b.score_method ?? 'azure_speech',
     });
   }
 
@@ -337,14 +345,19 @@ export async function loadProgressData(
     };
   }
 
+  // Keep score trends comparable after switching recognition modes. All sessions
+  // remain in the history list, but averages and charts use the newest method.
+  const scoreMethod = scopedEntries[0].scoreMethod;
+  const scoreEntries = scopedEntries.filter((entry) => entry.scoreMethod === scoreMethod);
+  const hasMixedScoreMethods = scoreEntries.length !== scopedEntries.length;
   const trendPoints: ScoreTrendPoint[] = [];
   let overviewSource: NormalizedEntry[];
 
   if (isHourWindow) {
-    const entriesInHours = scopedEntries
+    const entriesInHours = scoreEntries
       .filter((entry) => entry.date.getTime() >= windowStartMs && entry.date.getTime() <= nowMs)
       .sort((a, b) => a.date.getTime() - b.date.getTime());
-    overviewSource = entriesInHours.length > 0 ? entriesInHours : scopedEntries;
+    overviewSource = entriesInHours.length > 0 ? entriesInHours : scoreEntries;
     const spanMs = Math.max(1, nowMs - windowStartMs);
 
     if (timeframe === '6h') {
@@ -391,10 +404,10 @@ export async function loadProgressData(
     }
   } else {
     const calendarMap = new Map(dayWindow.map((c) => [c.dateKey, c]));
-    const entriesInDays = scopedEntries.filter((entry) =>
+    const entriesInDays = scoreEntries.filter((entry) =>
       calendarMap.has(toLocalDateKey(entry.date))
     );
-    overviewSource = entriesInDays.length > 0 ? entriesInDays : scopedEntries;
+    overviewSource = entriesInDays.length > 0 ? entriesInDays : scoreEntries;
 
     const groupedByDay = new Map<string, NormalizedEntry[]>();
     for (const entry of entriesInDays) {
@@ -433,7 +446,7 @@ export async function loadProgressData(
     id: e.id,
     date_iso: toLocalDateKey(e.date),
     date_label: formatShortDate(e.date),
-    title: e.title,
+    title: e.scoreMethod === 'voxtrace_derived' ? `${e.title} · estimated scores` : e.title,
     locale: e.locale,
     language_label: e.languageLabel,
     difficulty: e.difficulty,
@@ -457,6 +470,7 @@ export async function loadProgressData(
 
   for (const r of scopedLocalResults) {
     for (const w of r.assessment.words ?? []) {
+      if (w.memory_eligible === false || w.error_type === 'Omission' || w.error_type === 'Insertion') continue;
       const err = w.error_type && w.error_type !== 'None' ? w.error_type : null;
       const isWeak = Boolean(err) || (w.accuracy !== null && w.accuracy < 75);
       if (!isWeak) continue;
@@ -539,6 +553,8 @@ export async function loadProgressData(
 
   return {
     source: 'real',
+    scoreMethod,
+    hasMixedScoreMethods,
     overview,
     trendPoints,
     windowStartLabel,
